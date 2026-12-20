@@ -1388,7 +1388,7 @@ window.XianApp = window.XianApp || {};
 
     var statusBanner =
       '<div class="hub-status-strip">' +
-        '<div><strong class="accent-gold">修煉手札 v88 · 第 ' + (w.reincarnation || 1) + ' 世</strong> · ' + escHtml(E.getDateStr(w)) + '</div>' +
+        '<div><strong class="accent-gold">修煉手札 v89 · 第 ' + (w.reincarnation || 1) + ' 世</strong> · ' + escHtml(E.getDateStr(w)) + '</div>' +
         '<div class="muted" style="margin-top:4px;">天象：<strong>' + escHtml(era.name) + '</strong> ｜ 天命：<strong>' + escHtml(dCfg.name) + '</strong> ｜ 丹毒 <strong class="' + (toxNow >= 40 ? "accent-red" : "") + '">' + toxNow + '</strong> · 心魔 <strong class="' + (hdNow >= 55 ? "accent-red" : "") + '">' + hdNow + '</strong> · 通緝 <strong class="' + (wantNow >= 40 ? "accent-red" : "") + '">' + wantNow + '</strong></div>' +
       "</div>";
 
@@ -1864,6 +1864,11 @@ window.XianApp = window.XianApp || {};
         var canReqCharm = !isAbd && !p.isCauldron && !isFoeOfProtag && (isProtagMaster || (p.partnerId === 0 && w.protagonist.partnerId === p.id)) &&
           (p.levelL > w.protagonist.levelL || E.getMaxAtk(p, w) >= E.getMaxAtk(w.protagonist, w) * 1.35) &&
           !(w.guardianCharm && w.guardianCharm.uses > 0 && (w.guardianCharm.powerAtk || 0) >= Math.max(p.atk || 100, Math.round(E.getMaxAtk(p, w) * 0.95)));
+        var isProtagPeakB = (w.protagonist.levelL === 0 && w.protagonist.levelS >= 9) || (w.protagonist.levelL > 0 && w.protagonist.levelS >= 3);
+        var canReqGuidance = !isAbd && !p.isCauldron && !isFoeOfProtag && !E.isPostpartum(p) &&
+          !w.inImmortalRealm && !w.protagonist.fly && w.protagonist.levelL < 9 && isProtagPeakB &&
+          w.bottleneckGuidedRealm !== w.protagonist.levelL &&
+          (isProtagMaster || (p.partnerId === 0 && w.protagonist.partnerId === p.id));
         var statusActHtml = "";
         if (p.live && !p.fly && w.inImmortalRealm) {
           statusActHtml = '<div class="act-group-row"><span class="mini-pill" style="border-color:rgba(148,163,184,0.45);color:#cbd5e1;">尚留凡間九州 · 仙凡隔界（可赴太虛仙域破界召引有緣摯愛／真靈飛升）</span>' +
@@ -1884,6 +1889,7 @@ window.XianApp = window.XianApp || {};
             p.isConsortOfProtag ? '<button type="button" class="btn btn-ghost" data-revoke-consort="' + p.id + '">解除側君名分</button>' : ""
           ].filter(Boolean).join("");
           var grpAdvance = [
+            canReqGuidance ? '<button type="button" class="btn btn-gold" data-req-guidance="' + p.id + '">懇請護關點化瓶頸（本境限定 · 破境+' + (p.levelL > w.protagonist.levelL ? 10 : 6) + '%）</button>' : "",
             canReqCharm ? '<button type="button" class="btn btn-gold" data-req-charm="' + p.id + '">懇請重凝護身玉符（好感≥75 · 每年）</button>' : "",
             canApprentice ? '<button type="button" class="btn btn-gold" data-apprentice="' + p.id + '" title="' + escHtml(appTitleTip) + '">行禮拜師求藝（基礎 ' + appPct + '%）</button>' : "",
             canRecruit ? '<button type="button" class="btn btn-gold" data-recruit-disciple="' + p.id + '">收為親傳弟子</button>' : "",
@@ -7279,7 +7285,7 @@ window.XianApp = window.XianApp || {};
       "</div>" +
 
       '<div class="profile-section" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">' +
-        '<span class="muted">當前第 ' + w.reincarnation + ' 世 · 全離線單機版 <strong class="accent-gold">v88</strong></span>' +
+        '<span class="muted">當前第 ' + w.reincarnation + ' 世 · 全離線單機版 <strong class="accent-gold">v89</strong></span>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
           '<button type="button" class="btn btn-outline btn-sm" id="cfg-force-update" title="清除瀏覽器舊離線快取並重載最新版（完整保留全部存檔）">強制更新版本（清快取·留存檔）</button>' +
           '<button type="button" class="btn btn-outline" id="cfg-back-title">返回標題</button>' +
@@ -7439,7 +7445,7 @@ window.XianApp = window.XianApp || {};
         var reloadFresh = function () {
           try {
             var base = window.location.href.split("#")[0].split("?")[0];
-            window.location.replace(base + "?v=88&t=" + Date.now());
+            window.location.replace(base + "?v=89&t=" + Date.now());
           } catch (e) {
             window.location.reload();
           }
@@ -8974,6 +8980,14 @@ window.XianApp = window.XianApp || {};
         var chPid = parseInt(charmBtn.getAttribute("data-req-charm"), 10);
         if (E.requestGuardianCharm && E.requestGuardianCharm(chPid) && currentSheetMode === "person") {
           openPersonModal(chPid);
+        }
+        return;
+      }
+      var guideBtn = ev.target.closest("[data-req-guidance]");
+      if (guideBtn) {
+        var gdPid = parseInt(guideBtn.getAttribute("data-req-guidance"), 10);
+        if (E.requestBreakthroughGuidance && E.requestBreakthroughGuidance(gdPid) && currentSheetMode === "person") {
+          openPersonModal(gdPid);
         }
         return;
       }
