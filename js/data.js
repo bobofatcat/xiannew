@@ -135,7 +135,7 @@ window.XianApp = window.XianApp || {};
 
   // 12 Pills & Talismans mirroring APK dan0..dan11 + 2 legendary offline-earnable pills
   app.DANS = [
-    { id: 0,  name: "還春丹",     desc: "恢復總武力值的20%（最低恢復50），可療傷自用或贈人", type: "heal",   targetLv: -1, bonus: 0.2, price: 80 },
+    { id: 0,  name: "還春丹",     desc: "恢復總武力值的 25%（最低恢復 50）並祛除經脈暗傷，自用或贈人皆宜", type: "heal",   targetLv: -1, bonus: 0.25, price: 80 },
     { id: 1,  name: "築基丹",     desc: "增加築基期之前突破成功率 +15%", type: "lvup", targetLv: 0,  bonus: 15, price: 150 },
     { id: 2,  name: "結金散",     desc: "增加金丹期之前突破成功率 +15%", type: "lvup", targetLv: 1,  bonus: 15, price: 320 },
     { id: 3,  name: "成嬰丹",     desc: "增加元嬰期之前突破成功率 +15%", type: "lvup", targetLv: 2,  bonus: 15, price: 650 },
@@ -145,7 +145,7 @@ window.XianApp = window.XianApp || {};
     { id: 7,  name: "辟劫丹",     desc: "增加渡劫期之前突破成功率 +15%", type: "lvup", targetLv: 6,  bonus: 15, price: 7000 },
     { id: 8,  name: "合道丹",     desc: "增加大乘期之前突破成功率 +15%", type: "lvup", targetLv: 7,  bonus: 15, price: 12000 },
     { id: 9,  name: "通天丹",     desc: "增加大乘期飛升突破成功率 +15%", type: "lvup", targetLv: 8,  bonus: 15, price: 20000 },
-    { id: 10, name: "洗髓丹",     desc: "洗掉最末一個靈根，改善資質（單靈根/天靈根不可使用）", type: "wash", targetLv: -1, bonus: 1,  price: 1800 },
+    { id: 10, name: "洗髓丹",     desc: "洗去最末靈根並滌淨丹毒 -25；金丹期以上單靈根亦可借丹力逆天蛻凡衝擊變異／天靈根", type: "wash", targetLv: -1, bonus: 1,  price: 1800 },
     { id: 11, name: "辟雷符",     desc: "臨時減少 2% 渡劫死亡率，可疊加使用", type: "fu",   targetLv: -1, bonus: 2,  price: 500 },
     { id: 12, name: "九轉還魂丹", desc: "起死回生之神丹，可復活任意已隕落之修士或主角", type: "revive", targetLv: -1, bonus: 1, price: 5000, yangPrice: 12 },
     { id: 13, name: "仙靈延壽丹", desc: "增添修士 100 年壽元，亦可令壽元已盡者甦醒", type: "lifespan", targetLv: -1, bonus: 100, price: 3500, yangPrice: 8 },
@@ -4604,7 +4604,7 @@ window.XianApp = window.XianApp || {};
       costMoney: 520,
       growDays: 60,
       sellGold: 1350,
-      desc: "需仙田 Lv.3 · 60 日熟成：自採延壽 +8 年、器魂石 +4 與高階靈草 ×3；變現可得巨額靈石！"
+      desc: "需仙田 Lv.3 · 60 日熟成：自採首獲延壽 +8 年（同境遞減破大境重置）、器魂石 +4 與高階靈草 ×3；變現可得巨額靈石！"
     }
   ];
 
@@ -4752,6 +4752,13 @@ window.XianApp = window.XianApp || {};
       cost: 360,
       color: "#F6DF87",
       desc: "耗 360 靈石 · 賜予家族護道重寶並引導實戰歷練：大幅提升子嗣武力、壽元 +15 年、好感 +10、族運 +35。"
+    },
+    {
+      id: "dao_impart",
+      name: "醍醐灌頂 · 護道破境",
+      cost: 500,
+      color: "#F687B3",
+      desc: "耗 500 靈石（須家主境界高於後輩）· 長輩以高階真元洗脈傳道：修為 +50%、突破率 +15%、好感 +10、族運 +35；若修為已滿更於家主護法下零死劫即刻破關！"
     }
   ];
 
@@ -4873,6 +4880,34 @@ window.XianApp = window.XianApp || {};
       desc: "耗 260 靈石（通緝 +15）：故意放出假行蹤誘使凌霄、萬劍、金剛等正道執法強者合圍，藉地利展開三路反殺、生擒高階爐鼎或反抄正道靈庫！"
     }
   ];
+
+  // v103: Major Realm Breakthrough Dao Foundation Quality Tiers (classic xianxia Heaven/Earth/Mortal Dao grading)
+  app.DAO_FOUNDATION_TIERS = {
+    1: { heaven: "天道築基",     earth: "地道築基",     mortal: "人道築基" },
+    2: { heaven: "一品無暇金丹", earth: "二品玄紋金丹", mortal: "三品凡紋金丹" },
+    3: { heaven: "九轉混元道嬰", earth: "七轉靈華元嬰", mortal: "常境元嬰" },
+    4: { heaven: "神遊太虛法身", earth: "靈台清明出竅", mortal: "初境出竅" },
+    5: { heaven: "三花聚頂分神", earth: "五氣凝神分神", mortal: "常境分神" },
+    6: { heaven: "天人合一法相", earth: "靈軀相融合體", mortal: "常境合體" },
+    7: { heaven: "九霄無垢劫軀", earth: "玄雷煉體渡劫", mortal: "常境渡劫" },
+    8: { heaven: "太初圓滿道果", earth: "萬法歸宗大乘", mortal: "常境大乘" }
+  };
+
+  // v103: Sect Spiritual-Vein Elemental Affinity (cultivating in a matching sect grants +8% speed)
+  app.SECT_ELEMENT_AFFINITY = {
+    0:   ["火", "木", "水"],
+    1:   ["金", "水", "風", "雷"],
+    2:   ["木", "火"],
+    3:   ["水", "風", "冰"],
+    4:   ["金", "雷", "冰"],
+    5:   ["水", "雷", "風"],
+    6:   ["金", "土"],
+    7:   ["木", "土", "風"],
+    8:   ["金", "木", "水", "火", "土"],
+    9:   [],
+    20:  ["火", "雷", "冰"],
+    100: ["金", "木", "水", "火", "土", "冰", "風", "雷"]
+  };
 
   // Format large numbers cleanly
   app.formatNum = function (n) {

@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0d131a" />
   <title>修煉手札 · 仙族傳承（全男古風離線版）</title>
   <link rel="manifest" href="manifest.json" />
-  <link rel="stylesheet" href="css/style.css?v=102" />
+  <link rel="stylesheet" href="css/style.css?v=1.06" />
 </head>
 <body>
   <!-- Subtle ambient backdrop & gentle falling petals canvas -->
@@ -17,7 +17,7 @@
   <div id="screen-start" class="screen active">
     <div class="start-shell">
       <div class="start-header">
-        <div class="brand-crest">仙途手札 · 家族傳承全男修仙養成離線版 v102</div>
+        <div class="brand-crest">仙途手札 · 家族傳承全男修仙養成離線版 v1.06</div>
         <h1>修煉手札 · 仙族傳承</h1>
         <p class="start-sub">全男修仙世家養成 · 主角飛升後永列先祖並由孩子接棒續寫千秋 · 厚塗古風立繪離線暢玩</p>
       </div>
@@ -26,7 +26,7 @@
         <!-- Left: Portrait selector -->
         <div class="start-portrait-col">
           <div class="portrait-stage">
-            <img id="start-preview-img" src="assets/portraits/protag_1.jpg?v=102" alt="主角容貌預覽" />
+            <img id="start-preview-img" src="assets/portraits/protag_1.jpg?v=1.06" alt="主角容貌預覽" />
             <div class="portrait-frame-corner tl"></div>
             <div class="portrait-frame-corner tr"></div>
             <div class="portrait-frame-corner bl"></div>
@@ -138,7 +138,7 @@
     <header class="topbar">
       <div class="topbar-left">
         <span class="game-title desktop-only">仙族手札</span>
-        <span class="pill-muted" style="font-size:11px;opacity:0.85;" title="當前已載入版本（若低於最新可至設定點強制更新版本）">v102</span>
+        <span class="pill-muted" style="font-size:11px;opacity:0.85;" title="當前已載入版本（若低於最新可至設定點強制更新版本）">v1.06</span>
         <button type="button" id="hud-clan-badge" class="era-pill hud-clan-pill" title="點擊開啟家族傳承殿堂">徐氏仙族 · 第 1 代</button>
         <span id="hud-reincarnation" class="pill-muted desktop-only">第 1 世</span>
         <div class="date-box">
@@ -390,7 +390,7 @@
         <div class="panel-header">
           <div>
             <h2>關注人物</h2>
-            <span id="hud-star-count" class="muted">1 / 10</span>
+            <span id="hud-star-count" class="muted">1 / 30</span>
           </div>
           <div class="center-header-actions" style="display:flex;gap:6px;flex-wrap:wrap;">
             <button type="button" id="btn-batch-greet" class="btn btn-secondary btn-sm" title="每月一次向全體關注人物群發飛鶴問候">一鍵問候</button>
@@ -450,6 +450,7 @@
         <div id="starred-filter-bar" class="filter-chips-row" style="padding:8px 12px 2px;margin-bottom:0;">
           <button type="button" class="filter-chip active" data-sfilter="all">全部</button>
           <button type="button" class="filter-chip" data-sfilter="spouses">正室側君</button>
+          <button type="button" class="filter-chip" data-sfilter="clan">血脈族人</button>
           <button type="button" class="filter-chip" data-sfilter="pregnant">有孕照料</button>
           <button type="button" class="filter-chip" data-sfilter="canDual">紅心可雙修</button>
           <button type="button" class="filter-chip" data-sfilter="cauldron">靜室爐鼎</button>
@@ -542,14 +543,14 @@
   <!-- Toast Stack -->
   <div id="toast-container" class="toast-container"></div>
 
-  <!-- Classic script loading (100% file:// offline compatible, zero CORS errors; cache-busted via ?v=102!) -->
-  <script src="js/names.js?v=102"></script>
-  <script src="js/data.js?v=102"></script>
-  <script src="js/portraits.js?v=102"></script>
-  <script src="js/audio.js?v=102"></script>
-  <script src="js/events.js?v=102"></script>
-  <script src="js/engine.js?v=102"></script>
-  <script src="js/ui.js?v=102"></script>
+  <!-- Classic script loading (100% file:// offline compatible, zero CORS errors; cache-busted via ?v=1.06!) -->
+  <script src="js/names.js?v=1.06"></script>
+  <script src="js/data.js?v=1.06"></script>
+  <script src="js/portraits.js?v=1.06"></script>
+  <script src="js/audio.js?v=1.06"></script>
+  <script src="js/events.js?v=1.06"></script>
+  <script src="js/engine.js?v=1.06"></script>
+  <script src="js/ui.js?v=1.06"></script>
   <script>
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.protocol === "http:")) {
       window.addEventListener("load", function () {

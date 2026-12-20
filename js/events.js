@@ -2271,7 +2271,7 @@ window.XianApp = window.XianApp || {};
             desc: "好感 +24 · 立刻邀至洞府近側小住 · 紅塵艷名 +8",
             onPick: function () {
               Engine.addReputation("allure", 8);
-              if (genius45) {
+              if (genius45 && genius45.live && !genius45.fly && !Engine.isNpcAbducted(genius45) && !genius45.isCauldron) {
                 genius45.known = true;
                 Engine.adjustLove(genius45, 24);
                 if (!Engine.isAbodePermanentResident(genius45, w) && !Engine.isMarriedToOther(genius45)) {
@@ -2287,7 +2287,12 @@ window.XianApp = window.XianApp || {};
             }
           }
         ],
-        onChoice: function (ch) { if (ch && ch.onPick) ch.onPick(); app.Audio.chime(); Engine.emit("tick", w); }
+        onChoice: function (ch) {
+          if (!w || w.gameEnded || !protag || !protag.live) return;
+          if (ch && ch.onPick) ch.onPick();
+          app.Audio.chime();
+          Engine.emit("tick", w);
+        }
       });
       return 45;
     }
@@ -2949,12 +2954,15 @@ window.XianApp = window.XianApp || {};
             onPick: function () {
               if (!pp55) {
                 var win55p = Math.random() < clampN(0.65 + protag.levelL * 0.04, 0.65, 0.92);
-                if (!win55p) protag.atk = Math.max(1, Math.round(protag.atk * 0.78));
+                if (!win55p) {
+                  protag.atk = Math.max(1, Math.round(protag.atk * 0.78));
+                  if (protag.pregnant) Engine.checkPrenatalRisk(protag, "闖喜堂仗義解圍負傷動了胎氣", { severe: false });
+                }
                 Engine.adjustProtagWanted(5);
               }
               Engine.addReputation("righteous", 18);
               var lg55p = 0;
-              if (groom55) {
+              if (groom55 && groom55.live) {
                 groom55.known = true;
                 lg55p = Engine.adjustLove(groom55, 18);
                 groom55.lastContactDay = curDay;
@@ -2971,12 +2979,15 @@ window.XianApp = window.XianApp || {};
             onPick: function () {
               if (!pp55) {
                 var win55 = Math.random() < clampN(0.65 + protag.levelL * 0.04, 0.65, 0.92);
-                if (!win55) protag.atk = Math.max(1, Math.round(protag.atk * 0.76));
+                if (!win55) {
+                  protag.atk = Math.max(1, Math.round(protag.atk * 0.76));
+                  if (protag.pregnant) Engine.checkPrenatalRisk(protag, "御劍闖喜堂搶親負傷動了胎氣", { severe: false });
+                }
                 Engine.adjustProtagWanted(8);
               }
               Engine.addReputation("allure", pp55 ? 12 : 16);
               var lg55a = 0;
-              if (groom55) {
+              if (groom55 && groom55.live) {
                 groom55.known = true;
                 lg55a = Engine.adjustLove(groom55, 22);
                 if (!Engine.isAbodePermanentResident(groom55, w) && !Engine.isMarriedToOther(groom55)) {
@@ -3670,9 +3681,9 @@ window.XianApp = window.XianApp || {};
               Engine.adjustDaoWill(6);
               Engine.addReputation("demonic", 10);
               if (w.stats) w.stats.cheatDeathCount = (w.stats.cheatDeathCount || 0) + 1;
-              if (rival62) {
+              if (rival62 && rival62.live) {
                 rival62.known = true;
-                rival62.love = Math.max(0, rival62.love - 25);
+                Engine.adjustLove(rival62, -25, { min: -100 });
                 Engine.addMutualEnemy(protag, rival62);
               }
               Engine.addLog("【獨吞古修遺澤】" + pn + "先手震飛" + rName62 + "，獨得坐化枯骨所留半瓶長生露（壽元 +18 年）與" + app.EQUIP_GRADES[eq62.grade].name + "古寶「" + eq62.name + "」！", {
@@ -3693,7 +3704,7 @@ window.XianApp = window.XianApp || {};
                 w.stats.schemeWinCount = (w.stats.schemeWinCount || 0) + 1;
                 w.stats.cheatDeathCount = (w.stats.cheatDeathCount || 0) + 1;
               }
-              if (rival62) { rival62.known = true; rival62.atk = Math.max(1, Math.round(rival62.atk * 0.6)); }
+              if (rival62 && rival62.live) { rival62.known = true; rival62.atk = Math.max(1, Math.round(rival62.atk * 0.6)); }
               Engine.addLog("【設局借陣】" + rName62 + "搶先伸手觸發古修殘陣遭震傷吐血，" + pn + "從容收走長生露與遺財（壽元 +15 年、靈石 +750、器魂石 +3）！", {
                 aboutProtag: true, highlight: "gold", personIds: rival62 ? [0, rival62.id] : [0]
               });
@@ -3708,7 +3719,7 @@ window.XianApp = window.XianApp || {};
               Engine.adjustDaoWill(10);
               addExpPct(protag, 0.14);
               Engine.addReputation("righteous", 8);
-              if (rival62) { rival62.known = true; rival62.love = clampN(rival62.love + 22, 0, 100); rival62.lastContactDay = curDay; }
+              if (rival62 && rival62.live) { rival62.known = true; Engine.adjustLove(rival62, 22); rival62.lastContactDay = curDay; }
               Engine.addLog("【古窟論壽】" + pn + "與" + (rival62 ? app.pLink(rival62) : rName62) + "平分長生靈露並細讀古修坐化遺訓，感慨凡軀渺小而道心大進（壽元 +10 年、道心 +10、修為 +14%）！", {
                 aboutProtag: true, highlight: "gold", personIds: rival62 ? [0, rival62.id] : [0]
               });
@@ -3769,6 +3780,7 @@ window.XianApp = window.XianApp || {};
                 });
               } else {
                 protag.atk = Math.max(1, Math.round(protag.atk * 0.75));
+                if (protag.pregnant) Engine.checkPrenatalRisk(protag, "暗林突圍激戰負傷動了胎氣", { severe: false });
                 Engine.addLog("【突圍負傷】截殺散修人多勢眾硬生生劈開殺陣一角，" + pn + "憑遁術殺出重圍卻折損 25% 氣血。", {
                   aboutProtag: true, highlight: "danger", personIds: [0]
                 });
@@ -3909,7 +3921,7 @@ window.XianApp = window.XianApp || {};
               var isFoeSt = !!(stP && ((stP.enemyIds && stP.enemyIds.indexOf(0) !== -1) || (protag.enemyIds && protag.enemyIds.indexOf(stP.id) !== -1)));
               if (stP && stP.live && Boolean(stP.fly) === Boolean(w.inImmortalRealm) && !stP.isCauldron &&
                   !(Engine.isNpcAbducted && Engine.isNpcAbducted(stP)) && !isFoeSt) {
-                stP.love = clampN(stP.love + 6, 0, 100);
+                Engine.adjustLove(stP, 6);
               }
             }
             Engine.addLog("【紅塵證道】" + pn + "不棄凡心、不畏天威，於問心石階凝出情道共鳴（道心 +12、心魔 -14、修為 +16%、摯愛好感 +6）！", {

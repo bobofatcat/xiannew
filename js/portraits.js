@@ -8,7 +8,7 @@ window.XianApp = window.XianApp || {};
 (function (app) {
   "use strict";
 
-  var PV = "?v=102";
+  var PV = "?v=1.06";
 
   app.SECT_PORTRAIT_COUNT = 17;
   app.CUSTOM_SECT_PORTRAIT_COUNT = 3;

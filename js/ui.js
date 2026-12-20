@@ -762,6 +762,18 @@ window.XianApp = window.XianApp || {};
       var pcObj = app.CONSTITUTIONS[p.constitution];
       pb.push('<span class="rel-pill rel-pill-const" title="' + escHtml(pcObj.desc) + '">' + escHtml(pcObj.name) + "</span>");
     }
+    if (E.getDaoFoundationBonuses) {
+      var daoFHud = E.getDaoFoundationBonuses(p);
+      if (daoFHud.topTitle) {
+        pb.push('<span class="rel-pill rel-pill-spouse" title="累計道基永久加成：總武力 +' + daoFHud.atkPct + '% · 修煉 +' + daoFHud.expPct + '% · 壽元 +' + daoFHud.lifespanAdd + '年">' + escHtml(daoFHud.topTitle) + "</span>");
+      }
+    }
+    if (E.getSectElementalMatch) {
+      var secElHud = E.getSectElementalMatch(p, w);
+      if (secElHud.matched) {
+        pb.push('<span class="rel-pill" style="border-color:rgba(104,211,145,0.55);color:#68D391;" title="自身「' + escHtml(secElHud.element) + '」靈根與本宗靈脈屬性相合，每日修煉速度額外 +' + secElHud.bonusPct + '%">靈脈契合 · ' + escHtml(secElHud.element) + '+' + secElHud.bonusPct + '%</span>');
+      }
+    }
     if (p.meridianInjuryDays && p.meridianInjuryDays > 0) {
       pb.push('<span class="rel-pill rel-pill-injury" title="經脈受創期間每日修煉靈氣減半，可服用還春丹立刻治癒">經脈暗傷 餘' + p.meridianInjuryDays + "日</span>");
     }
@@ -1161,7 +1173,7 @@ window.XianApp = window.XianApp || {};
     var w = E.world;
     var protag = w.protagonist;
     var starred = E.getStarredPersons();
-    var maxStar = (w.config && w.config.maxStarred) || 10;
+    var maxStar = (w.config && w.config.maxStarred) || 30;
     $("hud-star-count").textContent = starred.length + " / " + maxStar;
 
     // Dynasty Ended Banner (when protagonist ascended/passed without heirs or paused after end-of-life)
@@ -1325,8 +1337,15 @@ window.XianApp = window.XianApp || {};
       return b.love - a.love;
     }).filter(function (npc) {
       if (starFilter === "spouses") return npc.partnerId === 0 || npc.isConsortOfProtag;
+      if (starFilter === "clan") return !!(E.isDirectClanDescendant && E.isDirectClanDescendant(npc, w)) || !!(E.isBloodKin && E.isBloodKin(protag, npc));
       if (starFilter === "pregnant") return !!npc.pregnant || (npc.postpartumDays && npc.postpartumDays > 0);
-      if (starFilter === "canDual") return w.cauldronMasterId === null && npc.live && (Boolean(npc.fly) === Boolean(w.inImmortalRealm)) && !(E.isBloodKin && E.isBloodKin(protag, npc)) && (npc.love >= E.getFeelThreshold(npc) || w.imprisonedBy === npc.id || npc.isCauldron) && npc.age >= 16;
+      if (starFilter === "canDual") {
+        var r11BlockF = E.getSectRank && E.getSectRank(npc) === 11 && npc.partnerId !== 0 && !npc.isConsortOfProtag;
+        return w.cauldronMasterId === null && npc.live && (Boolean(npc.fly) === Boolean(w.inImmortalRealm)) &&
+          !(E.isBloodKin && E.isBloodKin(protag, npc)) && !E.isPostpartum(npc) && !E.isNpcAbducted(npc) &&
+          !E.isMarriedToOther(npc) && !npc.blessedMarriage && !r11BlockF &&
+          (npc.love >= E.getFeelThreshold(npc) || w.imprisonedBy === npc.id || npc.isCauldron) && npc.age >= 16;
+      }
       if (starFilter === "cauldron") return !!npc.isCauldron;
       return true;
     });
@@ -1347,7 +1366,8 @@ window.XianApp = window.XianApp || {};
       var canVisit = npc.live && sameRealmFocus && npc.lastVisitMonth !== curMonthIdx && w.imprisonedBy === null && w.cauldronMasterId === null;
       var isBloodKinFocus = !!(E.isBloodKin && E.isBloodKin(protag, npc));
       var isChildOrDisciple = !npc.isCauldron && ((npc.parents && npc.parents.indexOf(0) !== -1) || (npc.masterId === 0 && npc.levelL < protag.levelL));
-      var canDualNow = w.cauldronMasterId === null && npc.live && sameRealmFocus && !isBloodKinFocus && (npc.love >= E.getFeelThreshold(npc) || w.imprisonedBy === npc.id || npc.isCauldron) && npc.age >= 16;
+      var r11BlockC = E.getSectRank && E.getSectRank(npc) === 11 && npc.partnerId !== 0 && !npc.isConsortOfProtag;
+      var canDualNow = w.cauldronMasterId === null && npc.live && sameRealmFocus && !isBloodKinFocus && !E.isPostpartum(npc) && !E.isNpcAbducted(npc) && !E.isMarriedToOther(npc) && !npc.blessedMarriage && !r11BlockC && (npc.love >= E.getFeelThreshold(npc) || w.imprisonedBy === npc.id || npc.isCauldron) && npc.age >= 16;
       var glowCls = npc.pregnant ? " glow-pregnant" : ((npc.partnerId === 0 || npc.romanceTitle || npc.love >= 100) ? " glow-destined" : "");
 
       var relPills = [];
@@ -1363,6 +1383,13 @@ window.XianApp = window.XianApp || {};
       if (npc.masterId === 0) relPills.push('<span class="rel-pill">親傳弟子</span>');
       if (npc.graduatedFromProtag) relPills.push('<span class="rel-pill">出師門徒</span>');
       if (npc.parents && npc.parents.indexOf(0) !== -1) relPills.push('<span class="rel-pill">子嗣</span>');
+      else if (E.isDirectClanDescendant && E.isDirectClanDescendant(npc, w)) relPills.push('<span class="rel-pill">孫輩</span>');
+      if (npc.live && !npc.fly && npc.levelL < 9) {
+        var remLifeS = E.getMaxAge(npc) - (npc.age || 0);
+        if (remLifeS <= 10 && remLifeS > 0) {
+          relPills.push('<span class="rel-pill rel-pill-injury" title="宗祠本命魂燈感應壽元將盡，可點擊贈予仙靈延壽丹！">魂燈告急 · 壽餘' + remLifeS + "年</span>");
+        }
+      }
       if (npc.specialType === "sword") relPills.push('<span class="rel-pill">劍靈</span>');
       if (npc.specialType === "dragon") relPills.push('<span class="rel-pill">龍君</span>');
       if (npc.specialType === "phoenix") relPills.push('<span class="rel-pill">鳳君</span>');
@@ -1511,7 +1538,7 @@ window.XianApp = window.XianApp || {};
 
     var statusBanner =
       '<div class="hub-status-strip">' +
-        '<div><strong class="accent-gold">修煉手札 · 仙族傳承 v102 · 第 ' + (w.generation || 1) + ' 代</strong> · ' + escHtml(E.getDateStr(w)) + '</div>' +
+        '<div><strong class="accent-gold">修煉手札 · 仙族傳承 v1.06 · 第 ' + (w.generation || 1) + ' 代</strong> · ' + escHtml(E.getDateStr(w)) + '</div>' +
         '<div class="muted" style="margin-top:4px;">天象：<strong>' + escHtml(era.name) + '</strong> ｜ 天命：<strong>' + escHtml(dCfg.name) + '</strong> ｜ 丹毒 <strong class="' + (toxNow >= 40 ? "accent-red" : "") + '">' + toxNow + '</strong> · 心魔 <strong class="' + (hdNow >= 55 ? "accent-red" : "") + '">' + hdNow + '</strong> · 通緝 <strong class="' + (wantNow >= 40 ? "accent-red" : "") + '">' + wantNow + '</strong></div>' +
       "</div>";
 
@@ -1559,7 +1586,7 @@ window.XianApp = window.XianApp || {};
       if (anc.customPortrait) return anc.customPortrait;
       var liveAnc = anc.id ? E.getPerson(anc.id) : null;
       if (liveAnc) return app.getPortraitSrc(liveAnc);
-      if (anc.fami === 100 && !anc.keepOpeningRobes && /^protag_\d+$/.test(anc.portraitKey || "")) {
+      if (anc.fami === 100 && ((!anc.keepOpeningRobes && /^protag_\d+$/.test(anc.portraitKey || "")) || anc.useCustomSovereignRobes)) {
         var cAncKey = app.getActiveProtagCustomKey ? app.getActiveProtagCustomKey(anc) : null;
         if (cAncKey && app.PORTRAIT_MAP[cAncKey]) return app.PORTRAIT_MAP[cAncKey];
       }
@@ -1574,7 +1601,7 @@ window.XianApp = window.XianApp || {};
       '<div class="tabs-bar">' +
         '<button type="button" class="tab-btn' + (clanTab === "overview" ? " active" : "") + '" data-clan-tab="overview">仙族總覽與飛升仙祖 (' + sum.ascendedAncestors.length + ')</button>' +
         '<button type="button" class="tab-btn' + (clanTab === "tree" ? " active" : "") + '" data-clan-tab="tree">全世代血脈族譜樹</button>' +
-        '<button type="button" class="tab-btn' + (clanTab === "heirs" ? " active" : "") + '" data-clan-tab="heirs">立嗣培養與傳位 (' + sum.livingChildren.length + ')</button>' +
+        '<button type="button" class="tab-btn' + (clanTab === "heirs" ? " active" : "") + '" data-clan-tab="heirs">立嗣培養與傳位 (' + sum.livingBloodlineTotal + ')</button>' +
         '<button type="button" class="tab-btn' + (clanTab === "heritage" ? " active" : "") + '" data-clan-tab="heritage">鎮族至寶與祖祠家訓 (' + sum.heirlooms.length + ')</button>' +
       "</div>";
 
@@ -1593,7 +1620,7 @@ window.XianApp = window.XianApp || {};
             return '<div class="clan-ancestor-card is-ascended"' + clickAttr + '>' +
               '<img src="' + resolveAncestorPortrait(a) + '" alt="' + escHtml(a.name) + '" />' +
               '<div style="flex:1;min-width:0;">' +
-                '<div><strong class="accent-gold">' + escHtml(a.name) + '</strong> <span class="rel-pill rel-pill-spouse">飛升仙祖</span></div>' +
+                '<div><strong class="accent-gold">' + escHtml(a.name) + '</strong> <span class="rel-pill rel-pill-spouse">飛升仙祖</span>' + (a.topDaoTitle ? (' <span class="rel-pill rel-pill-const">' + escHtml(a.topDaoTitle) + '</span>') : '') + '</div>' +
                 '<div class="muted" style="font-size:11.5px;margin-top:2px;">第 ' + (a.generation || 1) + ' 代開族大能 · 育嗣 ' + (a.childrenCount || 0) + ' 人</div>' +
                 '<div style="font-size:11.5px;color:#FBD38D;margin-top:3px;">永駐上界庇佑：全族修煉 +8% · 武力 +5% · 破境 +3%</div>' +
               '</div>' +
@@ -1604,9 +1631,10 @@ window.XianApp = window.XianApp || {};
       var ancSelectOpts = sum.ascendedAncestors.map(function (a) {
         return '<option value="' + escHtml(a.id) + '">第 ' + (a.generation || 1) + ' 代飛升仙祖 · ' + escHtml(a.name) + '</option>';
       }).join("");
-      var freeChildrenForBless = sum.livingChildren.filter(function (c) { return !c.isCauldron && !(E.isNpcAbducted && E.isNpcAbducted(c)); });
+      var freeChildrenForBless = sum.livingChildren.concat(sum.grandchildren || []).filter(function (c) { return !c.isCauldron && !(E.isNpcAbducted && E.isNpcAbducted(c)); });
       var childSelectOpts = freeChildrenForBless.map(function (c) {
-        return '<option value="' + c.id + '">' + escHtml(c.name) + '（' + c.age + '歲 · ' + escHtml(E.getLinggenText(c)) + '）</option>';
+        var genPrefix = (c.parents && c.parents.indexOf(0) !== -1) ? "" : "孫輩·";
+        return '<option value="' + c.id + '">' + genPrefix + escHtml(c.name) + '（' + c.age + '歲 · ' + escHtml(E.getLinggenText(c)) + '）</option>';
       }).join("");
       var hasRefinableHl = sum.heirlooms.some(function (h) { return (h.refineLv || 1) < 5; });
 
@@ -1750,21 +1778,31 @@ window.XianApp = window.XianApp || {};
       var canTrainQ = (w.lastHeirTrainQuarter !== curQ);
       var adultHeirs = E.getEligibleHeirs ? E.getEligibleHeirs() : [];
 
-      var childrenListHtml = sum.livingChildren.length > 0
-        ? '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;margin-top:8px;">' + sum.livingChildren.map(function (c) {
+      var allClanHeirCards = sum.livingChildren.concat(sum.grandchildren || []);
+      var childrenListHtml = allClanHeirCards.length > 0
+        ? '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;margin-top:8px;">' + allClanHeirCards.map(function (c) {
+            var isGrand = !(c.parents && c.parents.indexOf(0) !== -1);
             var isDes = (w.designatedHeirId === c.id);
             var isCaptiveC = !!(c.isCauldron || (E.isNpcAbducted && E.isNpcAbducted(c)));
             var hTalent = (c.heirTalent && app.HEIR_TALENTS && app.HEIR_TALENTS[c.heirTalent]) ? app.HEIR_TALENTS[c.heirTalent].name : "";
+            var dfC = E.getDaoFoundationBonuses ? E.getDaoFoundationBonuses(c) : null;
+            var maxAgeC = E.getMaxAge ? E.getMaxAge(c) : 120;
+            var lowLifeC = (!c.fly && !c.specialType && c.levelL < 9 && (maxAgeC - c.age) <= 10);
+            var cMaxExp = E.getMaxExp ? E.getMaxExp(c) : 100;
+            var cPeakExp = c.exp >= cMaxExp;
             return '<div class="clan-heir-card' + (isDes ? " is-designated" : "") + '">' +
               '<div class="clan-heir-head">' +
                 '<img src="' + app.getPortraitSrc(c) + '" data-open-person="' + c.id + '" alt="" title="點擊查看詳情" />' +
                 '<div style="flex:1;min-width:0;">' +
                   '<div><strong class="p-link" data-open-person="' + c.id + '">' + escHtml(c.name) + '</strong> ' + roleBadgeHtml(c.role) +
+                    (isGrand ? ' <span class="rel-pill">孫輩</span>' : '') +
                     (c.heterochromiaTrack ? (' ' + heterochromiaBadgeHtml(c)) : '') +
                     (isCaptiveC ? ' <span class="rel-pill rel-pill-injury">危急遭擄受困</span>' : '') +
+                    (lowLifeC ? (' <span class="rel-pill rel-pill-injury">魂燈告急 · 壽餘 ' + Math.max(1, maxAgeC - c.age) + ' 年</span>') : '') +
                     (isDes && !isCaptiveC ? ' <span class="rel-pill rel-pill-spouse">家族少主 · 修煉+25%</span>' : '') +
+                    (dfC && dfC.topTitle ? (' <span class="rel-pill rel-pill-const">' + escHtml(dfC.topTitle) + '</span>') : '') +
                     (hTalent ? (' <span class="rel-pill rel-pill-const">' + escHtml(hTalent) + '</span>') : '') + '</div>' +
-                  '<div class="muted" style="font-size:12px;margin-top:2px;">' + c.age + '歲（' + app.getAgeStageLabel(c.age) + '）· ' + escHtml(app.getRealmText(c.levelL, c.levelS)) + ' · ' + escHtml(E.getLinggenText(c)) + '</div>' +
+                  '<div class="muted" style="font-size:12px;margin-top:2px;">' + c.age + '歲（' + app.getAgeStageLabel(c.age) + '）· ' + escHtml(app.getRealmText(c.levelL, c.levelS)) + (cPeakExp ? '（瓶頸待破）' : '') + ' · ' + escHtml(E.getLinggenText(c)) + '</div>' +
                   '<div class="muted" style="font-size:11.5px;">武力 ' + app.formatNum(c.atk) + ' · 好感 ' + Math.floor(c.love) + ' · 歸屬：' + escHtml(E.getSectJobText(c)) + '</div>' +
                 '</div>' +
               '</div>' +
@@ -1774,8 +1812,10 @@ window.XianApp = window.XianApp || {};
               '</div>' +
               '<div style="display:flex;gap:5px;flex-wrap:wrap;padding-top:6px;border-top:1px dashed var(--border-subtle);">' +
                 (app.CLAN_HEIR_TRAINING_MODES || []).map(function (tm) {
-                  var disT = isCaptiveC || !canTrainQ || w.money < tm.cost;
-                  return '<button type="button" class="btn btn-outline btn-xs" style="border-color:' + tm.color + ';color:' + tm.color + ';" data-clan-train="' + c.id + ':' + tm.id + '"' + (disT ? " disabled" : "") + ' title="' + escHtml(tm.desc) + '">' + escHtml(tm.name.split(" · ")[0]) + ' (' + tm.cost + '石)</button>';
+                  var needHigherRealm = (tm.id === "dao_impart" && (w.protagonist.levelL || 0) <= (c.levelL || 0));
+                  var disT = isCaptiveC || !canTrainQ || w.money < tm.cost || needHigherRealm;
+                  var tipT = needHigherRealm ? "需家主大境界高於此後輩方可施展醍醐灌頂" : tm.desc;
+                  return '<button type="button" class="btn btn-outline btn-xs" style="border-color:' + tm.color + ';color:' + tm.color + ';" data-clan-train="' + c.id + ':' + tm.id + '"' + (disT ? " disabled" : "") + ' title="' + escHtml(tipT) + '">' + escHtml(tm.name.split(" · ")[0]) + ' (' + tm.cost + '石)</button>';
                 }).join("") +
               '</div>' +
             '</div>';
@@ -2630,11 +2670,36 @@ window.XianApp = window.XianApp || {};
                 '<div class="muted" style="font-size:12px;margin-top:3px;">' + escHtml(rCfgP.desc) + '（月俸 ' + rCfgP.stipendGold + ' 石 · 修煉 +' + rCfgP.expPct + '% · 武力 +' + rCfgP.atkPct + '% · 藏寶閣 -' + rCfgP.shopDisc + '%）</div>';
             })() + "</div>" +
             '<div><span class="muted">境界：</span><strong>' + app.getRealmText(p.levelL, p.levelS) + "</strong></div>" +
-            '<div><span class="muted">靈根：</span><strong class="accent-jade">' + escHtml(E.getLinggenText(p)) + "</strong></div>" +
+            '<div><span class="muted">靈根：</span><strong class="accent-jade">' + escHtml(E.getLinggenText(p)) + "</strong>" +
+              (function () {
+                var semP = E.getSectElementalMatch ? E.getSectElementalMatch(p, w) : null;
+                return (semP && semP.matched) ? (' <span class="rel-pill" style="color:#68D391;border-color:rgba(104,211,145,0.5);">宗門靈脈契合 +' + semP.bonusPct + '%</span>') : "";
+              })() + "</div>" +
+            (function () {
+              var dfP = E.getDaoFoundationBonuses ? E.getDaoFoundationBonuses(p) : null;
+              if (!dfP || !dfP.count) return "";
+              var dfTags = (p.daoFoundations || []).map(function (f) {
+                var cls = f.tier === "heaven" ? "rel-pill rel-pill-spouse" : (f.tier === "earth" ? "rel-pill rel-pill-const" : "rel-pill");
+                return '<span class="' + cls + '">' + escHtml(f.title) + "</span>";
+              }).join(" ");
+              return '<div style="grid-column:1 / -1;"><span class="muted">破境道基：</span>' + dfTags + ' <span class="muted" style="font-size:11.5px;">（累計武力 +' + dfP.atkPct + '% · 修煉 +' + dfP.expPct + '% · 壽元 +' + dfP.lifespanAdd + '年）</span></div>';
+            })() +
             '<div style="grid-column:1 / -1;"><span class="muted">出身背景：</span>' + (origInfo ? (originBadgeHtml(origInfo.id, false) + ' <span class="muted" style="margin-left:4px;">' + escHtml(origDescText) + "</span>") : '<span class="muted">天生地養 · 靈體化生</span>') + "</div>" +
             '<div style="grid-column:1 / -1;"><span class="muted">先天體質：</span>' + (constInfo ? '<strong style="color:' + constInfo.color + '">' + escHtml(constInfo.name) + '</strong> <span class="muted">（' + escHtml(constInfo.desc) + "）</span>" : '<span class="muted">凡骨常胎</span>') + "</div>" +
             '<div style="grid-column:1 / -1;"><span class="muted">當前所在：</span><strong class="accent-gold">' + escHtml(locText) + "</strong></div>" +
-            '<div><span class="muted">年齡壽元：</span>' + p.age + " / " + maxAge + " 歲" + ageStageTxt + "</div>" +
+            '<div><span class="muted">年齡壽元：</span>' + (p.specialType ? (p.age + " 歲（靈體不老）") : (p.age + " / " + maxAge + " 歲" + ageStageTxt)) +
+              (function () {
+                if (p.specialType || p.fly || p.levelL >= 9) return "";
+                var extraL = "";
+                if (!p.isProtagonist && p.live && (maxAge - p.age) <= 10 && (maxAge - p.age) > 0) {
+                  extraL += ' <span class="rel-pill rel-pill-injury">魂燈告急 · 壽餘 ' + Math.max(1, maxAge - p.age) + ' 年</span>';
+                }
+                if (p.isProtagonist && (p.lifespanPillsInRealm || 0) > 0) {
+                  var nextLifeP = p.lifespanPillsInRealm === 1 ? 60 : 30;
+                  extraL += ' <span class="rel-pill" title="同大境界連服延壽丹藥效遞減，突破大境界後自動重置">延壽抗藥 · 下枚+' + nextLifeP + '年</span>';
+                }
+                return extraL;
+              })() + "</div>" +
             '<div><span class="muted">生辰：</span>' + p.birthMonth + "月" + p.birthDay + "日</div>" +
             '<div><span class="muted">武力：</span>' + app.formatNum(p.atk) + " / " + app.formatNum(maxAtk) + "</div>" +
             '<div><span class="muted">修煉速率：</span>+' + app.formatNum(E.getDailyExp(p)) + "/日</div>" +
@@ -5007,8 +5072,10 @@ window.XianApp = window.XianApp || {};
                   '<span class="abode-lv-badge">' + (gp.ready ? "霞光熟成 · 可採收" : ("生長 " + Math.floor(gp.daysGrown) + " / " + gp.growDays + " 日")) + '</span></div>' +
                 '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">' +
                   (!gp.ready
-                    ? '<button type="button" id="btn-garden-accel-gold" class="btn btn-outline btn-sm"' + (w.money < 240 ? " disabled" : "") + '>靈石催熟 +25日 (240石)</button>' +
-                      '<button type="button" id="btn-garden-accel-yang" class="btn btn-pink btn-sm"' + ((w.yang || 0) < 1 ? " disabled" : "") + '>純粹陽氣催熟 +25日 (1陽氣)</button>'
+                    ? (gp.accelerated
+                        ? '<span class="muted" style="font-size:12px;">本茬靈種已催熟過一次（尚餘 ' + Math.max(1, Math.ceil(gp.growDays - (gp.daysGrown || 0))) + ' 日自然熟成，過量催熟反傷靈根）</span>'
+                        : '<button type="button" id="btn-garden-accel-gold" class="btn btn-outline btn-sm"' + (w.money < 240 ? " disabled" : "") + '>靈石催熟 +25日 (240石 · 限一次)</button>' +
+                          '<button type="button" id="btn-garden-accel-yang" class="btn btn-pink btn-sm"' + ((w.yang || 0) < 1 ? " disabled" : "") + '>純粹陽氣催熟 +25日 (1陽氣 · 限一次)</button>')
                     : '<button type="button" id="btn-garden-harvest" class="btn btn-gold btn-sm">親手採收自用</button>' +
                       '<button type="button" id="btn-garden-sell" class="btn btn-outline btn-sm">趁坊市變現換靈石' + (w.worldEra === "qi_drought" ? "（枯竭年+40%）" : "") + '</button>') +
                 '</div></div>')
@@ -7673,9 +7740,9 @@ window.XianApp = window.XianApp || {};
           [1, 5, 30, 100].map(function (y) { return '<option value="' + y + '"' + (cfg.autoSaveYears === y ? " selected" : "") + '>每 ' + y + " 年</option>"; }).join("") +
         "</select></div>" +
 
-      '<div class="config-row"><div><strong>關注人物人數上限</strong></div>' +
+      '<div class="config-row"><div><strong>關注人物人數上限（含宗祠魂燈感應）</strong></div>' +
         '<select id="cfg-maxstar" style="width:140px;">' +
-          [10, 15, 20].map(function (n) { return '<option value="' + n + '"' + ((cfg.maxStarred || 10) === n ? " selected" : "") + ">" + n + " 人</option>"; }).join("") +
+          [20, 30, 50, 80, 100].map(function (n) { return '<option value="' + n + '"' + ((cfg.maxStarred || 30) === n ? " selected" : "") + ">" + n + " 人</option>"; }).join("") +
         "</select></div>" +
 
       '<div class="config-row"><div><strong>雙修劇情預設篇幅</strong></div>' +
@@ -7792,7 +7859,7 @@ window.XianApp = window.XianApp || {};
       "</div>" +
 
       '<div class="profile-section" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">' +
-        '<span class="muted">當前第 ' + w.reincarnation + ' 世 · 第 ' + (w.generation || 1) + ' 代 · 全離線單機版 <strong class="accent-gold">v102</strong></span>' +
+        '<span class="muted">當前第 ' + w.reincarnation + ' 世 · 第 ' + (w.generation || 1) + ' 代 · 全離線單機版 <strong class="accent-gold">v1.06</strong></span>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
           '<button type="button" class="btn btn-outline btn-sm" id="cfg-force-update" title="清除瀏覽器舊離線快取並重載最新版（完整保留全部存檔）">強制更新版本（清快取·留存檔）</button>' +
           '<button type="button" class="btn btn-outline" id="cfg-back-title">返回標題</button>' +
@@ -7831,7 +7898,7 @@ window.XianApp = window.XianApp || {};
       E.saveGame(true);
     });
     $("cfg-maxstar").addEventListener("change", function (ev) {
-      cfg.maxStarred = parseInt(ev.target.value, 10) || 10;
+      cfg.maxStarred = parseInt(ev.target.value, 10) || 30;
       E.saveGame(true);
       renderCenterPanel();
       showToast("關注人數上限已調整為 " + cfg.maxStarred + " 人！");
