@@ -1538,7 +1538,7 @@ window.XianApp = window.XianApp || {};
 
     var statusBanner =
       '<div class="hub-status-strip">' +
-        '<div><strong class="accent-gold">修煉手札 · 仙族傳承 v1.08 · 第 ' + (w.generation || 1) + ' 代</strong> · ' + escHtml(E.getDateStr(w)) + '</div>' +
+        '<div><strong class="accent-gold">修煉手札 · 仙族傳承 v1.09 · 第 ' + (w.generation || 1) + ' 代</strong> · ' + escHtml(E.getDateStr(w)) + '</div>' +
         '<div class="muted" style="margin-top:4px;">天象：<strong>' + escHtml(era.name) + '</strong> ｜ 天命：<strong>' + escHtml(dCfg.name) + '</strong> ｜ 丹毒 <strong class="' + (toxNow >= 40 ? "accent-red" : "") + '">' + toxNow + '</strong> · 心魔 <strong class="' + (hdNow >= 55 ? "accent-red" : "") + '">' + hdNow + '</strong> · 通緝 <strong class="' + (wantNow >= 40 ? "accent-red" : "") + '">' + wantNow + '</strong></div>' +
       "</div>";
 
@@ -7868,7 +7868,7 @@ window.XianApp = window.XianApp || {};
       "</div>" +
 
       '<div class="profile-section" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">' +
-        '<span class="muted">當前第 ' + w.reincarnation + ' 世 · 第 ' + (w.generation || 1) + ' 代 · 全離線單機版 <strong class="accent-gold">v1.08</strong></span>' +
+        '<span class="muted">當前第 ' + w.reincarnation + ' 世 · 第 ' + (w.generation || 1) + ' 代 · 全離線單機版 <strong class="accent-gold">v1.09</strong></span>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
           '<button type="button" class="btn btn-outline btn-sm" id="cfg-force-update" title="清除瀏覽器舊離線快取並重載最新版（完整保留全部存檔）">強制更新版本（清快取·留存檔）</button>' +
           '<button type="button" class="btn btn-outline" id="cfg-back-title">返回標題</button>' +

@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0d131a" />
   <title>修煉手札 · 仙族傳承（全男古風離線版）</title>
   <link rel="manifest" href="manifest.json" />
-  <link rel="stylesheet" href="css/style.css?v=1.08" />
+  <link rel="stylesheet" href="css/style.css?v=1.09" />
 </head>
 <body>
   <!-- Subtle ambient backdrop & gentle falling petals canvas -->
@@ -17,7 +17,7 @@
   <div id="screen-start" class="screen active">
     <div class="start-shell">
       <div class="start-header">
-        <div class="brand-crest">仙途手札 · 家族傳承全男修仙養成離線版 v1.08</div>
+        <div class="brand-crest">仙途手札 · 家族傳承全男修仙養成離線版 v1.09</div>
         <h1>修煉手札 · 仙族傳承</h1>
         <p class="start-sub">全男修仙世家養成 · 主角飛升後永列先祖並由孩子接棒續寫千秋 · 厚塗古風立繪離線暢玩</p>
       </div>
@@ -137,22 +137,26 @@
     <!-- Top Header / Controls (v86: Semantic color-coded nav groups on desktop + slim thumb-friendly bar on mobile) -->
     <header class="topbar">
       <div class="topbar-left">
-        <span class="game-title desktop-only">仙族手札</span>
-        <span class="pill-muted" style="font-size:11px;opacity:0.85;" title="當前已載入版本（若低於最新可至設定點強制更新版本）">v1.08</span>
-        <button type="button" id="hud-clan-badge" class="era-pill hud-clan-pill" title="點擊開啟家族傳承殿堂">徐氏仙族 · 第 1 代</button>
-        <span id="hud-reincarnation" class="pill-muted desktop-only">第 1 世</span>
-        <div class="date-box">
-          <span id="hud-date">第1年1月1日</span>
+        <div class="topbar-status-row">
+          <span class="game-title desktop-only">仙族手札</span>
+          <span class="pill-muted topbar-ver" style="font-size:11px;opacity:0.85;" title="當前已載入版本（若低於最新可至設定點強制更新版本）">v1.09</span>
+          <button type="button" id="hud-clan-badge" class="era-pill hud-clan-pill" title="點擊開啟家族傳承殿堂">徐氏仙族 · 第 1 代</button>
+          <span id="hud-reincarnation" class="pill-muted desktop-only">第 1 世</span>
+          <div class="date-box">
+            <span id="hud-date">第1年1月1日</span>
+          </div>
+          <span id="hud-era-badge" class="era-pill desktop-only" title="當前修真界大勢天象">仙界安瀾</span>
+          <span id="hud-destiny-badge" class="era-pill desktop-only hidden" title="本世天命模式"></span>
+          <span id="hud-ui-paused" class="pause-pill hidden" title="開啟視窗期間世界時間已自動凍結，絕不相撞">時間靜止</span>
         </div>
-        <span id="hud-era-badge" class="era-pill desktop-only" title="當前修真界大勢天象">仙界安瀾</span>
-        <span id="hud-destiny-badge" class="era-pill desktop-only hidden" title="本世天命模式"></span>
-        <span id="hud-ui-paused" class="pause-pill hidden" title="開啟視窗期間世界時間已自動凍結，絕不相撞">時間靜止</span>
-        <div class="time-controls">
+        <div class="time-controls" role="group" aria-label="時間流速控制">
           <button type="button" id="btn-pause" class="btn-icon" title="暫停/繼續">暫停</button>
+          <span class="time-sep" aria-hidden="true"></span>
           <button type="button" class="btn-speed" data-speed="2">慢</button>
           <button type="button" class="btn-speed active" data-speed="1">普</button>
           <button type="button" class="btn-speed" data-speed="0">快</button>
           <button type="button" class="btn-speed" data-speed="-1">極快</button>
+          <span class="time-sep" aria-hidden="true"></span>
           <button type="button" id="btn-skip-10" class="btn-mini" title="快速前進10日">+10日</button>
           <button type="button" id="btn-skip-30" class="btn-mini" title="快速前進1月">+1月</button>
           <button type="button" id="btn-skip-bottleneck" class="btn-mini" title="閉關苦修：自動推進至當前境界靈氣圓滿或遇大事自動出關（單次至多 1 年）">閉關</button>
@@ -551,7 +555,7 @@
   <script src="js/audio.js?v=1.08"></script>
   <script src="js/events.js?v=1.08"></script>
   <script src="js/engine.js?v=1.08"></script>
-  <script src="js/ui.js?v=1.08"></script>
+  <script src="js/ui.js?v=1.09"></script>
   <script>
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.protocol === "http:")) {
       window.addEventListener("load", function () {
