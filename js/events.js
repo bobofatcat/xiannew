@@ -2862,21 +2862,35 @@ window.XianApp = window.XianApp || {};
 
     // Event 55: Storming a Forced Political Wedding to Rescue a Beloved Male Cultivator
     if (evIdx === 55) {
-      var groom55 = pickLivingNpc(true, false);
+      // v88: Never pick protagonist's own spouse/consort, master, or Buddhist monk as a victim of forced family political marriage!
+      var groom55Pool = Engine.getAllPersons().filter(function (x) {
+        if (!x || x.isProtagonist || !x.live || x.fly || x.age < 16 || x.specialType) return false;
+        if (Engine.getSectRank && Engine.getSectRank(x) === 11) return false;
+        if (x.fami === 6 || x.partnerId !== null || x.isConsortOfProtag || protag.masterId === x.id) return false;
+        if (Engine.isNpcAbducted(x) || x.isCauldron || Engine.isBloodKin(protag, x) || x.blessedMarriage) return false;
+        if ((x.enemyIds && x.enemyIds.indexOf(0) !== -1) || (protag.enemyIds && protag.enemyIds.indexOf(x.id) !== -1)) return false;
+        return curDay >= (x.resentmentUntilDay || 0);
+      });
+      var groom55 = groom55Pool.length ? pickN(groom55Pool) : null;
       var grName55 = groom55 ? groom55.name : "俊秀世家公子";
+      var pp55 = Engine.isPostpartum(protag);
       Engine.queueModal({
         type: "choices",
         title: "仙門逼婚風波 · 御劍闖喜堂搶親",
         body: "十里紅綢漫天飛舞，世家高門正強迫身姿清絕的" + grName55 + "與素未謀面的老祖宗門聯姻！你遠遠望見他被族老禁制困在喜轎前，眼底滿是絕望與不甘，望向天際的眼神彷彿在等誰破空而來！",
         choices: [
           {
-            label: "御劍破空直闖喜堂，當眾牽走 " + grName55 + "！",
-            desc: "轟動九州名場面：好感 +35 · 攜回洞府小住 30 日 · 艷名 +16 · 收錄記憶冊（懸賞 +8）",
+            label: pp55 ? ("亮出身份名帖喝退世家族老，溫言護送 " + grName55 + " 離開喜堂") : ("御劍破空直闖喜堂，當眾牽走 " + grName55 + "！"),
+            desc: pp55
+              ? "產後靜養期免動武：好感 +22 · 攜回洞府小住 30 日 · 艷名 +12 · 收錄記憶冊"
+              : "轟動九州名場面：好感 +22 · 攜回洞府小住 30 日 · 艷名 +16 · 收錄記憶冊（懸賞 +8）",
             onPick: function () {
-              var win55 = Math.random() < clampN(0.65 + protag.levelL * 0.04, 0.65, 0.92);
-              if (!win55) protag.atk = Math.max(1, Math.round(protag.atk * 0.76));
-              Engine.addReputation("allure", 16);
-              Engine.adjustProtagWanted(8);
+              if (!pp55) {
+                var win55 = Math.random() < clampN(0.65 + protag.levelL * 0.04, 0.65, 0.92);
+                if (!win55) protag.atk = Math.max(1, Math.round(protag.atk * 0.76));
+                Engine.adjustProtagWanted(8);
+              }
+              Engine.addReputation("allure", pp55 ? 12 : 16);
               var lg55a = 0;
               if (groom55) {
                 groom55.known = true;
@@ -2888,15 +2902,15 @@ window.XianApp = window.XianApp || {};
                 }
                 groom55.lastContactDay = curDay;
               }
-              Engine.addLog("【御劍劫親】" + pn + "劍斬喜堂紅綢、破空將" + (groom55 ? app.pLink(groom55) : grName55) + "擁上飛劍帶回洞府小住三十日，滿座仙門目瞪口呆（好感 +" + lg55a + "、艷名 +16）！", {
+              Engine.addLog((pp55 ? "【威名解圍】" : "【御劍劫親】") + pn + (pp55 ? "亮出仙門重名震懾族老，從容將" : "劍斬喜堂紅綢、破空將") + (groom55 ? app.pLink(groom55) : grName55) + "帶回洞府小住三十日，滿座仙門目瞪口呆（好感 +" + lg55a + "、艷名 +" + (pp55 ? 12 : 16) + "）！", {
                 aboutProtag: true, highlight: "pink", personIds: groom55 ? [0, groom55.id] : [0]
               });
               Engine.addMemory({
                 type: "milestone",
                 title: "御劍搶親 · 紅綢下帶走" + grName55,
                 subtitle: "力破聯姻枷鎖 · 轟動九州仙途",
-                paragraphs: ["漫天喜紙紛飛間，你一劍劈斷世家禁制，在萬眾驚呼中伸手握住" + grName55 + "微涼的手腕將他拉上飛劍。他靠在你肩側回望漸遠的喜堂，眼中壓抑已久的淚意終化作釋然笑意。"],
-                results: ["成功解救 " + grName55 + " 並攜回洞府小住 30 日", "好感 +" + lg55a + " · 紅塵艷名 +16"],
+                paragraphs: ["漫天喜紙紛飛間，你破開世家聯姻枷鎖，在萬眾驚呼中伸手握住" + grName55 + "微涼的手腕將他帶離喜堂。他靠在你肩側回望漸遠的紅綢，眼中壓抑已久的淚意終化作釋然笑意。"],
+                results: ["成功解救 " + grName55 + " 並攜回洞府小住 30 日", "好感 +" + lg55a + " · 紅塵艷名 +" + (pp55 ? 12 : 16)],
                 personIds: groom55 ? [0, groom55.id] : [0]
               });
             }
@@ -3085,6 +3099,7 @@ window.XianApp = window.XianApp || {};
       var pureLock58 = !!(Engine.getDestinyConfig && Engine.getDestinyConfig(w).pureLoveOnly && protag.partnerId !== null);
       var compat58Pool = Engine.getAllPersons().filter(function (x) {
         return x && !x.isProtagonist && x.live && !x.fly && x.age >= 16 && !x.specialType &&
+          (!Engine.getSectRank || Engine.getSectRank(x) !== 11) &&
           !Engine.isNpcAbducted(x) && !x.isCauldron && !Engine.isBloodKin(protag, x) &&
           !Engine.isMarriedToOther(x) && !x.blessedMarriage && !Engine.isPostpartum(x) &&
           curDay >= (x.resentmentUntilDay || 0) &&
@@ -3137,6 +3152,7 @@ window.XianApp = window.XianApp || {};
                   if (broke58) w.stats.brokeAnyRear = true;
                 }
                 var resOpt58 = Engine.resolveIntimateOptions({ style: "prop_incense", artifactId: "random", venue: "spring" }, w);
+                var zUp58 = Engine.developErogenousZones ? Engine.developErogenousZones(pos58.top, pos58.bottom, { style: "prop_incense", artifactObj: resOpt58.artObj, creampie: true, isGroup: false }) : [];
                 var scene58 = app.buildIntimateScene(w, pos58.top, pos58.bottom, true, preg58, yang58, exp58, isFirst58, {
                   brokeRearVirgin: broke58,
                   hadUnbrokenYang: botHadYang58,
@@ -3150,6 +3166,7 @@ window.XianApp = window.XianApp || {};
                   venue: "spring",
                   artifactId: resOpt58.effectiveArtifactId,
                   artWasRandom: resOpt58.artWasRandom,
+                  zoneUpdates: zUp58,
                   lewdGainTop: pos58.top.isProtagonist ? lGainP58 : lGainN58,
                   lewdGainBot: pos58.bottom.isProtagonist ? lGainP58 : lGainN58,
                   isLovePoisonRescue: true,
@@ -3280,6 +3297,7 @@ window.XianApp = window.XianApp || {};
       var pureLock60 = !!(Engine.getDestinyConfig && Engine.getDestinyConfig(w).pureLoveOnly && protag.partnerId !== null);
       var compat60Pool = Engine.getAllPersons().filter(function (x) {
         return x && !x.isProtagonist && x.live && !x.fly && x.age >= 16 && !x.specialType &&
+          (!Engine.getSectRank || Engine.getSectRank(x) !== 11) &&
           !Engine.isNpcAbducted(x) && !x.isCauldron && !Engine.isBloodKin(protag, x) &&
           !Engine.isMarriedToOther(x) && !x.blessedMarriage && !Engine.isPostpartum(x) &&
           curDay >= (x.resentmentUntilDay || 0) &&
@@ -3346,7 +3364,7 @@ window.XianApp = window.XianApp || {};
                 });
                 scene60.bannerKey = "boudoir";
                 scene60.results.unshift("【古殿破陣奇寶】獲贈" + app.EQUIP_GRADES[eq60.grade].name + "法寶「" + eq60.name + "」與突破率 +6%！");
-                Engine.addLog("【陰陽鏡破陣】上古合歡遺府八面銅鏡映照之下，" + pn + "與" + app.pLink(comp60) + "深度交融破開古陣，獲" + app.EQUIP_GRADES[eq60.grade].name + "法寶「" + eq60.name + "」" + (preg60 ? "，且" + app.pLink(pos60.bottom) + "更於秘殿受孕！" : "（修為 +20%、好感 +28）！"), {
+                Engine.addLog("【陰陽鏡破陣】上古合歡遺府八面銅鏡映照之下，" + pn + "與" + app.pLink(comp60) + "深度交融破開古陣，獲" + app.EQUIP_GRADES[eq60.grade].name + "法寶「" + eq60.name + "」" + (preg60 ? "，且" + app.pLink(pos60.bottom) + "更於秘殿受孕！" : "（修為 +20%、好感 +" + lg60 + "）！"), {
                   aboutProtag: true, highlight: preg60 ? "pregnant" : "pink", personIds: [0, comp60.id]
                 });
                 Engine.addMemory({
@@ -3360,7 +3378,7 @@ window.XianApp = window.XianApp || {};
               } else {
                 addExpPct(protag, 0.14);
                 protag.lvupBonus = (protag.lvupBonus || 0) + 4;
-                if (comp60) { comp60.known = true; comp60.love = clampN(comp60.love + 20, 0, 100); comp60.lastContactDay = curDay; }
+                if (comp60) { comp60.known = true; Engine.adjustLove(comp60, 14); comp60.lastContactDay = curDay; }
                 Engine.addLog("【靈力破鏡】" + pn + "與" + cName60 + "隔空運轉陰陽靈氣共鳴破陣，全身而退（修為 +14%、突破率 +4%）。", {
                   aboutProtag: true, highlight: "gold", personIds: comp60 ? [0, comp60.id] : [0]
                 });
@@ -3405,6 +3423,7 @@ window.XianApp = window.XianApp || {};
       var pureLock61 = !!(Engine.getDestinyConfig && Engine.getDestinyConfig(w).pureLoveOnly && protag.partnerId !== null);
       var compat61Pool = Engine.getAllPersons().filter(function (x) {
         return x && !x.isProtagonist && x.live && !x.fly && x.age >= 16 && !x.specialType &&
+          (!Engine.getSectRank || Engine.getSectRank(x) !== 11) &&
           !Engine.isNpcAbducted(x) && !x.isCauldron && !Engine.isBloodKin(protag, x) &&
           !Engine.isMarriedToOther(x) && !x.blessedMarriage && !Engine.isPostpartum(x) &&
           curDay >= (x.resentmentUntilDay || 0) &&
@@ -3449,7 +3468,7 @@ window.XianApp = window.XianApp || {};
                 var expG61 = addExpPct(protag, 0.18);
                 w.herbs[5] = (w.herbs[5] || 0) + 2;
                 comp61.known = true;
-                Engine.adjustLove(comp61, 18);
+                var lg61 = Engine.adjustLove(comp61, 18);
                 Engine.adjustLust(comp61, 12);
                 comp61.sday = (comp61.sday || 0) + 14;
                 comp61.lastContactDay = curDay;
@@ -3469,7 +3488,7 @@ window.XianApp = window.XianApp || {};
                   rescueScenario: { causeTag: "鎖情妖藤催情花蜜", aftermathNote: "兩人在柔韌鎖情妖藤纏繞束縛中深度交融化盡花毒，並採得妖藤本源靈草" }
                 });
                 scene61.bannerKey = (app.SCENE_BANNERS && app.SCENE_BANNERS.herb_valley) ? "herb_valley" : "hotspring";
-                Engine.addLog("【鎖情妖藤纏綿】幽谷紫霧裡，" + pn + "與" + app.pLink(comp61) + "在鎖情妖藤纏繞束縛間深度合氣化毒，獲「" + app.HERBS[5].name + "」×2" + (preg61 ? "，且" + app.pLink(pos61.bottom) + "更於谷中意外受孕！" : "（修為 +18%、好感 +26）！"), {
+                Engine.addLog("【鎖情妖藤纏綿】幽谷紫霧裡，" + pn + "與" + app.pLink(comp61) + "在鎖情妖藤纏繞束縛間深度合氣化毒，獲「" + app.HERBS[5].name + "」×2" + (preg61 ? "，且" + app.pLink(pos61.bottom) + "更於谷中意外受孕！" : "（修為 +18%、好感 +" + lg61 + "）！"), {
                   aboutProtag: true, highlight: preg61 ? "pregnant" : "pink", personIds: [0, comp61.id]
                 });
                 Engine.addMemory({
@@ -3483,7 +3502,7 @@ window.XianApp = window.XianApp || {};
               } else {
                 addExpPct(protag, 0.12);
                 w.herbs[5] = (w.herbs[5] || 0) + 2;
-                if (comp61) { comp61.known = true; comp61.love = clampN(comp61.love + 16, 0, 100); comp61.lastContactDay = curDay; }
+                if (comp61) { comp61.known = true; Engine.adjustLove(comp61, 14); comp61.lastContactDay = curDay; }
                 Engine.addLog("【清氣破藤】" + pn + "與" + cName61 + "並肩運功逼退紫霧斬落妖藤，獲「" + app.HERBS[5].name + "」×2（修為 +12%）。", {
                   aboutProtag: true, highlight: "gold", personIds: comp61 ? [0, comp61.id] : [0]
                 });
@@ -3598,15 +3617,24 @@ window.XianApp = window.XianApp || {};
     // Event 63 (v42): Shadow Market Ambush & Counter-Scheme ("匹夫無罪，懷璧其罪", CG: cg_ambush_scheme)
     if (evIdx === 63) {
       var pureLock63 = !!(Engine.getDestinyConfig && Engine.getDestinyConfig(w).pureLoveOnly && protag.partnerId !== null);
+      // v88: Never cast protagonist's spouse, consort, master, disciple, Rank 11 grand ancestor, Buddhist monk, or close friend (love>=60) as a black-market highwayman!
       var amb63Pool = Engine.getAllPersons().filter(function (x) {
         return x && !x.isProtagonist && x.live && !x.fly && x.age >= 16 && !x.specialType &&
+          (!Engine.getSectRank || Engine.getSectRank(x) !== 11) && x.fami !== 6 &&
+          x.partnerId !== 0 && !x.isConsortOfProtag && protag.masterId !== x.id && x.masterId !== 0 && (x.love || 0) < 60 &&
           !Engine.isNpcAbducted(x) && !x.isCauldron && !Engine.isBloodKin(protag, x) &&
           !Engine.isMarriedToOther(x) && !x.blessedMarriage && !Engine.isPostpartum(x) &&
           curDay >= (x.resentmentUntilDay || 0) &&
           !(x.enemyIds && x.enemyIds.indexOf(0) !== -1) && !(protag.enemyIds && protag.enemyIds.indexOf(x.id) !== -1) &&
           Engine.evaluatePairRoles(protag, x, false).allowed;
       });
-      var lead63 = amb63Pool.length ? pickN(amb63Pool) : pickLivingNpc(true, false);
+      var amb63Fallback = Engine.getAllPersons().filter(function (x) {
+        return x && !x.isProtagonist && x.live && !x.fly && x.age >= 16 && !x.specialType &&
+          (!Engine.getSectRank || Engine.getSectRank(x) !== 11) && x.fami !== 6 &&
+          x.partnerId !== 0 && !x.isConsortOfProtag && protag.masterId !== x.id && x.masterId !== 0 && (x.love || 0) < 60 &&
+          !Engine.isNpcAbducted(x) && !x.isCauldron && !Engine.isBloodKin(protag, x) && !Engine.isMarriedToOther(x);
+      });
+      var lead63 = amb63Pool.length ? pickN(amb63Pool) : (amb63Fallback.length ? pickN(amb63Fallback) : null);
       var lName63 = lead63 ? lead63.name : "黑市截殺頭目";
       var canSeduce63 = !!(lead63 && !Engine.isPostpartum(protag) && !Engine.isPostpartum(lead63) &&
         (!pureLock63 || lead63.id === protag.partnerId) && Engine.evaluatePairRoles(protag, lead63, false).allowed);
@@ -3667,7 +3695,7 @@ window.XianApp = window.XianApp || {};
                 var expG63 = addExpPct(protag, 0.16);
                 w.money += 650;
                 lead63.known = true;
-                Engine.adjustLove(lead63, 18);
+                var lg63 = Engine.adjustLove(lead63, 18);
                 Engine.adjustLust(lead63, 14);
                 lead63.sday = (lead63.sday || 0) + 14;
                 lead63.lastContactDay = curDay;
@@ -3691,7 +3719,7 @@ window.XianApp = window.XianApp || {};
                   contextTag: "ambush_seduce"
                 });
                 scene63.bannerKey = "bamboo";
-                Engine.addLog("【荒林反制銷魂】" + pn + "藉迷霧殺陣孤立截殺頭目" + app.pLink(lead63) + "並以合歡魅術令其徹底反水倒戈，荒林纏綿後笑納靈石 +650" + (preg63 ? "，且竟意外受孕！" : "（好感 +24）！"), {
+                Engine.addLog("【荒林反制銷魂】" + pn + "藉迷霧殺陣孤立截殺頭目" + app.pLink(lead63) + "並以合歡魅術令其徹底反水倒戈，荒林纏綿後笑納靈石 +650" + (preg63 ? "，且竟意外受孕！" : "（好感 +" + lg63 + "）！"), {
                   aboutProtag: true, highlight: preg63 ? "pregnant" : "pink", personIds: [0, lead63.id]
                 });
                 Engine.addMemory({

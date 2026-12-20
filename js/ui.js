@@ -1388,7 +1388,7 @@ window.XianApp = window.XianApp || {};
 
     var statusBanner =
       '<div class="hub-status-strip">' +
-        '<div><strong class="accent-gold">修煉手札 v87 · 第 ' + (w.reincarnation || 1) + ' 世</strong> · ' + escHtml(E.getDateStr(w)) + '</div>' +
+        '<div><strong class="accent-gold">修煉手札 v88 · 第 ' + (w.reincarnation || 1) + ' 世</strong> · ' + escHtml(E.getDateStr(w)) + '</div>' +
         '<div class="muted" style="margin-top:4px;">天象：<strong>' + escHtml(era.name) + '</strong> ｜ 天命：<strong>' + escHtml(dCfg.name) + '</strong> ｜ 丹毒 <strong class="' + (toxNow >= 40 ? "accent-red" : "") + '">' + toxNow + '</strong> · 心魔 <strong class="' + (hdNow >= 55 ? "accent-red" : "") + '">' + hdNow + '</strong> · 通緝 <strong class="' + (wantNow >= 40 ? "accent-red" : "") + '">' + wantNow + '</strong></div>' +
       "</div>";
 
@@ -3514,8 +3514,7 @@ window.XianApp = window.XianApp || {};
     var body = "";
     if (expeditionTab === "realms") {
       var companions = E.getAllPersons().filter(function (x) {
-        return !x.isProtagonist && x.known && x.live && !x.fly && x.age >= 16 &&
-          !x.isCauldron && !E.isNpcAbducted(x) && !E.isPostpartum(x);
+        return E.isValidExpeditionCompanion ? E.isValidExpeditionCompanion(x, w) : (!x.isProtagonist && x.known && x.live && !x.fly && x.age >= 16 && !x.isCauldron && !E.isNpcAbducted(x) && !E.isPostpartum(x));
       }).sort(function (a, b) { return b.love - a.love; });
       var compOpts = '<option value="0">獨自輕裝前往</option>' + companions.slice(0, 25).map(function (c) {
         return '<option value="' + c.id + '"' + (expeditionCompanionId === c.id ? " selected" : "") + ">" +
@@ -7280,7 +7279,7 @@ window.XianApp = window.XianApp || {};
       "</div>" +
 
       '<div class="profile-section" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">' +
-        '<span class="muted">當前第 ' + w.reincarnation + ' 世 · 全離線單機版 <strong class="accent-gold">v87</strong></span>' +
+        '<span class="muted">當前第 ' + w.reincarnation + ' 世 · 全離線單機版 <strong class="accent-gold">v88</strong></span>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
           '<button type="button" class="btn btn-outline btn-sm" id="cfg-force-update" title="清除瀏覽器舊離線快取並重載最新版（完整保留全部存檔）">強制更新版本（清快取·留存檔）</button>' +
           '<button type="button" class="btn btn-outline" id="cfg-back-title">返回標題</button>' +
@@ -7440,7 +7439,7 @@ window.XianApp = window.XianApp || {};
         var reloadFresh = function () {
           try {
             var base = window.location.href.split("#")[0].split("?")[0];
-            window.location.replace(base + "?v=87&t=" + Date.now());
+            window.location.replace(base + "?v=88&t=" + Date.now());
           } catch (e) {
             window.location.reload();
           }
