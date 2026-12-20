@@ -1538,7 +1538,7 @@ window.XianApp = window.XianApp || {};
 
     var statusBanner =
       '<div class="hub-status-strip">' +
-        '<div><strong class="accent-gold">修煉手札 · 仙族傳承 v1.06 · 第 ' + (w.generation || 1) + ' 代</strong> · ' + escHtml(E.getDateStr(w)) + '</div>' +
+        '<div><strong class="accent-gold">修煉手札 · 仙族傳承 v1.08 · 第 ' + (w.generation || 1) + ' 代</strong> · ' + escHtml(E.getDateStr(w)) + '</div>' +
         '<div class="muted" style="margin-top:4px;">天象：<strong>' + escHtml(era.name) + '</strong> ｜ 天命：<strong>' + escHtml(dCfg.name) + '</strong> ｜ 丹毒 <strong class="' + (toxNow >= 40 ? "accent-red" : "") + '">' + toxNow + '</strong> · 心魔 <strong class="' + (hdNow >= 55 ? "accent-red" : "") + '">' + hdNow + '</strong> · 通緝 <strong class="' + (wantNow >= 40 ? "accent-red" : "") + '">' + wantNow + '</strong></div>' +
       "</div>";
 
@@ -1837,15 +1837,22 @@ window.XianApp = window.XianApp || {};
       // heritage tab: Clan Heirlooms + 6 Clan Doctrines + Ancestral Shrine Worship
       var eligibleBagEq = (w.equips || []).map(function (eq, idx) { return { eq: eq, idx: idx }; }).filter(function (x) { return x.eq && (x.eq.grade || 0) >= 3; });
       var hlListHtml = sum.heirlooms.length > 0
-        ? '<div class="abode-grid" style="margin-top:8px;">' + sum.heirlooms.map(function (hl) {
+        ? '<div class="abode-grid" style="margin-top:8px;">' + sum.heirlooms.map(function (hl, hlIdx) {
             var rl = hl.refineLv || 1;
+            var nextLv = rl + 1;
+            var needGold = nextLv * 400;
+            var needDust = nextLv * 2;
+            var canRef = rl < 5 && w.money >= needGold && (w.spiritDust || 0) >= needDust;
             return '<div class="abode-card" style="padding:10px;border-color:var(--border-gold);">' +
               '<div class="stat-row"><strong class="accent-gold">' + escHtml(hl.name) + '</strong><span class="abode-lv-badge">仙紋 ' + rl + ' 重</span></div>' +
               '<div class="muted" style="font-size:11.5px;margin-top:4px;">由第 ' + (hl.creatorGen || 1) + ' 代家主「' + escHtml(hl.creatorName || "先祖") + '」於第 ' + (hl.inscribedYear || 1) + ' 年銘刻</div>' +
               '<div style="font-size:12px;color:#68D391;margin-top:4px;">世代鎮族光環：全族修煉 +' + (rl * 3) + '% · 武力 +' + (rl * 3) + '%</div>' +
+              (rl < 5
+                ? '<div style="margin-top:6px;"><button type="button" class="btn btn-gold btn-xs" data-clan-refine-hl="' + hlIdx + '"' + (!canRef ? " disabled" : "") + '>香火祭煉至 ' + nextLv + ' 重（' + needGold + '石＋器魂石×' + needDust + '）</button></div>'
+                : '<div style="margin-top:6px;"><span class="pill-muted" style="font-size:11px;color:var(--gold-bright);">仙紋圓滿極境（5 重）</span></div>') +
             '</div>';
           }).join("") + '</div>'
-        : '<div class="muted" style="font-size:12px;margin-top:6px;">寶庫尚空：可將儲物袋中地階（含）以上法寶銘刻族紋奉為鎮族傳家寶，或待家主飛升時自動凝鍊隨身至寶留賜後人！</div>';
+        : '<div class="muted" style="font-size:12px;margin-top:6px;">寶庫尚空：可將儲物袋中宇階（含）以上法寶銘刻族紋奉為鎮族傳家寶，或待家主飛升時自動凝鍊隨身至寶留賜後人！</div>';
 
       var inscribeHtml = eligibleBagEq.length > 0 && sum.heirlooms.length < 8
         ? '<div style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--border-subtle);display:flex;gap:8px;flex-wrap:wrap;align-items:center;">' +
@@ -1866,7 +1873,7 @@ window.XianApp = window.XianApp || {};
 
       bodyHtml =
         '<div class="stat-card" style="margin-bottom:12px;border-left:3px solid #F6DF87;">' +
-          '<div class="stat-row"><strong class="accent-gold">鎮族傳家至寶庫（' + sum.heirlooms.length + ' / 8 件 · 世代傳承永久光環）</strong><span class="muted">飛升時自動再凝鍊一件</span></div>' +
+          '<div class="stat-row"><strong class="accent-gold">鎮族傳家至寶庫（' + sum.heirlooms.length + ' / 8 件 · 世代傳承永久光環）</strong><span class="muted">持有器魂石 ×' + (w.spiritDust || 0) + ' · 飛升時自動再凝鍊一件</span></div>' +
           hlListHtml +
           inscribeHtml +
         '</div>' +
@@ -2317,11 +2324,13 @@ window.XianApp = window.XianApp || {};
         var isRank11P = (E.getSectRank && E.getSectRank(p) === 11);
         var canPropose = p.live && !p.fly && p.age >= 16 && p.partnerId === null && w.protagonist.partnerId === null && p.love >= 85 && !p.isCauldron && !isAbd && !isBloodKinP && !isRank11P;
         var canConsort = p.live && !p.fly && p.age >= 16 && p.partnerId === null && !p.isConsortOfProtag && p.love >= 75 && !p.isCauldron && !isAbd && !isBloodKinP && !isRank11P;
-        var isAdultChildP = p.live && !p.fly && p.age >= 16 && !p.isCauldron && !isAbd && p.parents && p.parents.indexOf(0) !== -1;
+        var isDirectChildP = !!(p.parents && p.parents.indexOf(0) !== -1);
+        var isClanDescP = !!(E.isDirectClanDescendant && E.isDirectClanDescendant(p, w));
+        var isAdultChildP = p.live && !p.fly && p.age >= 16 && !p.isCauldron && !isAbd && isClanDescP;
         var canMatchmake = isAdultChildP && p.partnerId === null;
         var canAwakenHeir = isAdultChildP && !p.heirTalent;
         var canHeirTourney = isAdultChildP && !E.isPostpartum(p);
-        var canHeirHomecoming = isAdultChildP && p.partnerId !== null && p.partnerId !== 0;
+        var canHeirHomecoming = p.live && !p.fly && p.age >= 16 && !p.isCauldron && !isAbd && isDirectChildP && p.partnerId !== null && p.partnerId !== 0;
         var canInviteAbode = p.live && !p.fly && p.age >= 16 && !isPermRes && !isGuestRes && !p.isCauldron && !isAbd && !(E.isMarriedToOther && E.isMarriedToOther(p)) && !isFoeOfProtag;
         var canSpar = p.live && !p.fly && p.age >= 16 && !p.isCauldron && !isAbd && !isFoeOfProtag;
         var canReqIntro = p.live && !p.fly && p.age >= 16 && !p.specialType && !p.isCauldron && !isAbd && !isFoeOfProtag && p.love >= 75;
@@ -2370,11 +2379,11 @@ window.XianApp = window.XianApp || {};
             canApprentice ? '<button type="button" class="btn btn-gold" data-apprentice="' + p.id + '" title="' + escHtml(appTitleTip) + '">行禮拜師求藝（基礎 ' + appPct + '%）</button>' : "",
             canRecruit ? '<button type="button" class="btn btn-gold" data-recruit-disciple="' + p.id + '">收為親傳弟子</button>' : "",
             canReqIntro ? '<button type="button" class="btn btn-secondary" data-req-intro="' + p.id + '">請他引薦同門</button>' : "",
-            canMatchmake ? '<button type="button" class="btn btn-gold" data-open-matchmake="' + p.id + '">為愛子撮合道侶</button>' : "",
-            canAwakenHeir ? '<button type="button" class="btn btn-gold" data-awaken-heir="' + p.id + '">覺醒愛子血脈天賦 (500石+2魂石)</button>' : "",
+            canMatchmake ? '<button type="button" class="btn btn-gold" data-open-matchmake="' + p.id + '">' + (isDirectChildP ? "為愛子撮合道侶" : "為愛孫撮合道侶") + "</button>" : "",
+            canAwakenHeir ? '<button type="button" class="btn btn-gold" data-awaken-heir="' + p.id + '">覺醒血脈天賦 (500石+2魂石)</button>' : "",
             canHeirTourney ? '<button type="button" class="btn btn-outline" data-heir-tourney="' + p.id + '"' + (w.lastHeirTourneyYear === w.year ? " disabled" : "") + '>' + (w.lastHeirTourneyYear === w.year ? "今年青年大比已畢" : "報名九州青年大比 (300石)") + "</button>" : "",
             canHeirHomecoming ? '<button type="button" class="btn btn-pink" data-heir-homecoming="' + p.id + '"' + (w.lastHeirHomecomingYear === w.year ? " disabled" : "") + '>' + (w.lastHeirHomecomingYear === w.year ? "今年已攜侶歸寧" : "邀愛子攜侶歸寧團圓") + "</button>" : "",
-            !isAbd ? '<button type="button" class="btn btn-secondary" data-extend-life="' + p.id + '">賜仙靈延壽丹 +100年 (持' + w.dans[13] + ')</button>' : ""
+            !isAbd && !p.specialType ? '<button type="button" class="btn btn-secondary" data-extend-life="' + p.id + '">賜仙靈延壽丹 +100年 (持' + w.dans[13] + ')</button>' : ""
           ].filter(Boolean).join("");
           var grpCombat = [
             canSpar && !isRank11P ? '<button type="button" class="btn btn-outline" data-npc-act="spar" data-nid="' + p.id + '">友好切磋</button>' : "",
@@ -2499,10 +2508,10 @@ window.XianApp = window.XianApp || {};
           }
         }
 
-        if (!w.inImmortalRealm && p.live && !p.fly && !isAbd && !p.isCauldron && p.parents && p.parents.indexOf(0) !== -1 && p.age >= 3 && p.age <= 14) {
+        if (!w.inImmortalRealm && p.live && !p.fly && !isAbd && !p.isCauldron && isClanDescP && p.age >= 3 && p.age <= 14) {
           var tutoredNow = p.lastTutorYear === w.year;
           actionsBar += '<div class="tutor-section">' +
-            '<h4>童年啟蒙課業 · 愛子 ' + escHtml(p.name) + '（3～14 歲每年可啟蒙一次，另邀生父同席指點）' + (tutoredNow ? ' <span class="muted">（今年已完成）</span>' : "") + '</h4>' +
+            '<h4>童年啟蒙課業 · ' + (isDirectChildP ? "愛子 " : "愛孫 ") + escHtml(p.name) + '（3～14 歲每年可啟蒙一次 · 族運 +10）' + (tutoredNow ? ' <span class="muted">（今年已完成）</span>' : "") + '</h4>' +
             '<div style="display:flex;flex-wrap:wrap;gap:8px;">' +
               (app.CHILD_TUTOR_TRACKS || []).map(function (tr) {
                 return '<button type="button" class="btn btn-outline btn-sm" data-tutor-child="' + p.id + ":" + tr.id + '" title="' + escHtml(tr.desc) + '"' + (tutoredNow ? " disabled" : "") + '>' + escHtml(tr.name) + " (" + tr.cost + "靈石)</button>";
@@ -4501,7 +4510,7 @@ window.XianApp = window.XianApp || {};
         bankBannerHtml +
         '<div class="stat-row"><strong class="accent-gold">天寶靈莊 · 存靈生息與紀元商行期貨（每月初滾息交割）</strong>' +
           '<span class="abode-lv-badge">存銀 ' + app.formatNum(bankDep) + ' 石 · 月息 ' + bankRatePct + '%</span></div>' +
-        '<div class="muted" style="margin-top:4px;">將閒置靈石存入九州天寶靈莊按月複利滾存（聚寶靈商家訓或商道認證月息升至 4.5%），亦可順應當下天地大勢「' + escHtml(eraCurObj.name) + '」押注跨宗商行期貨！</div>' +
+        '<div class="muted" style="margin-top:4px;">將閒置靈石存入九州天寶靈莊按月滾息（聚寶靈商家訓或商道認證月息升至 4.5%，單月息上限 5 萬石、本金上限 5,000 萬石），亦可順應當下天地大勢「' + escHtml(eraCurObj.name) + '」押注跨宗商行期貨！</div>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center;">' +
           '<button type="button" class="btn btn-gold btn-sm" data-bank-dep="500"' + (w.money < 500 ? " disabled" : "") + '>存入 500 靈石</button>' +
           '<button type="button" class="btn btn-gold btn-sm" data-bank-dep="2000"' + (w.money < 2000 ? " disabled" : "") + '>存入 2000 靈石</button>' +
@@ -7859,7 +7868,7 @@ window.XianApp = window.XianApp || {};
       "</div>" +
 
       '<div class="profile-section" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">' +
-        '<span class="muted">當前第 ' + w.reincarnation + ' 世 · 第 ' + (w.generation || 1) + ' 代 · 全離線單機版 <strong class="accent-gold">v1.06</strong></span>' +
+        '<span class="muted">當前第 ' + w.reincarnation + ' 世 · 第 ' + (w.generation || 1) + ' 代 · 全離線單機版 <strong class="accent-gold">v1.08</strong></span>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
           '<button type="button" class="btn btn-outline btn-sm" id="cfg-force-update" title="清除瀏覽器舊離線快取並重載最新版（完整保留全部存檔）">強制更新版本（清快取·留存檔）</button>' +
           '<button type="button" class="btn btn-outline" id="cfg-back-title">返回標題</button>' +
@@ -8272,6 +8281,12 @@ window.XianApp = window.XianApp || {};
     });
     $("btn-skip-10").addEventListener("click", function () { app.Audio.unlock(); E.advanceDays(10); });
     $("btn-skip-30").addEventListener("click", function () { app.Audio.unlock(); E.advanceDays(30); });
+    if ($("btn-skip-bottleneck")) {
+      $("btn-skip-bottleneck").addEventListener("click", function () {
+        app.Audio.unlock();
+        if (E.meditateToBottleneck) E.meditateToBottleneck(365);
+      });
+    }
 
     $("nav-people").addEventListener("click", function () { app.Audio.click(); openPeopleModal(); });
     $("btn-open-people-quick").addEventListener("click", function () { app.Audio.click(); openPeopleModal(); });
@@ -9856,6 +9871,12 @@ window.XianApp = window.XianApp || {};
       if (ev.target.id === "btn-clan-inscribe") {
         var eqSelC = $("sel-clan-inscribe-eq");
         if (E.inscribeClanHeirloom && E.inscribeClanHeirloom(eqSelC ? eqSelC.value : 0)) openClanModal();
+        return;
+      }
+      var refineHlBtn = ev.target.closest("[data-clan-refine-hl]");
+      if (refineHlBtn) {
+        var rIdx = parseInt(refineHlBtn.getAttribute("data-clan-refine-hl"), 10);
+        if (E.refineClanHeirloom && E.refineClanHeirloom(rIdx)) openClanModal();
         return;
       }
       var ancBlessBtn = ev.target.closest("[data-clan-anc-bless]");
