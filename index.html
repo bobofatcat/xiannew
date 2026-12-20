@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0d131a" />
-  <title>修煉手札 · 浮生仙途（全男離線版）</title>
+  <title>修煉手札 · 仙族傳承（全男古風離線版）</title>
   <link rel="manifest" href="manifest.json" />
-  <link rel="stylesheet" href="css/style.css?v=92" />
+  <link rel="stylesheet" href="css/style.css?v=101" />
 </head>
 <body>
   <!-- Subtle ambient backdrop & gentle falling petals canvas -->
@@ -17,16 +17,16 @@
   <div id="screen-start" class="screen active">
     <div class="start-shell">
       <div class="start-header">
-        <div class="brand-crest">仙途手札 · 全男修仙養成離線版 v92</div>
-        <h1>修煉手札</h1>
-        <p class="start-sub">全男修真大千世界 · 分設攻受定位 · 親密內射 15% 懷孕誕子 · 離線單機永久暢玩</p>
+        <div class="brand-crest">仙途手札 · 家族傳承全男修仙養成離線版 v101</div>
+        <h1>修煉手札 · 仙族傳承</h1>
+        <p class="start-sub">全男修仙世家養成 · 主角飛升後永列先祖並由孩子接棒續寫千秋 · 厚塗古風立繪離線暢玩</p>
       </div>
 
       <div class="start-grid">
         <!-- Left: Portrait selector -->
         <div class="start-portrait-col">
           <div class="portrait-stage">
-            <img id="start-preview-img" src="assets/portraits/protag_1.jpg" alt="主角容貌預覽" />
+            <img id="start-preview-img" src="assets/portraits/protag_1.jpg?v=101" alt="主角容貌預覽" />
             <div class="portrait-frame-corner tl"></div>
             <div class="portrait-frame-corner tr"></div>
             <div class="portrait-frame-corner bl"></div>
@@ -35,16 +35,22 @@
           </div>
 
           <div class="selector-block">
-            <label class="field-label">主角專屬容貌（4 款絕世美男）</label>
+            <label class="field-label">開山家主容貌（4 款合歡宗古風厚塗美男 · 異瞳）</label>
             <div id="start-portrait-list" class="portrait-thumbs"></div>
           </div>
         </div>
 
         <!-- Right: Basic info setup -->
         <div class="start-form-col">
-          <div class="form-group">
-            <label class="field-label" for="input-name">主角姓名</label>
-            <input id="input-name" type="text" maxlength="10" value="徐寶寶" placeholder="請輸入姓名" />
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="field-label" for="input-name">第一代家主姓名</label>
+              <input id="input-name" type="text" maxlength="10" value="徐寶寶" placeholder="請輸入姓名" />
+            </div>
+            <div class="form-group">
+              <label class="field-label" for="input-clan-name">開山仙族名號</label>
+              <input id="input-clan-name" type="text" maxlength="12" value="徐氏仙族" placeholder="例如：徐氏仙族" />
+            </div>
           </div>
 
           <div class="form-group">
@@ -115,7 +121,7 @@
           <div id="start-talent-banner" class="legacy-banner hidden" style="border-color:rgba(183,148,244,0.45);background:rgba(183,148,244,0.10);margin-top:6px;"></div>
 
           <div class="start-actions">
-            <button type="button" id="btn-start-new" class="btn btn-gold btn-lg">踏入仙途（開始新輪迴）</button>
+            <button type="button" id="btn-start-new" class="btn btn-gold btn-lg">開山立族 · 踏入仙途</button>
             <button type="button" id="btn-continue-save" class="btn btn-secondary btn-lg hidden">繼續前緣（選擇離線存檔槽）</button>
             <button type="button" id="btn-start-import" class="btn btn-ghost">匯入本機存檔 (.json)</button>
             <input id="file-import-start" type="file" accept=".json" class="hidden" />
@@ -131,8 +137,9 @@
     <!-- Top Header / Controls (v86: Semantic color-coded nav groups on desktop + slim thumb-friendly bar on mobile) -->
     <header class="topbar">
       <div class="topbar-left">
-        <span class="game-title desktop-only">修煉手札</span>
-        <span class="pill-muted" style="font-size:11px;opacity:0.85;" title="當前已載入版本（若低於最新可至設定點強制更新版本）">v92</span>
+        <span class="game-title desktop-only">仙族手札</span>
+        <span class="pill-muted" style="font-size:11px;opacity:0.85;" title="當前已載入版本（若低於最新可至設定點強制更新版本）">v101</span>
+        <button type="button" id="hud-clan-badge" class="era-pill hud-clan-pill" title="點擊開啟家族傳承殿堂">徐氏仙族 · 第 1 代</button>
         <span id="hud-reincarnation" class="pill-muted desktop-only">第 1 世</span>
         <div class="date-box">
           <span id="hud-date">第1年1月1日</span>
@@ -165,6 +172,7 @@
         <button type="button" id="btn-mob-top-hub" class="btn-nav nav-core mobile-only has-dot" title="開啟全功能分類目錄">總覽<span id="mob-top-hub-dot" class="nav-dot hidden"></span></button>
         <nav class="sys-nav" aria-label="主要功能選單">
           <span class="nav-group">
+            <button type="button" id="nav-clan" class="btn-nav nav-core btn-nav-clan has-dot" title="仙族品階、飛升先祖殿、世代族譜、立嗣培養與鎮族至寶">家族<span id="dot-clan" class="nav-dot hidden"></span></button>
             <button type="button" id="nav-abode" class="btn-nav nav-core has-dot" title="靈脈洞府、煉丹煉器、靈伴、爐鼎">洞府<span id="dot-abode" class="nav-dot hidden"></span></button>
             <button type="button" id="nav-expedition" class="btn-nav nav-core" title="秘境探索、九霄試煉塔、九州懸賞">歷練</button>
             <button type="button" id="nav-sect-tasks" class="btn-nav nav-core has-dot" title="宗門任務、職階晉升、收徒與強制法旨">宗門堂署<span id="dot-sect-tasks" class="nav-dot hidden"></span></button>
@@ -195,7 +203,7 @@
       <section id="panel-left" class="panel panel-left mobile-active">
         <div class="protag-header" id="protag-profile-trigger" title="點擊查看自身詳細資訊與裝備">
           <div class="protag-avatar-wrap">
-            <img id="hud-protag-img" src="assets/portraits/protag_1.jpg" alt="主角頭像" />
+            <img id="hud-protag-img" src="assets/portraits/protag_1.jpg?v=96" alt="主角頭像" />
           </div>
           <div class="protag-meta">
             <div class="name-line">
@@ -222,15 +230,28 @@
           </div>
         </div>
 
+        <!-- Family Dynasty Core Summary Card (v93) -->
+        <div id="hud-clan-card" class="stat-card clan-hud-card">
+          <div class="stat-row">
+            <div>
+              <strong id="hud-clan-name" class="accent-gold">徐氏仙族</strong>
+              <span id="hud-clan-tier" class="abode-lv-badge" style="margin-left:6px;">寒門散脈</span>
+            </div>
+            <button type="button" id="btn-open-clan-card" class="btn btn-gold btn-xs">家族殿堂</button>
+          </div>
+          <div id="hud-clan-stats" class="clan-hud-metrics">第 1 代 · 飛升先祖 0 · 在世子嗣 0 · 族運 30</div>
+          <div id="hud-clan-heir-row" class="clan-hud-heir-row">尚未冊立少主 · 飛升後將由愛子接棒續寫家族傳奇</div>
+        </div>
+
         <!-- Mobile & Quick Urgent Rescue / Captivity Alert Bar -->
         <div id="mobile-urgent-bar" class="mobile-urgent-bar hidden"></div>
 
         <!-- Mobile Quick Action Strip (Always Reachable Without Scrolling on Phones) -->
         <div id="mobile-quick-bar" class="mobile-quick-bar">
           <button type="button" id="btn-mob-breakthrough" class="btn btn-gold btn-sm hidden">靈氣圓滿 · 立刻突破</button>
-          <button type="button" id="btn-mob-explore" class="btn-act btn-act-highlight">探索推進</button>
+          <button type="button" id="btn-mob-clan" class="btn-act btn-act-highlight">家族傳承</button>
+          <button type="button" id="btn-mob-explore" class="btn-act">探索推進</button>
           <button type="button" id="btn-mob-sect" class="btn-act has-dot">宗門堂署<span id="mob-q-sect-dot" class="nav-dot hidden"></span></button>
-          <button type="button" id="btn-mob-exp" class="btn-act">秘境試煉</button>
           <button type="button" id="btn-mob-slips" class="btn-act has-dot">紅塵玉簡<span id="mob-q-slip-badge" class="nav-count-badge hidden">0</span></button>
         </div>
 
@@ -377,6 +398,16 @@
           </div>
         </div>
 
+        <!-- Dynasty Ended Banner (No-Heir End / Paused Succession) -->
+        <div id="dynasty-ended-banner" class="imprison-banner hidden" style="border-color:var(--border-gold);background:linear-gradient(135deg,rgba(48,38,18,0.92),rgba(24,20,14,0.94));">
+          <div id="dynasty-ended-title" class="imprison-title" style="color:var(--gold-bright);">本世落幕 · 無子嗣無法傳承</div>
+          <div id="dynasty-ended-desc" class="imprison-desc">膝下並無在世凡塵血脈可繼承家族大印，本世道果與前世遺澤均已封存，請主角開啟新輪迴重新開局！</div>
+          <div class="imprison-btns">
+            <button type="button" id="btn-dynasty-restart" class="btn btn-gold btn-sm">開啟新輪迴 · 主角重新開局</button>
+            <button type="button" id="btn-dynasty-reopen-succ" class="btn btn-outline btn-sm hidden">重新開啟擇嗣繼承大典</button>
+          </div>
+        </div>
+
         <!-- Imprisonment Alert Banner -->
         <div id="imprison-banner" class="imprison-banner hidden">
           <div class="imprison-title">遭心魔囚禁中</div>
@@ -454,7 +485,7 @@
     <nav id="mobile-tabs" class="mobile-tabs" aria-label="行動分頁">
       <button type="button" class="mob-tab active" data-mob-panel="panel-left">修煉<span id="mob-left-badge" class="mob-badge mob-badge-gold hidden">破</span></button>
       <button type="button" class="mob-tab" data-mob-panel="panel-center">關注<span id="mob-center-badge" class="mob-badge hidden">急</span></button>
-      <button type="button" class="mob-tab" data-mob-action="abode">洞府<span id="mob-abode-dot" class="mob-dot hidden"></span></button>
+      <button type="button" class="mob-tab" data-mob-action="clan">家族<span id="mob-clan-dot" class="mob-dot hidden"></span></button>
       <button type="button" class="mob-tab" data-mob-panel="panel-right">履歷</button>
       <button type="button" class="mob-tab" data-mob-action="hub">選單<span id="mob-hub-badge" class="mob-badge hidden">0</span></button>
     </nav>
@@ -511,14 +542,14 @@
   <!-- Toast Stack -->
   <div id="toast-container" class="toast-container"></div>
 
-  <!-- Classic script loading (100% file:// offline compatible, zero CORS errors; cache-busted via ?v=92!) -->
-  <script src="js/names.js?v=92"></script>
-  <script src="js/data.js?v=92"></script>
-  <script src="js/portraits.js?v=92"></script>
-  <script src="js/audio.js?v=92"></script>
-  <script src="js/events.js?v=92"></script>
-  <script src="js/engine.js?v=92"></script>
-  <script src="js/ui.js?v=92"></script>
+  <!-- Classic script loading (100% file:// offline compatible, zero CORS errors; cache-busted via ?v=101!) -->
+  <script src="js/names.js?v=101"></script>
+  <script src="js/data.js?v=101"></script>
+  <script src="js/portraits.js?v=101"></script>
+  <script src="js/audio.js?v=101"></script>
+  <script src="js/events.js?v=101"></script>
+  <script src="js/engine.js?v=101"></script>
+  <script src="js/ui.js?v=101"></script>
   <script>
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.protocol === "http:")) {
       window.addEventListener("load", function () {

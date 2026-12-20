@@ -2097,7 +2097,7 @@ window.XianApp = window.XianApp || {};
         if (Engine.isNpcAbducted(x) || x.isCauldron || Engine.isPostpartum(x) || Engine.isBloodKin(protag, x)) return false;
         if ((x.enemyIds && x.enemyIds.indexOf(0) !== -1) || (protag.enemyIds && protag.enemyIds.indexOf(x.id) !== -1)) return false;
         if (curDay < (x.resentmentUntilDay || 0)) return false;
-        if (needUnmarried && (Engine.isMarriedToOther(x) || x.blessedMarriage)) return false;
+        if (needUnmarried && (Engine.isMarriedToOther(x) || (x.blessedMarriage && x.partnerId !== 0))) return false;
         return true;
       });
       if (!list.length) return null;
@@ -2109,10 +2109,24 @@ window.XianApp = window.XianApp || {};
       var near = list.filter(function (x) { return x.levelL <= (protag.levelL || 0) + 2; });
       return near.length ? pickN(near) : pickN(list);
     };
+    // Pick a non-intimate rival/stranger (never casts protagonist's spouse, consort, master, disciple, or close lover as hostile stranger!)
+    var pickRivalStranger = function () {
+      var listR = Engine.getAllPersons().filter(function (x) {
+        if (!x || x.isProtagonist || !x.live || x.fly || x.age < 16 || x.specialType) return false;
+        if (Engine.getSectRank && Engine.getSectRank(x) === 11) return false;
+        if (x.partnerId === 0 || x.isConsortOfProtag || protag.masterId === x.id || x.masterId === 0 || (x.love || 0) >= 60) return false;
+        if (Engine.isNpcAbducted(x) || x.isCauldron || Engine.isPostpartum(x) || Engine.isBloodKin(protag, x)) return false;
+        if ((x.enemyIds && x.enemyIds.indexOf(0) !== -1) || (protag.enemyIds && protag.enemyIds.indexOf(x.id) !== -1)) return false;
+        return curDay >= (x.resentmentUntilDay || 0);
+      });
+      if (!listR.length) return null;
+      var nearR = listR.filter(function (x) { return x.levelL <= (protag.levelL || 0) + 2; });
+      return nearR.length ? pickN(nearR) : pickN(listR);
+    };
 
     // Event 44: Antique Market Bargain & Face-Slapping Appraisal Wager
     if (evIdx === 44) {
-      var rival44 = pickLivingNpc(false, false);
+      var rival44 = pickRivalStranger();
       var rName44 = rival44 ? rival44.name : "傲慢世家子弟";
       Engine.queueModal({
         type: "choices",
@@ -2189,6 +2203,7 @@ window.XianApp = window.XianApp || {};
 
     // Event 45: Broken Engagement Humiliation Reversal ("莫欺少年窮")
     if (evIdx === 45) {
+      var pureLock45 = !!(Engine.getDestinyConfig && Engine.getDestinyConfig(w).pureLoveOnly && protag.partnerId !== null);
       var genius45 = pickLivingNpc(true, true);
       var gName45 = genius45 ? genius45.name : "寒門散修少年";
       Engine.queueModal({
@@ -2198,7 +2213,7 @@ window.XianApp = window.XianApp || {};
         choices: [
           {
             label: "踏上演武台為 " + gName45 + " 當眾撐腰駁斥豪門",
-            desc: "結識奇才並好感 +32 · 奇才突破率 +10% · 主角清譽 +14",
+            desc: "結識奇才並好感 +22 · 奇才突破率 +10% · 主角清譽 +14",
             onPick: function () {
               Engine.addReputation("righteous", 14);
               Engine.addReputation("allure", 6);
@@ -2235,7 +2250,23 @@ window.XianApp = window.XianApp || {};
               });
             }
           },
-          {
+          pureLock45 ? {
+            label: "當眾薦舉這位受辱奇才入仙門客卿之位，以禮相交",
+            desc: "純愛守禮（不邀入私宅小住）：好感 +20 · 清譽 +10 · 奇才突破率 +8%",
+            onPick: function () {
+              Engine.addReputation("righteous", 10);
+              var lg45p = 0;
+              if (genius45) {
+                genius45.known = true;
+                lg45p = Engine.adjustLove(genius45, 20);
+                genius45.lvupBonus = (genius45.lvupBonus || 0) + 8;
+                genius45.lastContactDay = curDay;
+              }
+              Engine.addLog("【舉賢結誼】" + pn + "當眾舉薦" + (genius45 ? app.pLink(genius45) : gName45) + "入仙門清修，恪守君子分寸而傳為美談（好感 +" + lg45p + "、清譽 +10）！", {
+                aboutProtag: true, highlight: "gold", personIds: genius45 ? [0, genius45.id] : [0]
+              });
+            }
+          } : {
             label: "高調延請這位受辱奇才赴你洞府小住二十日",
             desc: "好感 +24 · 立刻邀至洞府近側小住 · 紅塵艷名 +8",
             onPick: function () {
@@ -2284,6 +2315,7 @@ window.XianApp = window.XianApp || {};
                 w.heartDemon = clampN((w.heartDemon || 0) + 22, 0, 100);
                 protag.meridianInjuryDays = Math.max(protag.meridianInjuryDays || 0, 14);
                 protag.atk = Math.max(1, Math.round(protag.atk * 0.72));
+                if (protag.pregnant) Engine.checkPrenatalRisk(protag, "古戒殘魂反噬神識震傷經脈", { severe: true });
                 Engine.addLog("【殘魂反噬】古修殘魂煞氣極猛，" + pn + "雖勉強將其逐出識海，仍遭煞念侵蝕（心魔 +22、暗傷 14 日）！", {
                   aboutProtag: true, highlight: "danger", personIds: [0]
                 });
@@ -2352,6 +2384,7 @@ window.XianApp = window.XianApp || {};
               } else {
                 protag.atk = Math.max(1, Math.round(protag.atk * 0.68));
                 protag.meridianInjuryDays = Math.max(protag.meridianInjuryDays || 0, 12);
+                if (protag.pregnant) Engine.checkPrenatalRisk(protag, "城外血戰劫修負傷震動胎氣", { severe: true });
                 if (bidder47) { bidder47.known = true; bidder47.love = clampN(bidder47.love + 16, 0, 100); }
                 Engine.addLog("【浴血脫困】劫修人數眾多，" + pn + "拚死掩護" + bName47 + "殺出重圍卻也負傷（暗傷 12 日、對方好感 +16）。", {
                   aboutProtag: true, highlight: "danger", personIds: bidder47 ? [0, bidder47.id] : [0]
@@ -2635,6 +2668,7 @@ window.XianApp = window.XianApp || {};
               } else {
                 protag.atk = Math.max(1, Math.round(protag.atk * 0.68));
                 protag.meridianInjuryDays = Math.max(protag.meridianInjuryDays || 0, 10);
+                if (protag.pregnant) Engine.checkPrenatalRisk(protag, "靈礦死守妖潮負傷震動胎氣", { severe: true });
                 if (ally51) { ally51.known = true; ally51.love = clampN(ally51.love + 20, 0, 100); }
                 Engine.addLog("【血戰礦道】妖王親至令隘口告急，" + pn + "負傷掩護" + aName51 + "撤離（暗傷 10 日、對方好感 +20）。", {
                   aboutProtag: true, highlight: "danger", personIds: ally51 ? [0, ally51.id] : [0]
@@ -2840,6 +2874,7 @@ window.XianApp = window.XianApp || {};
                 protag.atk = Math.max(1, Math.round(protag.atk * 0.70));
                 protag.meridianInjuryDays = Math.max(protag.meridianInjuryDays || 0, 10);
                 protag.fuBonus = (protag.fuBonus || 0) + 3;
+                if (protag.pregnant) Engine.checkPrenatalRisk(protag, "雷雲護法力抗邪修負傷", { severe: true });
                 Engine.addLog("【苦戰護道】" + pn + "負傷硬拖住邪修令散仙勉強渡過天劫，收獲護法謝禮（渡劫保命 +3%、暗傷 10 日）。", {
                   aboutProtag: true, highlight: "danger", personIds: [0]
                 });
@@ -3098,7 +3133,7 @@ window.XianApp = window.XianApp || {};
 
     // Event 57: Undercover Demonic Spy Exposed in Bamboo Grove
     if (evIdx === 57) {
-      var spy57 = pickLivingNpc(false, false);
+      var spy57 = pickRivalStranger();
       var sName57 = spy57 ? spy57.name : "白衣正道執事";
       Engine.queueModal({
         type: "choices",
@@ -3171,7 +3206,7 @@ window.XianApp = window.XianApp || {};
         return x && !x.isProtagonist && x.live && !x.fly && x.age >= 16 && !x.specialType &&
           (!Engine.getSectRank || Engine.getSectRank(x) !== 11) &&
           !Engine.isNpcAbducted(x) && !x.isCauldron && !Engine.isBloodKin(protag, x) &&
-          !Engine.isMarriedToOther(x) && !x.blessedMarriage && !Engine.isPostpartum(x) &&
+          !Engine.isMarriedToOther(x) && !(x.blessedMarriage && x.partnerId !== 0) && !Engine.isPostpartum(x) &&
           curDay >= (x.resentmentUntilDay || 0) &&
           !(x.enemyIds && x.enemyIds.indexOf(0) !== -1) && !(protag.enemyIds && protag.enemyIds.indexOf(x.id) !== -1) &&
           Engine.evaluatePairRoles(protag, x, false).allowed;
@@ -3180,6 +3215,7 @@ window.XianApp = window.XianApp || {};
       var trap58 = sp58 || (compat58Pool.length ? pickN(compat58Pool) : pickLivingNpc(true, false));
       var tName58 = trap58 ? trap58.name : "俊雅同道";
       var canSensual58 = !!(trap58 && !Engine.isPostpartum(protag) && !Engine.isPostpartum(trap58) &&
+        !Engine.isBloodKin(protag, trap58) && !Engine.isMarriedToOther(trap58) && !(trap58.blessedMarriage && trap58.partnerId !== 0) &&
         (!pureLock58 || trap58.id === protag.partnerId) && Engine.evaluatePairRoles(protag, trap58, false).allowed);
       Engine.queueModal({
         type: "choices",
@@ -3190,8 +3226,10 @@ window.XianApp = window.XianApp || {};
             label: canSensual58 ? ("順應春霧迷情，與 " + tName58 + " 相擁雙修化解異香") : ("以純粹靈力隔衣度氣，穩妥替 " + tName58 + " 逼出春霧"),
             desc: canSensual58 ? "觸發捨身雙修長篇／大幅增進修為、好感與床笫默契" : "產後靜養期或攻受不合穩妥度氣：修為 +12% · 好感提升",
             onPick: function () {
-              if (canSensual58 && trap58) {
-                // v40/v66 fix: Execute full real intimate encounter respecting top/bottom roles & custom pregnancy rate
+              if (!w || w.gameEnded || !protag.live) return;
+              var liveOk58 = !!(canSensual58 && trap58 && trap58.live && !trap58.fly && !Engine.isNpcAbducted(trap58) && !trap58.isCauldron && !Engine.isPostpartum(protag));
+              if (liveOk58) {
+                // v40/v66/v99 fix: Execute full real intimate encounter respecting top/bottom roles & unified Engine.getEffectivePregnancyRate
                 trap58.known = true;
                 var pairEval58 = Engine.evaluatePairRoles(protag, trap58, false);
                 var pos58 = Engine.resolveTopBottom(protag, trap58, pairEval58.forcedTopId);
@@ -3200,9 +3238,7 @@ window.XianApp = window.XianApp || {};
                 var botLewdBefore58 = Math.floor(pos58.bottom.lewdness || 0);
                 var wasPreg58 = !!pos58.bottom.pregnant;
                 var blockedTea58 = !wasPreg58 && pos58.bottom.contraceptiveBuff > 0;
-                var rulePreg58 = (w.worldRules && w.worldRules.pregnancyRate !== undefined) ? w.worldRules.pregnancyRate : app.PREGNANCY_CHANCE;
-                var baseRate58 = rulePreg58 <= 0 ? 0 : ((w.worldEra === "blood_moon") ? Math.min(0.85, rulePreg58 + 0.07) : rulePreg58);
-                var effRate58 = baseRate58 <= 0 ? 0 : ((pos58.bottom.fertilityBuff > 0 || pos58.top.fertilityBuff > 0) ? Math.max(app.FERTILITY_BOOST_CHANCE, baseRate58) : baseRate58);
+                var effRate58 = Engine.getEffectivePregnancyRate ? Engine.getEffectivePregnancyRate(pos58.top, pos58.bottom, w) : app.PREGNANCY_CHANCE;
                 var yang58 = isFirst58 ? Engine.extractYuanYang(protag, trap58) : 0;
                 protag.lostYang = true;
                 trap58.lostYang = true;
@@ -3369,7 +3405,7 @@ window.XianApp = window.XianApp || {};
         return x && !x.isProtagonist && x.live && !x.fly && x.age >= 16 && !x.specialType &&
           (!Engine.getSectRank || Engine.getSectRank(x) !== 11) &&
           !Engine.isNpcAbducted(x) && !x.isCauldron && !Engine.isBloodKin(protag, x) &&
-          !Engine.isMarriedToOther(x) && !x.blessedMarriage && !Engine.isPostpartum(x) &&
+          !Engine.isMarriedToOther(x) && !(x.blessedMarriage && x.partnerId !== 0) && !Engine.isPostpartum(x) &&
           curDay >= (x.resentmentUntilDay || 0) &&
           !(x.enemyIds && x.enemyIds.indexOf(0) !== -1) && !(protag.enemyIds && protag.enemyIds.indexOf(x.id) !== -1) &&
           Engine.evaluatePairRoles(protag, x, false).allowed;
@@ -3378,6 +3414,7 @@ window.XianApp = window.XianApp || {};
       var comp60 = sp60 || (compat60Pool.length ? pickN(compat60Pool) : pickLivingNpc(true, false));
       var cName60 = comp60 ? comp60.name : "同探遺府之俊美修士";
       var canDual60 = !!(comp60 && !Engine.isPostpartum(protag) && !Engine.isPostpartum(comp60) &&
+        !Engine.isBloodKin(protag, comp60) && !Engine.isMarriedToOther(comp60) && !(comp60.blessedMarriage && comp60.partnerId !== 0) &&
         (!pureLock60 || comp60.id === protag.partnerId) && Engine.evaluatePairRoles(protag, comp60, false).allowed);
       Engine.queueModal({
         type: "choices",
@@ -3393,7 +3430,9 @@ window.XianApp = window.XianApp || {};
               ? "觸發 1500-2000 字+ 陰陽鏡合歡長篇 · 修為 +20% · 突破率 +6% · 高階古寶 · 好感 +28 · 默契 +16"
               : "產後靜養期免逾越 · 修為 +14% · 突破率 +4% · 好感 +20",
             onPick: function () {
-              if (canDual60) {
+              if (!w || w.gameEnded || !protag.live) return;
+              var liveOk60 = !!(canDual60 && comp60 && comp60.live && !comp60.fly && !Engine.isNpcAbducted(comp60) && !comp60.isCauldron && !Engine.isPostpartum(protag));
+              if (liveOk60) {
                 var pEval60 = Engine.evaluatePairRoles(protag, comp60, false);
                 var pos60 = Engine.resolveTopBottom(protag, comp60, pEval60.forcedTopId);
                 var isFirst60 = !comp60.lostYang;
@@ -3401,9 +3440,7 @@ window.XianApp = window.XianApp || {};
                 var lewdB60 = Math.floor(pos60.bottom.lewdness || 0);
                 var wasP60 = !!pos60.bottom.pregnant;
                 var bTea60 = !wasP60 && pos60.bottom.contraceptiveBuff > 0;
-                var rulePreg60 = (w.worldRules && w.worldRules.pregnancyRate !== undefined) ? w.worldRules.pregnancyRate : app.PREGNANCY_CHANCE;
-                var baseR60 = rulePreg60 <= 0 ? 0 : ((w.worldEra === "blood_moon") ? Math.min(0.85, rulePreg60 + 0.07) : rulePreg60);
-                var effR60 = baseR60 <= 0 ? 0 : ((pos60.bottom.fertilityBuff > 0 || pos60.top.fertilityBuff > 0) ? Math.max(app.FERTILITY_BOOST_CHANCE, baseR60) : baseR60);
+                var effR60 = Engine.getEffectivePregnancyRate ? Engine.getEffectivePregnancyRate(pos60.top, pos60.bottom, w) : app.PREGNANCY_CHANCE;
                 var yG60 = isFirst60 ? Engine.extractYuanYang(protag, comp60) : 0;
                 protag.lostYang = true; comp60.lostYang = true;
                 var broke60 = Engine.breakRearVirginity(pos60.top, pos60.bottom, true);
@@ -3495,7 +3532,7 @@ window.XianApp = window.XianApp || {};
         return x && !x.isProtagonist && x.live && !x.fly && x.age >= 16 && !x.specialType &&
           (!Engine.getSectRank || Engine.getSectRank(x) !== 11) &&
           !Engine.isNpcAbducted(x) && !x.isCauldron && !Engine.isBloodKin(protag, x) &&
-          !Engine.isMarriedToOther(x) && !x.blessedMarriage && !Engine.isPostpartum(x) &&
+          !Engine.isMarriedToOther(x) && !(x.blessedMarriage && x.partnerId !== 0) && !Engine.isPostpartum(x) &&
           curDay >= (x.resentmentUntilDay || 0) &&
           !(x.enemyIds && x.enemyIds.indexOf(0) !== -1) && !(protag.enemyIds && protag.enemyIds.indexOf(x.id) !== -1) &&
           Engine.evaluatePairRoles(protag, x, false).allowed;
@@ -3504,6 +3541,7 @@ window.XianApp = window.XianApp || {};
       var comp61 = sp61 || (compat61Pool.length ? pickN(compat61Pool) : pickLivingNpc(true, false));
       var cName61 = comp61 ? comp61.name : "幽谷同行修士";
       var canDual61 = !!(comp61 && !Engine.isPostpartum(protag) && !Engine.isPostpartum(comp61) &&
+        !Engine.isBloodKin(protag, comp61) && !Engine.isMarriedToOther(comp61) && !(comp61.blessedMarriage && comp61.partnerId !== 0) &&
         (!pureLock61 || comp61.id === protag.partnerId) && Engine.evaluatePairRoles(protag, comp61, false).allowed);
       Engine.queueModal({
         type: "choices",
@@ -3519,7 +3557,9 @@ window.XianApp = window.XianApp || {};
               ? "觸發 1500-2000 字+ 靈藤束縛香艷長篇 · 修為 +18% · 「" + app.HERBS[5].name + "」×2 · 好感 +26 · 默契 +14"
               : "產後靜養期清靈化毒 · 修為 +12% · 「" + app.HERBS[5].name + "」×2 · 好感 +16",
             onPick: function () {
-              if (canDual61) {
+              if (!w || w.gameEnded || !protag.live) return;
+              var liveOk61 = !!(canDual61 && comp61 && comp61.live && !comp61.fly && !Engine.isNpcAbducted(comp61) && !comp61.isCauldron && !Engine.isPostpartum(protag));
+              if (liveOk61) {
                 var pEval61 = Engine.evaluatePairRoles(protag, comp61, false);
                 var pos61 = Engine.resolveTopBottom(protag, comp61, pEval61.forcedTopId);
                 var isFirst61 = !comp61.lostYang;
@@ -3527,9 +3567,7 @@ window.XianApp = window.XianApp || {};
                 var lewdB61 = Math.floor(pos61.bottom.lewdness || 0);
                 var wasP61 = !!pos61.bottom.pregnant;
                 var bTea61 = !wasP61 && pos61.bottom.contraceptiveBuff > 0;
-                var rulePreg61 = (w.worldRules && w.worldRules.pregnancyRate !== undefined) ? w.worldRules.pregnancyRate : app.PREGNANCY_CHANCE;
-                var baseR61 = rulePreg61 <= 0 ? 0 : ((w.worldEra === "blood_moon") ? Math.min(0.85, rulePreg61 + 0.07) : rulePreg61);
-                var effR61 = baseR61 <= 0 ? 0 : ((pos61.bottom.fertilityBuff > 0 || pos61.top.fertilityBuff > 0) ? Math.max(app.FERTILITY_BOOST_CHANCE, baseR61) : baseR61);
+                var effR61 = Engine.getEffectivePregnancyRate ? Engine.getEffectivePregnancyRate(pos61.top, pos61.bottom, w) : app.PREGNANCY_CHANCE;
                 var yG61 = isFirst61 ? Engine.extractYuanYang(protag, comp61) : 0;
                 protag.lostYang = true; comp61.lostYang = true;
                 var broke61 = Engine.breakRearVirginity(pos61.top, pos61.bottom, true);
@@ -3613,7 +3651,7 @@ window.XianApp = window.XianApp || {};
 
     // Event 62 (v42): Ancient Dead Cultivator's Ruined Cave & Longevity Dew (CG: cg_ancient_skeleton)
     if (evIdx === 62) {
-      var rival62 = pickLivingNpc(false, false);
+      var rival62 = pickRivalStranger();
       var rName62 = rival62 ? rival62.name : "眼紅散修";
       Engine.queueModal({
         type: "choices",
@@ -3635,8 +3673,7 @@ window.XianApp = window.XianApp || {};
               if (rival62) {
                 rival62.known = true;
                 rival62.love = Math.max(0, rival62.love - 25);
-                if (!rival62.enemyIds) rival62.enemyIds = [];
-                if (rival62.enemyIds.indexOf(0) === -1) rival62.enemyIds.push(0);
+                Engine.addMutualEnemy(protag, rival62);
               }
               Engine.addLog("【獨吞古修遺澤】" + pn + "先手震飛" + rName62 + "，獨得坐化枯骨所留半瓶長生露（壽元 +18 年）與" + app.EQUIP_GRADES[eq62.grade].name + "古寶「" + eq62.name + "」！", {
                 aboutProtag: true, highlight: "gold", personIds: rival62 ? [0, rival62.id] : [0]
@@ -3702,11 +3739,12 @@ window.XianApp = window.XianApp || {};
         return x && !x.isProtagonist && x.live && !x.fly && x.age >= 16 && !x.specialType &&
           (!Engine.getSectRank || Engine.getSectRank(x) !== 11) && x.fami !== 6 &&
           x.partnerId !== 0 && !x.isConsortOfProtag && protag.masterId !== x.id && x.masterId !== 0 && (x.love || 0) < 60 &&
-          !Engine.isNpcAbducted(x) && !x.isCauldron && !Engine.isBloodKin(protag, x) && !Engine.isMarriedToOther(x);
+          !Engine.isNpcAbducted(x) && !x.isCauldron && !Engine.isBloodKin(protag, x) && !Engine.isMarriedToOther(x) && !x.blessedMarriage;
       });
       var lead63 = amb63Pool.length ? pickN(amb63Pool) : (amb63Fallback.length ? pickN(amb63Fallback) : null);
       var lName63 = lead63 ? lead63.name : "黑市截殺頭目";
       var canSeduce63 = !!(lead63 && !Engine.isPostpartum(protag) && !Engine.isPostpartum(lead63) &&
+        !Engine.isBloodKin(protag, lead63) && !Engine.isMarriedToOther(lead63) && !lead63.blessedMarriage &&
         (!pureLock63 || lead63.id === protag.partnerId) && Engine.evaluatePairRoles(protag, lead63, false).allowed);
       Engine.queueModal({
         type: "choices",
@@ -3746,7 +3784,9 @@ window.XianApp = window.XianApp || {};
               ? "觸發 1500-2000 字+ 荒林反制香艷長篇 · 靈石 +650 · 艷名 +12 · 好感 +24 · 默契 +14"
               : "產後靜養期免逾越 · 靈石 +520 · 道心 +6",
             onPick: function () {
-              if (canSeduce63) {
+              if (!w || w.gameEnded || !protag.live) return;
+              var liveOk63 = !!(canSeduce63 && lead63 && lead63.live && !lead63.fly && !Engine.isNpcAbducted(lead63) && !lead63.isCauldron && !Engine.isPostpartum(protag));
+              if (liveOk63) {
                 var pEval63 = Engine.evaluatePairRoles(protag, lead63, false);
                 var pos63 = Engine.resolveTopBottom(protag, lead63, pEval63.forcedTopId);
                 var isFirst63 = !lead63.lostYang;
@@ -3754,9 +3794,7 @@ window.XianApp = window.XianApp || {};
                 var lewdB63 = Math.floor(pos63.bottom.lewdness || 0);
                 var wasP63 = !!pos63.bottom.pregnant;
                 var bTea63 = !wasP63 && pos63.bottom.contraceptiveBuff > 0;
-                var rulePreg63 = (w.worldRules && w.worldRules.pregnancyRate !== undefined) ? w.worldRules.pregnancyRate : app.PREGNANCY_CHANCE;
-                var baseR63 = rulePreg63 <= 0 ? 0 : ((w.worldEra === "blood_moon") ? Math.min(0.85, rulePreg63 + 0.07) : rulePreg63);
-                var effR63 = baseR63 <= 0 ? 0 : ((pos63.bottom.fertilityBuff > 0 || pos63.top.fertilityBuff > 0) ? Math.max(app.FERTILITY_BOOST_CHANCE, baseR63) : baseR63);
+                var effR63 = Engine.getEffectivePregnancyRate ? Engine.getEffectivePregnancyRate(pos63.top, pos63.bottom, w) : app.PREGNANCY_CHANCE;
                 var yG63 = isFirst63 ? Engine.extractYuanYang(protag, lead63) : 0;
                 protag.lostYang = true; lead63.lostYang = true;
                 var broke63 = Engine.breakRearVirginity(pos63.top, pos63.bottom, true);

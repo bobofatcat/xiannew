@@ -570,7 +570,7 @@ window.XianApp = window.XianApp || {};
     { id: "thunder_forged_body", name: "雷劫淬體",   desc: "於大境界渡劫中引九霄神雷入體淬煉並成功破境，鑄就雷體", reward: { yang: 2, money: 1800 }, rewardText: "陽氣 +2、1800 靈石" },
     { id: "kyushu_tycoon",       name: "九州靈商",   desc: "透過九州商會拋售或仙坊奇珍寄賣累計商道進帳達 8,000 靈石", reward: { money: 2200, dust: 4 }, rewardText: "2200 靈石、器魂石 +4" },
     { id: "patriarch_scripture", name: "開宗道統",   desc: "將自創本命絕學融合宗門絕學或推演至地階以上並刻玉傳授門人", reward: { yang: 2, dust: 5 }, rewardText: "陽氣 +2、器魂石 +5" },
-    { id: "immortal_reunion",    name: "仙凡重圓",   desc: "飛升太虛仙域後降下萬丈仙橋接引凡間摯愛或血脈親眷上界團圓", reward: { yang: 3, money: 2500 }, rewardText: "陽氣 +3、2500 靈石" },
+    { id: "immortal_reunion",    name: "仙凡重圓",   desc: "恭請上界飛升仙祖跨界降福庇佑全族累計達 2 次以上（或接引摯愛團圓）", reward: { yang: 3, money: 2500 }, rewardText: "陽氣 +3、2500 靈石" },
     { id: "trust_or_betray",     name: "人心莫測",   desc: "於秘境臨時同盟共斬妖王後，在分寶問心之局親手做出抉擇",     reward: { money: 1500, dust: 3 }, rewardText: "1500 靈石、器魂石 +3" },
     { id: "beast_atavism",       name: "太古返祖",   desc: "為任一契約靈獸淬煉太古返祖血脈並於策略鬥法中喚其施放神通", reward: { yang: 2, dust: 4, money: 1600 }, rewardText: "陽氣 +2、器魂石 +4、1600 靈石" },
     { id: "pill_lightning",       name: "五色丹雷",   desc: "於洞府九轉丹爐引動五色丹雷凝煉極品丹紋累計達 3 次",         reward: { money: 1800, danId: 10, danQty: 2 }, rewardText: "1800 靈石、洗髓丹 ×2" },
@@ -597,8 +597,8 @@ window.XianApp = window.XianApp || {};
     { id: "arena_mastermind",        name: "演武操盤手", desc: "於「九州演武台焦點盤口」精準押中勝方（含暗助操盤）贏得彩金累計達 2 次",     reward: { money: 2500, dust: 4 }, rewardText: "2500 靈石、器魂石 +4" },
     { id: "ghost_market_regular",    name: "九幽常客",   desc: "踏足「九幽鬼市黑拍」購買易容幻形丹、殘卷、迷香或鬼棺賭匣累計達 2 次",       reward: { money: 1800, dust: 4 }, rewardText: "1800 靈石、器魂石 +4" },
     { id: "sect_demon_slayer",       name: "護道伏魔",   desc: "應師門恩師或同門之邀完成「師門聯手除魔」雙人護道任務累計達 2 次",           reward: { money: 2200, dust: 4, yang: 1 }, rewardText: "2200 靈石、器魂石 +4、陽氣 +1" },
-    { id: "celestial_peach_host",    name: "蟠桃仙宴",   desc: "飛升太虛仙域後執掌上界仙脈、收服仙獸坐騎或親辦一場「九天蟠桃盛會」",         reward: { money: 3000, yang: 3 }, rewardText: "3000 靈石、陽氣 +3" },
-    { id: "immortal_vein_lord",      name: "九天仙主",   desc: "於太虛仙域執掌 2 座以上太古仙脈，或成功收服玉麒麟／五爪金龍仙獸坐騎",        reward: { money: 4000, dust: 8, yang: 3 }, rewardText: "4000 靈石、器魂石 +8、陽氣 +3" },
+    { id: "celestial_peach_host",    name: "蟠桃仙宴",   desc: "家族寶庫累積銘刻 2 件以上鎮族傳家寶，或仙族品階晉升「千秋世家」以上",         reward: { money: 3000, yang: 3 }, rewardText: "3000 靈石、陽氣 +3" },
+    { id: "immortal_vein_lord",      name: "九天仙主",   desc: "家族累計誕生 3 位以上飛升仙祖，或仙族品階登臨「不朽仙朝／萬古帝族」",        reward: { money: 4000, dust: 8, yang: 3 }, rewardText: "4000 靈石、器魂石 +8、陽氣 +3" },
     { id: "era_calamity_savior",     name: "大世平劫",   desc: "於天地紀元大勢中主動出面「應劫平亂」或乘勢破局累計達 2 次",                reward: { money: 2400, dust: 4, yang: 2 }, rewardText: "2400 靈石、器魂石 +4、陽氣 +2" },
     { id: "auction_shadow_king",     name: "包廂暗戰",   desc: "於地下拍賣行運用「神識窺底」或「靈壓鎮場」掌控競拍暗戰累計達 2 次",        reward: { money: 2000, dust: 4 }, rewardText: "2000 靈石、器魂石 +4" },
     { id: "soul_seizure_slayer",     name: "逆吞殘魂",   desc: "直面上古殘魂奪舍死劫並成功「逆轉吞噬」或「祭陣煉化為太古殘識」累計達 2 次",  reward: { money: 2600, dust: 5, yang: 2 }, rewardText: "2600 靈石、器魂石 +5、陽氣 +2" },
@@ -612,7 +612,7 @@ window.XianApp = window.XianApp || {};
     { id: "ancestral_spirit_bond",   name: "真靈返祖",   desc: "護持已化形之本命劍靈或蒼龍赤鳳神獸渡過「血脈返祖大劫」晉升 Lv.1 以上",      reward: { money: 3200, dust: 6, yang: 3 }, rewardText: "3200 靈石、器魂石 +6、陽氣 +3" },
     { id: "clan_doctrine_founder",   name: "開山立訓",   desc: "於家族祖祠頒立世代傳承「開山家訓」並親行祭祖大禮庇佑全族",                reward: { money: 2400, dust: 4, yang: 1 }, rewardText: "2400 靈石、器魂石 +4、陽氣 +1" },
     { id: "mortal_dao_enlightened",  name: "化凡問道",   desc: "元嬰期以上封修入塵完成「紅塵歷劫 · 化凡問道」凝聚紅塵道果達 2 層以上",      reward: { money: 2800, dust: 5, yang: 2 }, rewardText: "2800 靈石、器魂石 +5、陽氣 +2" },
-    { id: "immortal_spirit_reunion", name: "真靈共飛",   desc: "於飛升太虛仙域之際與化形本命劍靈或神獸破界共飛、同享上界長生",            reward: { money: 3600, dust: 8, yang: 3 }, rewardText: "3600 靈石、器魂石 +8、陽氣 +3" },
+    { id: "immortal_spirit_reunion", name: "真靈共飛",   desc: "家族已有家主證道飛升，且洞府保有已化形之本命劍靈或蒼龍／赤鳳鎮族靈伴",            reward: { money: 3600, dust: 8, yang: 3 }, rewardText: "3600 靈石、器魂石 +8、陽氣 +3" },
     { id: "ancestral_tomb_heir",     name: "祖塚傳薪",   desc: "踏入家族祖祠「先祖遺塚試煉」向歷代靈位問劍悟道累計達 2 次",                reward: { money: 2600, dust: 5, yang: 1 }, rewardText: "2600 靈石、器魂石 +5、陽氣 +1" },
     { id: "kyushu_debate_champion",  name: "論道魁首",   desc: "登臨「九州天驕論道大會」力壓群倫摘得魁首，名揚百曉生天驕榜首",            reward: { money: 3500, dust: 6, yang: 2 }, rewardText: "3500 靈石、器魂石 +6、陽氣 +2" }
   ];
@@ -1715,8 +1715,8 @@ window.XianApp = window.XianApp || {};
     },
     {
       id: "immortal_emperor",
-      name: "太虛仙帝 · 掌御仙庭",
-      condDesc: "飛升太虛仙域並累積仙功達 600 以上且投效四大仙庭之一",
+      name: "萬古仙祖 · 掌御仙脈",
+      condDesc: "家族累計誕生 2 位以上飛升仙祖，或仙族品階登臨「絕頂聖族」以上（亦相容舊檔太虛仙域條件）",
       legacyDesc: "下世輪迴永久加成：修煉靈氣 +12% · 開局靈石 +500",
       bonus: { expPct: 12, startMoney: 500 }
     }
@@ -2187,14 +2187,14 @@ window.XianApp = window.XianApp || {};
     }
   ];
 
-  // Portrait Gallery Collection Milestones (out of 237 total portraits)
+  // Portrait Gallery Collection Milestones (aligned with full 273-portrait gallery roster)
   app.GALLERY_MILESTONES = [
     { id: "gal_20",  need: 20,  name: "初覽群芳",   rewardText: "靈石 +400",            money: 400,  yang: 0 },
     { id: "gal_50",  need: 50,  name: "九州識俊",   rewardText: "靈石 +900 · 陽氣 +2",   money: 900,  yang: 2 },
-    { id: "gal_100", need: 100, name: "紅塵百美圖", rewardText: "靈石 +2000 · 陽氣 +4",  money: 2000, yang: 4 },
+    { id: "gal_100", need: 100, name: "紅塵畫卷",   rewardText: "靈石 +2000 · 陽氣 +4",  money: 2000, yang: 4 },
     { id: "gal_150", need: 150, name: "十宗盡覽",   rewardText: "靈石 +4000 · 陽氣 +6",  money: 4000, yang: 6 },
     { id: "gal_200", need: 200, name: "名動八荒",   rewardText: "靈石 +6000 · 陽氣 +8",  money: 6000, yang: 8 },
-    { id: "gal_205", need: 256, name: "全圖鑑仙主", rewardText: "靈石 +9999 · 陽氣 +12", money: 9999, yang: 12 }
+    { id: "gal_205", need: 250, name: "全圖鑑仙主", rewardText: "靈石 +9999 · 陽氣 +12", money: 9999, yang: 12 }
   ];
 
   // Exclusive Origin Fate Questlines (all 18 origins receive tailored turning-point arcs with real failure stakes)
@@ -4662,8 +4662,27 @@ window.XianApp = window.XianApp || {};
     }
   ];
 
-  // v56 System 4: Ancestral Clan Doctrines (家族祖祠 · 世代傳承開山家訓)
+  // v56 / v93: Ancestral Clan Doctrines (6 multi-generation doctrines including Bloodline & Ascension)
   app.CLAN_DOCTRINES = {
+    bloodline_clan: {
+      id: "bloodline_clan",
+      name: "繁枝衍脈家訓",
+      color: "#FBB6CE",
+      pregAdd: 0.10,
+      childExpPct: 25,
+      prestigeBonus: 35,
+      desc: "「開枝散葉，仙脈長存」：親密內射受孕率額外 +10%，血脈子嗣與孫輩每日修煉速度 +25%，每次誕子額外增加族運威望 +35！"
+    },
+    immortal_clan: {
+      id: "immortal_clan",
+      name: "飛升問道家訓",
+      color: "#FBD38D",
+      lvupAdd: 5,
+      deathSub: 5,
+      lifespanPct: 15,
+      ancestorBlessMult: 1.5,
+      desc: "「代代飛升，共登九霄」：全族突破率永久 +5%、渡劫死亡率 -5%、壽元上限 +15%，上界飛升先祖跨界賜福威力提升 1.5 倍！"
+    },
     sword_clan: {
       id: "sword_clan",
       name: "尚武劍脈家訓",
@@ -4696,6 +4715,81 @@ window.XianApp = window.XianApp || {};
       veinGoldPct: 20,
       desc: "「靈脈通九州，財侶法地兼」：全坊市採購再享 -8% 折讓，洞府聚靈仙脈日產靈石 +20%！"
     }
+  };
+
+  // v93: 9-Tier Family Dynasty Progression (scales permanently across all generations)
+  app.CLAN_TIERS = [
+    { tier: 0, minPrestige: 0,    name: "寒門散脈", color: "#CBD5E0", expPct: 0,  atkPct: 0,  lvupAdd: 0,  deathSub: 0,  monthlyGold: 0,    childRootBoost: 0, desc: "初入仙途，尚待開枝散葉、累積族運底蘊。" },
+    { tier: 1, minPrestige: 120,  name: "初立仙族", color: "#90CDF4", expPct: 5,  atkPct: 4,  lvupAdd: 1,  deathSub: 0,  monthlyGold: 80,   childRootBoost: 1, desc: "家業初成：全族修煉 +5%、武力 +4%、突破 +1%，月入族庫 80 靈石。" },
+    { tier: 2, minPrestige: 320,  name: "九州新貴", color: "#68D391", expPct: 10, atkPct: 8,  lvupAdd: 2,  deathSub: 1,  monthlyGold: 180,  childRootBoost: 1, desc: "名揚一州：全族修煉 +10%、武力 +8%、突破 +2%，月入族庫 180 靈石。" },
+    { tier: 3, minPrestige: 650,  name: "一方望族", color: "#4FD1C5", expPct: 16, atkPct: 14, lvupAdd: 3,  deathSub: 2,  monthlyGold: 360,  childRootBoost: 2, desc: "望族根深：全族修煉 +16%、武力 +14%、突破 +3%，新生子嗣靈根顯著提純。" },
+    { tier: 4, minPrestige: 1150, name: "千年名門", color: "#B794F4", expPct: 22, atkPct: 20, lvupAdd: 5,  deathSub: 4,  monthlyGold: 680,  childRootBoost: 2, desc: "名門底蘊：全族修煉 +22%、武力 +20%、突破 +5%、致死 -4%，月入 680 靈石。" },
+    { tier: 5, minPrestige: 1850, name: "仙道世家", color: "#F687B3", expPct: 30, atkPct: 28, lvupAdd: 7,  deathSub: 6,  monthlyGold: 1200, childRootBoost: 3, desc: "世家威儀：全族修煉 +30%、武力 +28%、突破 +7%、致死 -6%，後輩高階靈根倍增。" },
+    { tier: 6, minPrestige: 2800, name: "鎮域皇族", color: "#F6AD55", expPct: 40, atkPct: 36, lvupAdd: 9,  deathSub: 8,  monthlyGold: 2200, childRootBoost: 3, desc: "雄霸八荒：全族修煉 +40%、武力 +36%、突破 +9%、致死 -8%，月入 2200 靈石。" },
+    { tier: 7, minPrestige: 4200, name: "飛升仙族", color: "#F6DF87", expPct: 52, atkPct: 46, lvupAdd: 12, deathSub: 10, monthlyGold: 3800, childRootBoost: 4, desc: "上界有脈：全族修煉 +52%、武力 +46%、突破 +12%、致死 -10%，世代皆含仙裔血脈。" },
+    { tier: 8, minPrestige: 6500, name: "萬古帝族", color: "#FBD38D", expPct: 65, atkPct: 58, lvupAdd: 15, deathSub: 14, monthlyGold: 6500, childRootBoost: 5, desc: "不朽帝族：全族修煉 +65%、武力 +58%、突破 +15%、致死 -14%，歷代少主皆為絕世天驕！" }
+  ];
+
+  // v93: Quarterly Clan Heir Mentoring / Training Programs
+  app.CLAN_HEIR_TRAINING_MODES = [
+    {
+      id: "cultivate",
+      name: "家主親傳 · 吐納心法",
+      cost: 280,
+      color: "#68D391",
+      desc: "耗 280 靈石 · 親為子嗣梳理經脈傳授心法：修為 +35%、突破率 +6%、好感 +8、族運 +20。"
+    },
+    {
+      id: "wash_root",
+      name: "家族洗髓 · 提純血脈靈根",
+      cost: 420,
+      color: "#90CDF4",
+      desc: "耗 420 靈石 · 以族庫靈液為子嗣洗鍊血脈：若非天靈根則機率提升靈根品階一級（否則大增修為與武力根基），族運 +30。"
+    },
+    {
+      id: "bestow_gear",
+      name: "賜寶護道 · 歷練磨礪",
+      cost: 360,
+      color: "#F6DF87",
+      desc: "耗 360 靈石 · 賜予家族護道重寶並引導實戰歷練：大幅提升子嗣武力、壽元 +15 年、好感 +10、族運 +35。"
+    }
+  ];
+
+  // v93: Annual Cross-Realm Blessings from Ascended Ancestors (previous protagonists who ascended!)
+  app.ASCENDED_ANCESTOR_BLESSINGS = [
+    {
+      id: "immortal_qi",
+      name: "仙光灌頂 · 澤被全族",
+      color: "#FBD38D",
+      desc: "恭請上界飛升仙祖垂落九霄仙氣：當代家主與全體在世血脈子嗣修為暴增、家主突破率 +8%！"
+    },
+    {
+      id: "bloodline_awaken",
+      name: "仙血啟靈 · 淬鍊少主資質",
+      color: "#F687B3",
+      desc: "請飛升仙祖降下一滴仙元血光淬鍊指定愛子：直接提純靈根一階（若已頂階則大增修為與壽元 +30 年），族運 +50！"
+    },
+    {
+      id: "tribulation_ward",
+      name: "仙祖法旨 · 破境護劫",
+      color: "#90CDF4",
+      desc: "求請飛升仙祖賜下跨界護劫法旨：下次大境界渡劫突破率 +12%、致死率 -15%，並賜靈石與器魂石！"
+    },
+    {
+      id: "heirloom_refine",
+      name: "仙火溫寶 · 祭煉鎮族至寶",
+      color: "#68D391",
+      desc: "引上界仙火淬鍊家族鎮族傳家至寶（須至少擁有一件傳家寶）：永久提升該傳家寶星階與全族光環加成！"
+    }
+  ];
+
+  // v94: Peerless Beauty Protagonist & 5 Heterochromia Child Bloodline Tracks (Toddler -> Kid -> Youth -> Grown Heir)
+  app.HETEROCHROMIA_TRACKS = {
+    1: { id: 1, name: "藍金異瞳", leftColor: "#63B3ED", rightColor: "#F6AD55", label: "雪衣玉裔 · 藍金異瞳", desc: "左眸湛藍如雪潭、右眸琥珀流金，乃傾城絕色之仙瞳血脈。" },
+    2: { id: 2, name: "金紫異瞳", leftColor: "#F6DF87", rightColor: "#B794F4", label: "桃華少君 · 金紫異瞳", desc: "左眸暖金含春、右眸紫晶微醺，眼波流轉傾倒九州眾生。" },
+    3: { id: 3, name: "冰紅異瞳", leftColor: "#90CDF4", rightColor: "#FC8181", label: "霜髮仙裔 · 冰紅異瞳", desc: "左眸玄冰清冷、右眸赤紅如霞，清絕艷麗並存於一身。" },
+    4: { id: 4, name: "紫翠異瞳", leftColor: "#D6BCFA", rightColor: "#68D391", label: "翠竹風流 · 紫翠異瞳", desc: "左眸幽紫流轉、右眸碧翠生煙，空靈如畫宛若九霄謫仙。" },
+    5: { id: 5, name: "金紅異瞳", leftColor: "#FBD38D", rightColor: "#F56565", label: "緋凰貴裔 · 金紅異瞳", desc: "左眸熔金璀璨、右眸緋紅熾烈，天生皇族仙裔之相。" }
   };
 
   // v59 System 1: Tianbao Spirit Bank Era Futures (天寶靈莊 · 紀元商行期貨標的)

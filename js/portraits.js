@@ -1,77 +1,110 @@
-/* Portrait registry for original 2D Chinese Danmei ink-watercolor manhua portraits:
- * 4 exclusive peerless bishounen protagonist portraits (chosen at character creation) + 17 rogue cultivator portraits +
- * 10 exclusive protagonist-child portraits + 8 toddler + 8 young kid + 12 teen youth +
- * 170 sect faces (10x17) + 3 special spirits + 8 Immortal Sovereign portraits +
- * 6 Secluded Sect Grand Ancestor portraits + 6 Fated Prodigy & Sect Saint portraits. */
+/* Portrait registry for Xianxia Cultivation Sim (279 active portraits across all 12 factions, protagonist & dynasty stages):
+ * 4 exclusive Hehuan protagonist portraits + 4 Custom Sect Founding Sovereign protagonist portraits +
+ * 10 exclusive protagonist-child portraits + 20 heterochromia bloodline child portraits +
+ * 8 toddler + 8 young kid + 12 teen youth + 170 formal sect faces (10x17) + 17 rogue faces + 3 custom sect faces +
+ * 3 special spirits + 8 Immortal Sovereign + 6 Grand Ancestor + 6 Fated Prodigy portraits. */
 window.XianApp = window.XianApp || {};
 
 (function (app) {
   "use strict";
 
+  var PV = "?v=101";
+
   app.SECT_PORTRAIT_COUNT = 17;
+  app.CUSTOM_SECT_PORTRAIT_COUNT = 3;
   app.ROGUE_PORTRAIT_COUNT = 17;
   app.PROTAG_EXCLUSIVE_COUNT = 4;
   app.PROTAG_CHILD_COUNT = 10;
   app.TODDLER_COUNT = 8;
   app.KID_COUNT = 8;
   app.YOUTH_PORTRAIT_COUNT = 12; // youth_1..11 + youth_disciple
+  app.HETEROCHROMIA_CHILD_COUNT = 5;
+  // All 20 dedicated heterochromia child artwork files (5 tracks x 4 growth stages) are live on disk
+  app.HETEROCHROMIA_PORTRAITS_READY = true;
   app.IMMORTAL_PORTRAIT_COUNT = 8;
   app.ANCESTOR_PORTRAIT_COUNT = 6;
   app.PRODIGY_PORTRAIT_COUNT = 6;
 
   app.IMMORTAL_PORTRAITS = [
-    { id: "immortal_1", name: "玉霄仙君",   src: "assets/portraits/immortal_1.jpg" },
-    { id: "immortal_2", name: "紫微星君",   src: "assets/portraits/immortal_2.jpg" },
-    { id: "immortal_3", name: "赤霄劍仙",   src: "assets/portraits/immortal_3.jpg" },
-    { id: "immortal_4", name: "青蓮帝君",   src: "assets/portraits/immortal_4.jpg" },
-    { id: "immortal_5", name: "瑤華水仙君", src: "assets/portraits/immortal_5.jpg" },
-    { id: "immortal_6", name: "曜陽金烏君", src: "assets/portraits/immortal_6.jpg" },
-    { id: "immortal_7", name: "玄冥月影君", src: "assets/portraits/immortal_7.jpg" },
-    { id: "immortal_8", name: "太初混元帝君", src: "assets/portraits/immortal_8.jpg" }
+    { id: "immortal_1", name: "玉霄仙君", src: "assets/portraits/immortal_1.jpg" + PV },
+    { id: "immortal_2", name: "紫微星君", src: "assets/portraits/immortal_2.jpg" + PV },
+    { id: "immortal_3", name: "赤霄劍仙", src: "assets/portraits/immortal_3.jpg" + PV },
+    { id: "immortal_4", name: "青蓮帝君", src: "assets/portraits/immortal_4.jpg" + PV },
+    { id: "immortal_5", name: "太白劍仙", src: "assets/portraits/immortal_5.jpg" + PV },
+    { id: "immortal_6", name: "長生帝君", src: "assets/portraits/immortal_6.jpg" + PV },
+    { id: "immortal_7", name: "玄冥星君", src: "assets/portraits/immortal_7.jpg" + PV },
+    { id: "immortal_8", name: "九天仙尊", src: "assets/portraits/immortal_8.jpg" + PV }
   ];
 
   app.ANCESTOR_PORTRAITS = [
-    { id: "ancestor_1", name: "鎮山劍尊老祖", src: "assets/portraits/ancestor_1.jpg" },
-    { id: "ancestor_2", name: "鎮寺太上高僧", src: "assets/portraits/ancestor_2.jpg" },
-    { id: "ancestor_3", name: "花月太上老祖", src: "assets/portraits/ancestor_3.jpg" },
-    { id: "ancestor_4", name: "幽冥太上魔祖", src: "assets/portraits/ancestor_4.jpg" },
-    { id: "ancestor_5", name: "百草天樞丹祖", src: "assets/portraits/ancestor_5.jpg" },
-    { id: "ancestor_6", name: "太古白狐妖祖", src: "assets/portraits/ancestor_6.jpg" }
+    { id: "ancestor_1", name: "鎮山劍尊老祖", src: "assets/portraits/ancestor_1.jpg" + PV },
+    { id: "ancestor_2", name: "鎮寺太上高僧", src: "assets/portraits/ancestor_2.jpg" + PV },
+    { id: "ancestor_3", name: "花月太上老祖", src: "assets/portraits/ancestor_3.jpg" + PV },
+    { id: "ancestor_4", name: "幽冥太上魔祖", src: "assets/portraits/ancestor_4.jpg" + PV },
+    { id: "ancestor_5", name: "百草天樞丹祖", src: "assets/portraits/ancestor_5.jpg" + PV },
+    { id: "ancestor_6", name: "太古白狐妖祖", src: "assets/portraits/ancestor_6.jpg" + PV }
   ];
 
   app.PRODIGY_PORTRAITS = [
-    { id: "prodigy_1", name: "傲世劍子", src: "assets/portraits/prodigy_1.jpg" },
-    { id: "prodigy_2", name: "桃花聖子", src: "assets/portraits/prodigy_2.jpg" },
-    { id: "prodigy_3", name: "聖蓮佛子", src: "assets/portraits/prodigy_3.jpg" },
-    { id: "prodigy_4", name: "天樞道子", src: "assets/portraits/prodigy_4.jpg" },
-    { id: "prodigy_5", name: "緋楓少主", src: "assets/portraits/prodigy_5.jpg" },
-    { id: "prodigy_6", name: "彼岸魔子", src: "assets/portraits/prodigy_6.jpg" }
+    { id: "prodigy_1", name: "傲世劍子", src: "assets/portraits/prodigy_1.jpg" + PV },
+    { id: "prodigy_2", name: "桃花聖子", src: "assets/portraits/prodigy_2.jpg" + PV },
+    { id: "prodigy_3", name: "聖蓮佛子", src: "assets/portraits/prodigy_3.jpg" + PV },
+    { id: "prodigy_4", name: "天樞道子", src: "assets/portraits/prodigy_4.jpg" + PV },
+    { id: "prodigy_5", name: "緋楓少主", src: "assets/portraits/prodigy_5.jpg" + PV },
+    { id: "prodigy_6", name: "彼岸魔子", src: "assets/portraits/prodigy_6.jpg" + PV }
   ];
 
   var PROTAG_EX_LABELS = [
-    "雪衣·清輝玉君", "緋霞·桃華公子", "銀髮·霜華謫仙", "紫煙·溫雅仙郎"
+    "墨髮·清輝玉君（合歡宗 · 藍金異瞳）",
+    "栗髮·桃華美人（合歡宗 · 金紫異瞳）",
+    "銀髮·霜華謫仙（合歡宗 · 冰紅異瞳）",
+    "雙辮·醉桃公子（合歡宗 · 紫翠異瞳）"
   ];
-  var PROTAG_SECT_LABELS = [
-    "清眸", "溫潤", "狐韻", "朗眉",
-    "慵懶", "俊逸", "柔雅", "冷艷",
-    "瀟灑", "端方", "魅影", "疏朗",
-    "雲韻", "霜華", "清絕", "緋墨", "玉朗"
+  var PROTAG_CUSTOM_LABELS = [
+    "墨髮·清輝玉君（開山宗主仙袍）",
+    "栗髮·桃華美人（開山宗主仙袍）",
+    "銀髮·霜華謫仙（開山宗主仙袍）",
+    "雙辮·醉桃公子（開山宗主仙袍）"
   ];
+  app.PROTAG_HET_MAP = { protag_1: 1, protag_2: 2, protag_3: 3, protag_4: 4 };
   var PCHILD_LABELS = [
-    "桃韻公子", "霜劍少君", "竹雅公子", "赤焰驕子", "銀月仙裔",
-    "藥香溫君", "玄鳳貴裔", "翠笛風流", "星紋少君", "青龍玉裔"
+    "桃韻公子", "霜劍少君", "竹雅公子", "赤焰驕子",
+    "銀月仙裔", "藥香溫君", "玄鳳貴裔", "翠笛風流",
+    "星瀾少君", "碧霄公子"
   ];
 
-  // Start-screen protagonist portraits: ONLY the 4 exclusive peerless male beauty portraits (no sect NPC faces)
+  // Start-screen protagonist portraits: 4 exclusive thick-painterly ancient Chinese bust portraits (unified Hehuan Sect uniform)
   app.PROTAG_PORTRAITS = [];
+  app.PROTAG_CUSTOM_PORTRAITS = [];
   for (var pe = 1; pe <= app.PROTAG_EXCLUSIVE_COUNT; pe++) {
     app.PROTAG_PORTRAITS.push({
       id: "protag_" + pe,
       name: PROTAG_EX_LABELS[pe - 1] || ("專屬容貌" + pe),
-      src: "assets/portraits/protag_" + pe + ".jpg",
+      src: "assets/portraits/protag_" + pe + ".jpg" + PV,
+      exclusive: true
+    });
+    app.PROTAG_CUSTOM_PORTRAITS.push({
+      id: "protag_custom_" + pe,
+      name: PROTAG_CUSTOM_LABELS[pe - 1] || ("開山宗主仙袍" + pe),
+      src: "assets/portraits/protag_custom_" + pe + ".jpg" + PV,
       exclusive: true
     });
   }
+
+  // Resolve matching Custom Sect Founding Sovereign portrait key for any protagonist
+  app.getActiveProtagCustomKey = function (person) {
+    if (!person) return "protag_custom_1";
+    var mPro = /^protag_(\d+)$/.exec(person.portraitKey || "");
+    if (mPro) {
+      var n = ((parseInt(mPro[1], 10) - 1) % app.PROTAG_EXCLUSIVE_COUNT) + 1;
+      return "protag_custom_" + n;
+    }
+    if (person.heterochromiaTrack >= 1) {
+      var h = ((person.heterochromiaTrack - 1) % app.PROTAG_EXCLUSIVE_COUNT) + 1;
+      return "protag_custom_" + h;
+    }
+    return "protag_custom_1";
+  };
 
   // 16 Atmospheric Scene Banners + 12 Original Xianxia Story CGs (28 total)
   app.SCENE_BANNERS = {
@@ -191,80 +224,111 @@ window.XianApp = window.XianApp || {};
     return app.SCENE_BANNERS.boudoir;
   };
 
-  // 10 Exclusive Protagonist's Grown Child Portraits (Age 15+)
+  // 8 Exclusive Protagonist's Grown Child Portraits (Age 15+)
   app.PROTAG_CHILD_PORTRAITS = [];
   for (var pc = 1; pc <= app.PROTAG_CHILD_COUNT; pc++) {
     app.PROTAG_CHILD_PORTRAITS.push({
       id: "pchild_" + pc,
       name: PCHILD_LABELS[pc - 1] || ("愛子容貌" + pc),
-      src: "assets/portraits/pchild_" + pc + ".jpg"
+      src: "assets/portraits/pchild_" + pc + ".jpg" + PV
     });
   }
 
-  // Complete portrait map (256 JPGs total)
+  // Unified thick-painterly ancient Chinese bust portrait map (zero legacy anime assets exposed)
   app.PORTRAIT_MAP = {
-    spirit_sword:   "assets/portraits/spirit_sword.jpg",
-    spirit_dragon:  "assets/portraits/spirit_dragon.jpg",
-    spirit_phoenix: "assets/portraits/spirit_phoenix.jpg",
-    youth_disciple: "assets/portraits/youth_disciple.jpg"
+    spirit_sword:   "assets/portraits/spirit_sword.jpg" + PV,
+    spirit_dragon:  "assets/portraits/spirit_dragon.jpg" + PV,
+    spirit_phoenix: "assets/portraits/spirit_phoenix.jpg" + PV,
+    youth_disciple: "assets/portraits/youth_disciple.jpg" + PV
   };
 
   for (var yt = 1; yt <= app.YOUTH_PORTRAIT_COUNT - 1; yt++) {
-    app.PORTRAIT_MAP["youth_" + yt] = "assets/portraits/youth_" + yt + ".jpg";
+    app.PORTRAIT_MAP["youth_" + yt] = "assets/portraits/youth_" + yt + ".jpg" + PV;
   }
   for (var pe2 = 1; pe2 <= app.PROTAG_EXCLUSIVE_COUNT; pe2++) {
-    app.PORTRAIT_MAP["protag_" + pe2] = "assets/portraits/protag_" + pe2 + ".jpg";
+    app.PORTRAIT_MAP["protag_" + pe2] = "assets/portraits/protag_" + pe2 + ".jpg" + PV;
+    app.PORTRAIT_MAP["protag_custom_" + pe2] = "assets/portraits/protag_custom_" + pe2 + ".jpg" + PV;
   }
   for (var td = 1; td <= app.TODDLER_COUNT; td++) {
-    app.PORTRAIT_MAP["toddler_" + td] = "assets/portraits/toddler_" + td + ".jpg";
+    app.PORTRAIT_MAP["toddler_" + td] = "assets/portraits/toddler_" + td + ".jpg" + PV;
   }
   for (var kd = 1; kd <= app.KID_COUNT; kd++) {
-    app.PORTRAIT_MAP["kid_" + kd] = "assets/portraits/kid_" + kd + ".jpg";
+    app.PORTRAIT_MAP["kid_" + kd] = "assets/portraits/kid_" + kd + ".jpg" + PV;
   }
   for (var pc2 = 1; pc2 <= app.PROTAG_CHILD_COUNT; pc2++) {
-    app.PORTRAIT_MAP["pchild_" + pc2] = "assets/portraits/pchild_" + pc2 + ".jpg";
+    app.PORTRAIT_MAP["pchild_" + pc2] = "assets/portraits/pchild_" + pc2 + ".jpg" + PV;
   }
-  for (var rg = 1; rg <= app.ROGUE_PORTRAIT_COUNT; rg++) {
-    app.PORTRAIT_MAP["rogue_" + rg] = "assets/portraits/rogue_" + rg + ".jpg";
-  }
-  for (var im = 1; im <= app.IMMORTAL_PORTRAIT_COUNT; im++) {
-    app.PORTRAIT_MAP["immortal_" + im] = "assets/portraits/immortal_" + im + ".jpg";
-  }
-  for (var an = 1; an <= app.ANCESTOR_PORTRAIT_COUNT; an++) {
-    app.PORTRAIT_MAP["ancestor_" + an] = "assets/portraits/ancestor_" + an + ".jpg";
-  }
-  for (var pr = 1; pr <= app.PRODIGY_PORTRAIT_COUNT; pr++) {
-    app.PORTRAIT_MAP["prodigy_" + pr] = "assets/portraits/prodigy_" + pr + ".jpg";
+  // 5 dedicated heterochromia bloodline child portrait tracks across 4 growth stages (20 portraits total)
+  for (var hc = 1; hc <= app.HETEROCHROMIA_CHILD_COUNT; hc++) {
+    app.PORTRAIT_MAP["toddler_het_" + hc] = "assets/portraits/toddler_het_" + hc + ".jpg" + PV;
+    app.PORTRAIT_MAP["kid_het_" + hc] = "assets/portraits/kid_het_" + hc + ".jpg" + PV;
+    app.PORTRAIT_MAP["youth_het_" + hc] = "assets/portraits/youth_het_" + hc + ".jpg" + PV;
+    app.PORTRAIT_MAP["pchild_het_" + hc] = "assets/portraits/pchild_het_" + hc + ".jpg" + PV;
   }
 
-  var SECT_IDS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 20];
+  // Dedicated portraits for Rogue (17), Immortals (8), Ancestors (6), Prodigies (6), all 10 Formal Sects (17 each) & Custom Sect (3)
+  var ROGUE_FILES = [];
+  for (var rgf = 1; rgf <= app.ROGUE_PORTRAIT_COUNT; rgf++) {
+    ROGUE_FILES.push("rogue_" + rgf + ".jpg");
+  }
+  for (var rg = 1; rg <= app.ROGUE_PORTRAIT_COUNT; rg++) {
+    app.PORTRAIT_MAP["rogue_" + rg] = "assets/portraits/" + ROGUE_FILES[rg - 1] + PV;
+  }
+  for (var im = 1; im <= app.IMMORTAL_PORTRAIT_COUNT; im++) {
+    app.PORTRAIT_MAP["immortal_" + im] = app.IMMORTAL_PORTRAITS[im - 1].src;
+  }
+  for (var an = 1; an <= app.ANCESTOR_PORTRAIT_COUNT; an++) {
+    app.PORTRAIT_MAP["ancestor_" + an] = app.ANCESTOR_PORTRAITS[an - 1].src;
+  }
+  for (var pr = 1; pr <= app.PRODIGY_PORTRAIT_COUNT; pr++) {
+    app.PORTRAIT_MAP["prodigy_" + pr] = app.PRODIGY_PORTRAITS[pr - 1].src;
+  }
+
+  // Dedicated portrait sets for all 10 formal sects (17 each = 170) + Custom Immortal Sect (fami=100, 3 currently on disk)
+  var SECT_FILE_SETS = {};
+  var FORMAL_SECT_IDS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 20];
+  for (var fsi = 0; fsi < FORMAL_SECT_IDS.length; fsi++) {
+    var fsId = FORMAL_SECT_IDS[fsi];
+    var fsArr = [];
+    for (var fsn = 1; fsn <= app.SECT_PORTRAIT_COUNT; fsn++) {
+      fsArr.push("sect_" + fsId + "_" + fsn + ".jpg");
+    }
+    SECT_FILE_SETS[fsId] = fsArr;
+  }
+  SECT_FILE_SETS[100] = [];
+  for (var csn = 1; csn <= app.CUSTOM_SECT_PORTRAIT_COUNT; csn++) {
+    SECT_FILE_SETS[100].push("sect_100_" + csn + ".jpg");
+  }
+  var SECT_IDS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 20, 100];
   for (var s = 0; s < SECT_IDS.length; s++) {
     var fid = SECT_IDS[s];
-    for (var n = 1; n <= app.SECT_PORTRAIT_COUNT; n++) {
+    var fSet = SECT_FILE_SETS[fid];
+    for (var n = 1; n <= fSet.length; n++) {
       var key = "sect_" + fid + "_" + n;
-      app.PORTRAIT_MAP[key] = "assets/portraits/" + key + ".jpg";
+      app.PORTRAIT_MAP[key] = "assets/portraits/" + fSet[n - 1] + PV;
     }
   }
 
-  // Helper returning all portrait keys for a given faction (17 rogue faces for fami=9; pools major sect faces for custom sect fami=100)
+  // Return exact available portrait count for any faction (scales cleanly up to 15 per faction)
+  app.getFactionPortraitCount = function (fami) {
+    if (fami === 9) return ROGUE_FILES.length;
+    if (SECT_FILE_SETS[fami]) return SECT_FILE_SETS[fami].length;
+    return app.SECT_PORTRAIT_COUNT;
+  };
+
+  // Helper returning all portrait keys for a given faction (including dedicated sect_100_X for Custom Sect!)
   app.getSectPortraitKeys = function (fami) {
     var keys = [];
     if (fami === 9) {
-      for (var r = 1; r <= app.ROGUE_PORTRAIT_COUNT; r++) keys.push("rogue_" + r);
+      for (var r = 1; r <= ROGUE_FILES.length; r++) keys.push("rogue_" + r);
       return keys;
     }
-    var validSects = [0, 1, 2, 3, 4, 5, 6, 7, 8, 20];
-    if (validSects.indexOf(fami) === -1) {
-      // v38 fix: custom sect (fami=100) pools existing major-sect faces instead of invalid sect_100_X keys
-      var poolSects = [0, 1, 4, 8];
-      for (var ps = 0; ps < poolSects.length; ps++) {
-        for (var pi = 1; pi <= app.SECT_PORTRAIT_COUNT; pi++) {
-          keys.push("sect_" + poolSects[ps] + "_" + pi);
-        }
-      }
-      return keys;
+    var fSet = SECT_FILE_SETS[fami];
+    if (!fSet) {
+      fSet = SECT_FILE_SETS[0];
+      fami = 0;
     }
-    for (var idx = 1; idx <= app.SECT_PORTRAIT_COUNT; idx++) {
+    for (var idx = 1; idx <= fSet.length; idx++) {
       keys.push("sect_" + fami + "_" + idx);
     }
     return keys;
@@ -322,7 +386,7 @@ window.XianApp = window.XianApp || {};
     if (specialType === "dragon") return { key: "spirit_dragon", variant: 0 };
     if (specialType === "phoenix") return { key: "spirit_phoenix", variant: 0 };
 
-    var targetFami = app.SECTS && app.SECTS[fami] ? fami : 0;
+    var targetFami = (fami === 9 || SECT_FILE_SETS[fami]) ? fami : 0;
     var keys = app.getSectPortraitKeys(targetFami);
     return { key: pickLeastUsedKey(keys, world, "portraitKey"), variant: 0 };
   };
@@ -397,38 +461,133 @@ window.XianApp = window.XianApp || {};
     return "成年";
   };
 
+  // Resolve legacy high-index keys from older saves seamlessly onto our unified painterly portrait keys
+  app.resolvePortraitKey = function (key) {
+    if (!key) return null;
+    if (app.PORTRAIT_MAP[key]) return key;
+    if (app.LEGACY_PORTRAIT_FALLBACK[key] && app.PORTRAIT_MAP[app.LEGACY_PORTRAIT_FALLBACK[key]]) {
+      return app.LEGACY_PORTRAIT_FALLBACK[key];
+    }
+    var mSect = /^sect_(\d+)_(\d+)$/.exec(key);
+    if (mSect) {
+      var sfid = parseInt(mSect[1], 10);
+      var sLim = app.getFactionPortraitCount(sfid);
+      var snum = ((parseInt(mSect[2], 10) - 1) % sLim) + 1;
+      var mappedSect = "sect_" + sfid + "_" + snum;
+      if (app.PORTRAIT_MAP[mappedSect]) return mappedSect;
+    }
+    var mGroup = /^(rogue|pchild_het|toddler_het|kid_het|youth_het|pchild|toddler|kid|youth|immortal|protag_custom|protag)_(\d+)$/.exec(key);
+    if (mGroup) {
+      var prefix = mGroup[1];
+      var num = parseInt(mGroup[2], 10) || 1;
+      var limMap = {
+        rogue: ROGUE_FILES.length,
+        pchild_het: app.HETEROCHROMIA_CHILD_COUNT,
+        toddler_het: app.HETEROCHROMIA_CHILD_COUNT,
+        kid_het: app.HETEROCHROMIA_CHILD_COUNT,
+        youth_het: app.HETEROCHROMIA_CHILD_COUNT,
+        pchild: app.PROTAG_CHILD_COUNT,
+        toddler: app.TODDLER_COUNT,
+        kid: app.KID_COUNT,
+        youth: Math.max(1, app.YOUTH_PORTRAIT_COUNT - 1),
+        immortal: app.IMMORTAL_PORTRAIT_COUNT,
+        protag_custom: app.PROTAG_EXCLUSIVE_COUNT,
+        protag: app.PROTAG_EXCLUSIVE_COUNT
+      };
+      var lim = limMap[prefix] || 1;
+      var mappedG = prefix + "_" + (((num - 1) % lim) + 1);
+      if (app.PORTRAIT_MAP[mappedG]) return mappedG;
+    }
+    return null;
+  };
+
+  // Pick a least-used heterochromia bloodline track (1..5) for protagonist's heterochromia children
+  app.pickHeterochromiaTrack = function (world, preferredTrack) {
+    var counts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+    if (world && world.persons) {
+      for (var pid in world.persons) {
+        if (!Object.prototype.hasOwnProperty.call(world.persons, pid)) continue;
+        var p = world.persons[pid];
+        if (p.heterochromiaTrack && counts[p.heterochromiaTrack] !== undefined) counts[p.heterochromiaTrack]++;
+      }
+    }
+    if (preferredTrack && counts[preferredTrack] === 0 && Math.random() < 0.55) return preferredTrack;
+    var minC = Infinity;
+    for (var k in counts) { if (counts[k] < minC) minC = counts[k]; }
+    var cands = [];
+    for (var k2 in counts) { if (counts[k2] === minC) cands.push(parseInt(k2, 10)); }
+    return cands[Math.floor(Math.random() * cands.length)] || 1;
+  };
+
   app.getPortraitSrc = function (person) {
     if (!person) return app.PORTRAIT_MAP.protag_1;
     if (person.customPortrait && typeof person.customPortrait === "string") return person.customPortrait;
     if (person.specialType === "sword") return app.PORTRAIT_MAP.spirit_sword;
     if (person.specialType === "dragon") return app.PORTRAIT_MAP.spirit_dragon;
     if (person.specialType === "phoenix") return app.PORTRAIT_MAP.spirit_phoenix;
-    if (person.immortalPortraitKey && person.fly && app.PORTRAIT_MAP[person.immortalPortraitKey]) {
-      return app.PORTRAIT_MAP[person.immortalPortraitKey];
+    var rImm = app.resolvePortraitKey(person.immortalPortraitKey);
+    if (rImm && person.fly && app.PORTRAIT_MAP[rImm]) {
+      return app.PORTRAIT_MAP[rImm];
+    }
+    // Custom Sect Founding Sovereign Robes (protag_custom_1..4): auto-worn when Gen-1 protagonist founds/rules Custom Sect (fami=100), or when toggled by Gen-2+ heir sovereign
+    if (person.fami === 100) {
+      var mProCustom = /^protag_(\d+)$/.exec(person.portraitKey || "");
+      if (mProCustom && !person.keepOpeningRobes) {
+        var cKeyGen1 = "protag_custom_" + (((parseInt(mProCustom[1], 10) - 1) % app.PROTAG_EXCLUSIVE_COUNT) + 1);
+        if (app.PORTRAIT_MAP[cKeyGen1]) return app.PORTRAIT_MAP[cKeyGen1];
+      }
+      if (person.isProtagonist && person.useCustomSovereignRobes) {
+        var cKeyHeir = app.getActiveProtagCustomKey(person);
+        if (app.PORTRAIT_MAP[cKeyHeir]) return app.PORTRAIT_MAP[cKeyHeir];
+      }
+    }
+    // Heterochromia child multi-stage portrait track (Toddler -> Kid -> Youth -> Grown Heir)
+    var hetT = person.heterochromiaTrack;
+    if (app.HETEROCHROMIA_PORTRAITS_READY && hetT >= 1 && hetT <= app.HETEROCHROMIA_CHILD_COUNT) {
+      if (!person.isProtagonist) {
+        if (person.age <= 4 && app.PORTRAIT_MAP["toddler_het_" + hetT]) return app.PORTRAIT_MAP["toddler_het_" + hetT];
+        if (person.age <= 9 && app.PORTRAIT_MAP["kid_het_" + hetT]) return app.PORTRAIT_MAP["kid_het_" + hetT];
+        if (person.age <= 14 && app.PORTRAIT_MAP["youth_het_" + hetT]) return app.PORTRAIT_MAP["youth_het_" + hetT];
+        // Guard: never overwrite retired/ascended Gen-1 protagonist (protag_1..4) or manually customized heirs
+        if (person.protagChildPortraitKey && !/^protag_\d+$/.test(person.portraitKey || "") && !person.useSectUniform && !person.customAppearancePicked && app.PORTRAIT_MAP["pchild_het_" + hetT]) {
+          return app.PORTRAIT_MAP["pchild_het_" + hetT];
+        }
+      } else if (person.protagChildPortraitKey && !person.useSectUniform && !person.customAppearancePicked) {
+        if (person.age <= 4 && app.PORTRAIT_MAP["toddler_het_" + hetT]) return app.PORTRAIT_MAP["toddler_het_" + hetT];
+        if (person.age <= 9 && app.PORTRAIT_MAP["kid_het_" + hetT]) return app.PORTRAIT_MAP["kid_het_" + hetT];
+        if (person.age <= 14 && app.PORTRAIT_MAP["youth_het_" + hetT]) return app.PORTRAIT_MAP["youth_het_" + hetT];
+        if (app.PORTRAIT_MAP["pchild_het_" + hetT]) return app.PORTRAIT_MAP["pchild_het_" + hetT];
+      }
     }
     if (!person.isProtagonist) {
       if (person.age <= 4) {
-        return app.PORTRAIT_MAP[person.toddlerPortraitKey] || app.PORTRAIT_MAP.toddler_1;
+        var rTod = app.resolvePortraitKey(person.toddlerPortraitKey);
+        return (rTod && app.PORTRAIT_MAP[rTod]) || app.PORTRAIT_MAP.toddler_1;
       }
       if (person.age <= 9) {
-        return app.PORTRAIT_MAP[person.kidPortraitKey] || app.PORTRAIT_MAP.kid_1;
+        var rKid = app.resolvePortraitKey(person.kidPortraitKey);
+        return (rKid && app.PORTRAIT_MAP[rKid]) || app.PORTRAIT_MAP.kid_1;
       }
       if (person.age <= 14) {
-        return app.PORTRAIT_MAP[person.youthPortraitKey] || app.PORTRAIT_MAP.youth_disciple;
+        var rYou = app.resolvePortraitKey(person.youthPortraitKey);
+        return (rYou && app.PORTRAIT_MAP[rYou]) || app.PORTRAIT_MAP.youth_disciple;
       }
       // Grown protagonist's child defaults to their exclusive heirloom portrait unless toggled to sect uniform
-      if (person.protagChildPortraitKey && !person.useSectUniform && app.PORTRAIT_MAP[person.protagChildPortraitKey]) {
-        return app.PORTRAIT_MAP[person.protagChildPortraitKey];
+      var rPc = app.resolvePortraitKey(person.protagChildPortraitKey);
+      if (rPc && !person.useSectUniform && app.PORTRAIT_MAP[rPc]) {
+        return app.PORTRAIT_MAP[rPc];
       }
-    } else if (person.protagChildPortraitKey && !person.useSectUniform && !person.customAppearancePicked && app.PORTRAIT_MAP[person.protagChildPortraitKey]) {
-      // v38 fix: Gen-2+ heir protagonist preserves their exclusive pchild portrait until they explicitly change appearance
-      return app.PORTRAIT_MAP[person.protagChildPortraitKey];
+    } else {
+      var rPcPro = app.resolvePortraitKey(person.protagChildPortraitKey);
+      if (rPcPro && !person.useSectUniform && !person.customAppearancePicked && app.PORTRAIT_MAP[rPcPro]) {
+        // Gen-2+ heir protagonist preserves their exclusive pchild portrait until they explicitly change appearance
+        return app.PORTRAIT_MAP[rPcPro];
+      }
     }
-    var key = person.portraitKey;
-    if (app.PORTRAIT_MAP[key]) return app.PORTRAIT_MAP[key];
-    if (app.LEGACY_PORTRAIT_FALLBACK[key]) return app.PORTRAIT_MAP[app.LEGACY_PORTRAIT_FALLBACK[key]];
+    var rMain = app.resolvePortraitKey(person.portraitKey);
+    if (rMain && app.PORTRAIT_MAP[rMain]) return app.PORTRAIT_MAP[rMain];
     if (person.fami === 9) return app.PORTRAIT_MAP.rogue_1 || app.PORTRAIT_MAP.protag_1;
-    var safeFami = (person.fami === 100 || !app.PORTRAIT_MAP["sect_" + (person.fami || 0) + "_1"]) ? 0 : (person.fami || 0);
+    var safeFami = app.PORTRAIT_MAP["sect_" + (person.fami || 0) + "_1"] ? (person.fami || 0) : 0;
     return app.PORTRAIT_MAP["sect_" + safeFami + "_1"] || app.PORTRAIT_MAP.protag_1;
   };
 
