@@ -815,6 +815,17 @@ input:focus, select:focus { border-color: var(--gold-bright); }
 .btn-bt-ready {
   animation: btPulse 1.5s infinite;
 }
+.btn-bt-locked {
+  background: rgba(52, 62, 76, 0.85) !important;
+  border-color: rgba(148, 163, 184, 0.45) !important;
+  color: #cbd5e1 !important;
+  box-shadow: none !important;
+  animation: none !important;
+}
+.btn-bt-locked:hover {
+  border-color: rgba(246, 223, 135, 0.6) !important;
+  color: var(--gold-bright) !important;
+}
 .btn-bt-alert {
   padding: 5px 11px;
   border-radius: 999px;

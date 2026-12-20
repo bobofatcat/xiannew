@@ -141,7 +141,7 @@ window.XianApp = window.XianApp || {};
     if (w && w.config && w.config.notifyOnSlip === false) return;
     var sender = E.getPerson(slip.senderId);
     var isUrgent = slip.category === "urgent_rescue";
-    var avatarSrc = sender ? app.getPortraitSrc(sender) : "assets/portraits/protag_1.jpg";
+    var avatarSrc = sender ? app.getPortraitSrc(sender) : "assets/portraits/rogue_1.jpg";
     var avatarFilter = sender ? app.getPortraitFilter(sender) : "";
     var preview = String(slip.body || "").slice(0, 42) + (String(slip.body || "").length > 42 ? "……" : "");
 
@@ -907,6 +907,7 @@ window.XianApp = window.XianApp || {};
     var canBt = p.live && !p.fly && p.exp >= maxExp;
     btBtn.disabled = !canBt;
     btBtn.classList.toggle("btn-bt-ready", canBt && !blockedByTrial);
+    btBtn.classList.toggle("btn-bt-locked", !!(canBt && blockedByTrial));
     if (canBt && blockedByTrial) {
       var firstTodoBt = rqBtCheck.tasks.find(function (t) { return !t.done; });
       btBtn.textContent = "試煉未完";
@@ -1387,7 +1388,7 @@ window.XianApp = window.XianApp || {};
 
     var statusBanner =
       '<div class="hub-status-strip">' +
-        '<div><strong class="accent-gold">修煉手札 v86 · 第 ' + (w.reincarnation || 1) + ' 世</strong> · ' + escHtml(E.getDateStr(w)) + '</div>' +
+        '<div><strong class="accent-gold">修煉手札 v87 · 第 ' + (w.reincarnation || 1) + ' 世</strong> · ' + escHtml(E.getDateStr(w)) + '</div>' +
         '<div class="muted" style="margin-top:4px;">天象：<strong>' + escHtml(era.name) + '</strong> ｜ 天命：<strong>' + escHtml(dCfg.name) + '</strong> ｜ 丹毒 <strong class="' + (toxNow >= 40 ? "accent-red" : "") + '">' + toxNow + '</strong> · 心魔 <strong class="' + (hdNow >= 55 ? "accent-red" : "") + '">' + hdNow + '</strong> · 通緝 <strong class="' + (wantNow >= 40 ? "accent-red" : "") + '">' + wantNow + '</strong></div>' +
       "</div>";
 
@@ -2045,38 +2046,24 @@ window.XianApp = window.XianApp || {};
 
         // Grown Protagonist's Child: exclusive 10 heirloom portraits + sect uniform toggle!
         if (p.parents && p.parents.indexOf(0) !== -1 && p.age >= 15 && app.PROTAG_CHILD_PORTRAITS) {
-          var cBtns = app.PROTAG_CHILD_PORTRAITS.map(function (pc) {
-            var activeC = !p.useSectUniform && p.protagChildPortraitKey === pc.id;
-            return '<button type="button" class="mini-face-btn is-exclusive' + (activeC ? " active" : "") + '" data-child-face="' + p.id + ":" + pc.id + '" title="' + escHtml(pc.name) + '"><img src="' + pc.src + '" alt="' + escHtml(pc.name) + '" /></button>';
-          }).join("");
-          extraMetaHtml += '<div class="profile-section"><h4>愛子專屬成年容貌（10 款主角子嗣專屬立繪 · 或切換宗門仙袍）</h4>' +
-            '<div style="margin-bottom:6px;display:flex;gap:8px;align-items:center;">' +
+          extraMetaHtml += '<div class="profile-section"><h4>愛子服飾切換（保留專屬容貌或換穿所屬宗門仙袍）</h4>' +
+            '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">' +
               '<button type="button" class="btn btn-sm ' + (!p.useSectUniform ? "btn-gold" : "btn-outline") + '" data-child-uniform="' + p.id + ':0">採用愛子專屬容貌</button>' +
               '<button type="button" class="btn btn-sm ' + (p.useSectUniform ? "btn-gold" : "btn-outline") + '" data-child-uniform="' + p.id + ':1">換穿所屬宗門仙袍</button>' +
             "</div>" +
-            '<div class="mini-face-grid" style="grid-template-columns:repeat(5, 1fr);">' + cBtns + "</div>" +
           "</div>";
         }
       }
     } else {
-      actionsBar = '<div class="profile-section"><button type="button" class="btn btn-outline" data-open-phistory="0">查看主角完整生平履歷</button></div>';
-      var exFaceBtns = [];
-      var protagFaceCnt = app.PROTAG_EXCLUSIVE_COUNT || 4;
-      for (var pe = 1; pe <= protagFaceCnt; pe++) {
-        var peKey = "protag_" + pe;
-        var peSrc = app.PORTRAIT_MAP[peKey];
-        if (peSrc) {
-          exFaceBtns.push('<button type="button" class="mini-face-btn is-exclusive' + (p.portraitKey === peKey ? " active" : "") + '" data-protag-face="' + peKey + '" title="主角專屬容貌 ' + pe + '"><img src="' + peSrc + '" alt="" /></button>');
-        }
-      }
-      extraMetaHtml = '<div class="profile-section"><h4>主角易容換裝（' + protagFaceCnt + ' 款絕世美男專屬容貌 · 支援本機自訂頭像上傳）</h4>' +
-        '<div class="muted" style="margin-bottom:4px;">主角專屬絕世美男容貌（' + protagFaceCnt + ' 款）</div>' +
-        '<div class="mini-face-grid" style="grid-template-columns:repeat(4, 1fr);margin-bottom:10px;">' + exFaceBtns.join("") + "</div>" +
-        '<div class="custom-portrait-bar" style="margin-bottom:4px;">' +
+      // v87: Protagonist profile shows ONLY protagonist's chosen portrait (never display other unused protagonist faces!)
+      actionsBar = '<div class="profile-section">' +
+        '<div class="act-group-row">' +
+          '<button type="button" class="btn btn-outline" data-open-phistory="0">查看主角完整生平履歷</button>' +
           '<button type="button" class="btn btn-gold btn-sm" data-upload-portrait="0">上傳本機自訂主角頭像（離線儲存）</button>' +
           (p.customPortrait ? '<button type="button" class="btn btn-ghost btn-sm" data-reset-portrait="0">還原主角預設立繪</button>' : "") +
         "</div>" +
       "</div>";
+      extraMetaHtml = "";
     }
 
     var rearStatusHtml = p.rearVirgin
@@ -2206,8 +2193,8 @@ window.XianApp = window.XianApp || {};
             })() +
             (!p.isProtagonist ? '<div><span class="muted">對你好感：</span><strong style="color:' + heart.color + '">' + Math.floor(p.love) + "/100 (" + heart.label + ")</strong></div>" : "") +
             (!p.isProtagonist ? '<div><span class="muted">獨佔欲：</span><strong>' + Math.floor(p.lust) + "/100</strong></div>" : "") +
-            (!p.isProtagonist ? '<div><span class="muted">元陽狀態：</span>' + (p.lostYang ? '<span class="muted">已破身</span>' : '<span class="accent-gold">純淨元陽未失</span>') + "</div>" : "") +
-            (!p.isProtagonist ? '<div><span class="muted">雙修門檻：</span>好感 ≥ ' + E.getFeelThreshold(p) + "</div>" : "") +
+            '<div><span class="muted">元陽狀態：</span>' + (p.lostYang ? '<span class="muted">已破身</span>' : '<span class="accent-gold">純淨元陽未失</span>') + "</div>" +
+            (!p.isProtagonist ? '<div><span class="muted">雙修門檻：</span>好感 ≥ ' + E.getFeelThreshold(p) + "</div>" : (w.guardianCharm && w.guardianCharm.uses > 0 ? '<div><span class="muted">護身底牌：</span><strong class="accent-gold">' + escHtml(w.guardianCharm.giverName) + '神念玉符（威能 ' + app.formatNum(w.guardianCharm.powerAtk || 0) + '）</strong></div>' : '<div><span class="muted">護身底牌：</span><span class="muted">無（高階恩師／正室可賜）</span></div>')) +
           "</div>" +
         "</div>" +
       "</div>" +
@@ -6039,7 +6026,7 @@ window.XianApp = window.XianApp || {};
       var catButtons = [
         { id: "all", label: "全部 (" + galStats.total + ")" },
         { id: "story_cg", label: "劇情 CG (" + seenCgCnt + "/" + storyCgs.length + ")" },
-        { id: "protag", label: "主角專屬 (" + (app.PROTAG_EXCLUSIVE_COUNT || 8) + ")" },
+        { id: "protag", label: "本世主角 (1)" },
         { id: "ancestor", label: "太上老祖 (" + ancTotal + ")" },
         { id: "prodigy", label: "天命聖子 (" + prodTotal + ")" },
         { id: "immortal", label: "仙界仙君 (" + immTotal + ")" },
@@ -6058,10 +6045,9 @@ window.XianApp = window.XianApp || {};
       }).join("") + "</div>";
 
       var allEntries = [];
-      for (var pe = 1; pe <= app.PROTAG_EXCLUSIVE_COUNT; pe++) {
-        var pItem = app.PROTAG_PORTRAITS && app.PROTAG_PORTRAITS[pe - 1];
-        allEntries.push({ key: "protag_" + pe, cat: "protag", label: (pItem && pItem.name) || ("主角專屬 #" + pe) });
-      }
+      var curProtagKeyG = (w.protagonist && w.protagonist.portraitKey) || "protag_1";
+      var curProtagItemG = (app.PROTAG_PORTRAITS || []).find(function (pi) { return pi.id === curProtagKeyG; });
+      allEntries.push({ key: curProtagKeyG, cat: "protag", label: (w.protagonist ? w.protagonist.name : "主角") + " · " + ((curProtagItemG && curProtagItemG.name) || "定妝立繪") });
       for (var ani = 1; ani <= ancTotal; ani++) {
         var ancItem = app.ANCESTOR_PORTRAITS && app.ANCESTOR_PORTRAITS[ani - 1];
         allEntries.push({ key: "ancestor_" + ani, cat: "ancestor", label: (ancItem && ancItem.name) || ("太上老祖 #" + ani) });
@@ -7293,9 +7279,10 @@ window.XianApp = window.XianApp || {};
         "</div>" +
       "</div>" +
 
-      '<div class="profile-section" style="display:flex;justify-content:space-between;align-items:center;">' +
-        '<span class="muted">當前第 ' + w.reincarnation + ' 世 · 全離線單機版</span>' +
-        '<div style="display:flex;gap:8px;">' +
+      '<div class="profile-section" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">' +
+        '<span class="muted">當前第 ' + w.reincarnation + ' 世 · 全離線單機版 <strong class="accent-gold">v87</strong></span>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+          '<button type="button" class="btn btn-outline btn-sm" id="cfg-force-update" title="清除瀏覽器舊離線快取並重載最新版（完整保留全部存檔）">強制更新版本（清快取·留存檔）</button>' +
           '<button type="button" class="btn btn-outline" id="cfg-back-title">返回標題</button>' +
           '<button type="button" class="btn btn-danger" id="cfg-restart">開啟新輪迴（重開）</button>' +
         "</div>" +
@@ -7446,6 +7433,34 @@ window.XianApp = window.XianApp || {};
       };
       reader.readAsText(file);
     });
+    if ($("cfg-force-update")) {
+      $("cfg-force-update").addEventListener("click", function () {
+        E.saveGame(true);
+        showToast("已自動備份存檔，正在清除舊版離線快取並重新載入最新版……");
+        var reloadFresh = function () {
+          try {
+            var base = window.location.href.split("#")[0].split("?")[0];
+            window.location.replace(base + "?v=87&t=" + Date.now());
+          } catch (e) {
+            window.location.reload();
+          }
+        };
+        var jobs = [];
+        try {
+          if ("serviceWorker" in navigator && navigator.serviceWorker.getRegistrations) {
+            jobs.push(navigator.serviceWorker.getRegistrations().then(function (regs) {
+              return Promise.all(regs.map(function (r) { return r.unregister(); }));
+            }).catch(function () {}));
+          }
+          if (window.caches && caches.keys) {
+            jobs.push(caches.keys().then(function (keys) {
+              return Promise.all(keys.map(function (k) { return caches.delete(k); }));
+            }).catch(function () {}));
+          }
+        } catch (e) {}
+        Promise.all(jobs).then(reloadFresh, reloadFresh);
+      });
+    }
     $("cfg-back-title").addEventListener("click", function () {
       E.saveGame(true);
       returnToStartScreen();
@@ -7678,9 +7693,52 @@ window.XianApp = window.XianApp || {};
       if (isMajor && ready && E.getRealmQuestStatus) {
         var rqCheck = E.getRealmQuestStatus(protag.levelL);
         if (!rqCheck.allDone) {
-          var missT = rqCheck.tasks.find(function (t) { return !t.done; });
-          var missStr = missT ? (missT.title + (missT.progressText ? ("【目前：" + missT.progressText + "】") : "")) : "必做試煉";
-          showToast("須先完成「" + rqCheck.realmName + "」全部必做試煉方可破境（尚缺：" + missStr + "）！");
+          var todoTasks = rqCheck.tasks.filter(function (t) { return !t.done; });
+          var lines = rqCheck.tasks.map(function (t) {
+            var mark = t.done ? "[已圓滿] " : "[未完成] ";
+            var prog = t.done ? "" : (t.progressText ? ("（目前：" + t.progressText + "）") : ("（" + t.cur + "/" + t.target + "）"));
+            return mark + t.title + prog;
+          });
+          var qChoices = [];
+          var addedTargets = {};
+          todoTasks.forEach(function (t) {
+            if (t.jumpTarget && !addedTargets[t.jumpTarget]) {
+              addedTargets[t.jumpTarget] = true;
+              qChoices.push({
+                label: "立刻前往：" + (t.jumpLabel || "推進試煉"),
+                desc: t.title + (t.progressText ? (" · " + t.progressText) : ""),
+                jumpTarget: t.jumpTarget
+              });
+            }
+          });
+          // If an exp+tower task lacks both, also offer direct Tower shortcut alongside Realms
+          todoTasks.forEach(function (t) {
+            if (/^expAndTower/.test(t.metric || "")) {
+              if (!addedTargets.tower) {
+                addedTargets.tower = true;
+                qChoices.push({ label: "立刻前往：挑戰試煉塔", desc: "檢視並挑戰對應層數之試煉塔", jumpTarget: "tower" });
+              }
+              if (!addedTargets.realms) {
+                addedTargets.realms = true;
+                qChoices.push({ label: "立刻前往：秘境歷練", desc: "進入九州秘境累計探索次數", jumpTarget: "realms" });
+              }
+            }
+          });
+          qChoices.push({ label: "稍後再行突破", desc: "先關閉此提示視窗", jumpTarget: "" });
+          E.queueModal({
+            type: "choices",
+            bypassCooldown: true,
+            title: "大境試煉尚待圓滿 · " + rqCheck.realmName,
+            body: "你已靈氣圓滿，但須先完成下方全部「大境必做」破境試煉方可衝關：\n\n" + lines.join("\n"),
+            choices: qChoices,
+            onChoice: function (ch) {
+              if (!ch || !ch.jumpTarget) return;
+              if (ch.jumpTarget === "realms" || ch.jumpTarget === "expedition") { expeditionTab = "realms"; openExpeditionModal(); }
+              else if (ch.jumpTarget === "tower") { expeditionTab = "tower"; openExpeditionModal(); }
+              else if (ch.jumpTarget === "bounties") { expeditionTab = "bounties"; openExpeditionModal(); }
+              else if (ch.jumpTarget === "sectTasks") { sectTaskTab = "tasks"; openSectTasksModal(); }
+            }
+          });
           return;
         }
       }
@@ -7698,6 +7756,7 @@ window.XianApp = window.XianApp || {};
         choices.push({ label: "快速直接突破（跳過儀式）", desc: "維持原有機率與天劫風險立即結算", gid: null, ceremony: false });
         E.queueModal({
           type: "choices",
+          bypassCooldown: true,
           title: "大境渡劫 · 護法與儀式抉擇",
           body: "你即將衝擊大境界瓶頸（當前基礎成功率 " + E.getBreakthroughRate(protag) + "% · 天劫死亡率 " + E.getDeathRate(protag) + "%）。\n可邀請高好感強者護法擋雷並親歷兩段式渡劫儀式！",
           choices: choices,
@@ -7710,6 +7769,7 @@ window.XianApp = window.XianApp || {};
       } else if (isMajor && ready && protag.levelL >= 1) {
         E.queueModal({
           type: "choices",
+          bypassCooldown: true,
           title: "大境突破 · 九霄渡劫儀式",
           body: "你即將衝擊大境界關隘（基礎成功率 " + E.getBreakthroughRate(protag) + "% · 天劫死亡率 " + E.getDeathRate(protag) + "%）。\n是否親歷「九霄天雷＋紅塵心魔」兩段式渡劫抉擇以博取額外破境加成並收錄記憶冊？",
           choices: [

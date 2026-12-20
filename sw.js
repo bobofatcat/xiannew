@@ -1,17 +1,17 @@
-/* Offline PWA Service Worker for Xianxia Cultivation Sim (v86) */
-var CACHE_NAME = "xian-sim-v86-cache";
+/* Offline PWA Service Worker for Xianxia Cultivation Sim (v87) */
+var CACHE_NAME = "xian-sim-v87-cache";
 var CORE_ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./css/style.css?v=86",
-  "./js/names.js?v=86",
-  "./js/data.js?v=86",
-  "./js/portraits.js?v=86",
-  "./js/audio.js?v=86",
-  "./js/events.js?v=86",
-  "./js/engine.js?v=86",
-  "./js/ui.js?v=86",
+  "./css/style.css?v=87",
+  "./js/names.js?v=87",
+  "./js/data.js?v=87",
+  "./js/portraits.js?v=87",
+  "./js/audio.js?v=87",
+  "./js/events.js?v=87",
+  "./js/engine.js?v=87",
+  "./js/ui.js?v=87",
   "./assets/scenes/cg_tribulation.jpg",
   "./assets/scenes/cg_lifespan_candle.jpg",
   "./assets/scenes/cg_ambush_scheme.jpg",
@@ -58,6 +58,12 @@ self.addEventListener("install", function (ev) {
     })
   );
   self.skipWaiting();
+});
+
+self.addEventListener("message", function (ev) {
+  if (ev && ev.data && ev.data.type === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener("activate", function (ev) {

@@ -1,5 +1,5 @@
-/* Portrait registry for 256 original 2D Chinese Danmei ink-watercolor manhua portraits:
- * 8 breathtaking peerless bishounen protagonist portraits + 17 rogue cultivator portraits (incl. 5 repurposed former protag faces) +
+/* Portrait registry for original 2D Chinese Danmei ink-watercolor manhua portraits:
+ * 4 exclusive peerless bishounen protagonist portraits (chosen at character creation) + 17 rogue cultivator portraits +
  * 10 exclusive protagonist-child portraits + 8 toddler + 8 young kid + 12 teen youth +
  * 170 sect faces (10x17) + 3 special spirits + 8 Immortal Sovereign portraits +
  * 6 Secluded Sect Grand Ancestor portraits + 6 Fated Prodigy & Sect Saint portraits. */
@@ -62,7 +62,7 @@ window.XianApp = window.XianApp || {};
     "藥香溫君", "玄鳳貴裔", "翠笛風流", "星紋少君", "青龍玉裔"
   ];
 
-  // Start-screen protagonist portraits: ONLY the 5 exclusive peerless male beauty portraits (no sect NPC faces)
+  // Start-screen protagonist portraits: ONLY the 4 exclusive peerless male beauty portraits (no sect NPC faces)
   app.PROTAG_PORTRAITS = [];
   for (var pe = 1; pe <= app.PROTAG_EXCLUSIVE_COUNT; pe++) {
     app.PROTAG_PORTRAITS.push({
