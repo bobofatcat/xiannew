@@ -1,17 +1,17 @@
-/* Offline PWA Service Worker for Xianxia Cultivation Sim (v85) */
-var CACHE_NAME = "xian-sim-v85-cache";
+/* Offline PWA Service Worker for Xianxia Cultivation Sim (v86) */
+var CACHE_NAME = "xian-sim-v86-cache";
 var CORE_ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./css/style.css?v=85",
-  "./js/names.js?v=85",
-  "./js/data.js?v=85",
-  "./js/portraits.js?v=85",
-  "./js/audio.js?v=85",
-  "./js/events.js?v=85",
-  "./js/engine.js?v=85",
-  "./js/ui.js?v=85",
+  "./css/style.css?v=86",
+  "./js/names.js?v=86",
+  "./js/data.js?v=86",
+  "./js/portraits.js?v=86",
+  "./js/audio.js?v=86",
+  "./js/events.js?v=86",
+  "./js/engine.js?v=86",
+  "./js/ui.js?v=86",
   "./assets/scenes/cg_tribulation.jpg",
   "./assets/scenes/cg_lifespan_candle.jpg",
   "./assets/scenes/cg_ambush_scheme.jpg",

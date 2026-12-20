@@ -38,6 +38,7 @@ window.XianApp = window.XianApp || {};
   var gazetteTab = "monthly";
   var familyFilter = "all";
   var starFilter = "all";
+  var logFilterMode = "all"; // 'all' | 'protag' | 'danger' | 'romance'
   var starWebCenterId = 0;
   var starWebFilter = "all";
   var memoryTab = "all";
@@ -599,30 +600,47 @@ window.XianApp = window.XianApp || {};
     if (btAlert) btAlert.classList.toggle("hidden", !canBt);
     var mobBt = $("btn-mob-breakthrough");
     if (mobBt) mobBt.classList.toggle("hidden", !canBt);
+    var mobLeftBadge = $("mob-left-badge");
+    if (mobLeftBadge) mobLeftBadge.classList.toggle("hidden", !canBt);
     var mobBadge = $("mob-center-badge");
     if (mobBadge) {
       var hasUrgent = (w.imprisonedBy !== null) || (w.cauldronMasterId !== null) || (getValidActiveRescues(w).length > 0);
       mobBadge.classList.toggle("hidden", !hasUrgent);
     }
 
-    if (E.getNotificationBadges) {
-      var dots = E.getNotificationBadges();
-      if ($("dot-abode")) $("dot-abode").classList.toggle("hidden", !dots.abode);
-      if ($("dot-gazette")) $("dot-gazette").classList.toggle("hidden", !dots.gazette);
-      var unreadSlipCnt = E.getUnreadSlipCount ? E.getUnreadSlipCount() : 0;
-      var showSlipAlert = unreadSlipCnt > 0 && (!w.config || w.config.notifyOnSlip !== false);
-      if ($("badge-slips")) {
-        $("badge-slips").textContent = unreadSlipCnt > 9 ? "9+" : String(unreadSlipCnt);
-        $("badge-slips").classList.toggle("hidden", !showSlipAlert);
-      }
-      if ($("nav-slips")) {
-        $("nav-slips").classList.toggle("has-unread-pulse", showSlipAlert);
-      }
+    var unreadSlipCnt = E.getUnreadSlipCount ? E.getUnreadSlipCount() : 0;
+    var showSlipAlert = unreadSlipCnt > 0 && (!w.config || w.config.notifyOnSlip !== false);
+    var hasOpenSectTask = w.cauldronMasterId === null && w.imprisonedBy === null &&
+      (w.sectTasks || []).some(function (t) { return !t.done; });
+    var dots = E.getNotificationBadges ? E.getNotificationBadges() : { abode: false, gazette: false };
+
+    if ($("dot-abode")) $("dot-abode").classList.toggle("hidden", !dots.abode);
+    if ($("mob-abode-dot")) $("mob-abode-dot").classList.toggle("hidden", !dots.abode);
+    if ($("dot-gazette")) $("dot-gazette").classList.toggle("hidden", !dots.gazette);
+    if ($("badge-slips")) {
+      $("badge-slips").textContent = unreadSlipCnt > 9 ? "9+" : String(unreadSlipCnt);
+      $("badge-slips").classList.toggle("hidden", !showSlipAlert);
     }
-    if ($("dot-sect-tasks")) {
-      var hasOpenSectTask = w.cauldronMasterId === null && w.imprisonedBy === null &&
-        (w.sectTasks || []).some(function (t) { return !t.done; });
-      $("dot-sect-tasks").classList.toggle("hidden", !hasOpenSectTask);
+    if ($("mob-top-slip-badge")) {
+      $("mob-top-slip-badge").textContent = unreadSlipCnt > 9 ? "9+" : String(unreadSlipCnt);
+      $("mob-top-slip-badge").classList.toggle("hidden", !showSlipAlert);
+    }
+    if ($("mob-q-slip-badge")) {
+      $("mob-q-slip-badge").textContent = unreadSlipCnt > 9 ? "9+" : String(unreadSlipCnt);
+      $("mob-q-slip-badge").classList.toggle("hidden", !showSlipAlert);
+    }
+    if ($("nav-slips")) {
+      $("nav-slips").classList.toggle("has-unread-pulse", showSlipAlert);
+    }
+    if ($("dot-sect-tasks")) $("dot-sect-tasks").classList.toggle("hidden", !hasOpenSectTask);
+    if ($("mob-q-sect-dot")) $("mob-q-sect-dot").classList.toggle("hidden", !hasOpenSectTask);
+    var hubAlertCount = (showSlipAlert ? unreadSlipCnt : 0) + (dots.gazette ? 1 : 0) + (hasOpenSectTask ? 1 : 0);
+    if ($("mob-hub-badge")) {
+      $("mob-hub-badge").textContent = hubAlertCount > 9 ? "9+" : String(hubAlertCount);
+      $("mob-hub-badge").classList.toggle("hidden", hubAlertCount <= 0);
+    }
+    if ($("mob-top-hub-dot")) {
+      $("mob-top-hub-dot").classList.toggle("hidden", hubAlertCount <= 0);
     }
     if ($("nav-immortal")) {
       $("nav-immortal").classList.toggle("hidden", !w.inImmortalRealm);
@@ -805,6 +823,12 @@ window.XianApp = window.XianApp || {};
       var wtVal = Math.round(w.protagWanted || 0);
       $("hud-want-val").textContent = wtVal;
       $("hud-want-val").classList.toggle("warn-high", wtVal >= 40);
+    }
+    if ($("hud-tox-val")) {
+      var toxVal = Math.round(w.pillToxicity || 0);
+      $("hud-tox-val").textContent = toxVal;
+      $("hud-tox-val").classList.toggle("warn-high", toxVal >= 75);
+      $("hud-tox-val").classList.toggle("warn-mid", toxVal >= 40 && toxVal < 75);
     }
     if ($("hud-dao-val") && E.getDaoHeartState) {
       var dhHud = E.getDaoHeartState(w);
@@ -1322,11 +1346,13 @@ window.XianApp = window.XianApp || {};
     if (!force && newestId === lastRenderedLogId) return;
     lastRenderedLogId = newestId;
 
-    var filterOnlyProtag = !!w.config.filterLogs;
-    $("chk-filter-logs").checked = filterOnlyProtag;
+    if (w.config.filterLogs && logFilterMode === "all") logFilterMode = "protag";
+    if ($("chk-filter-logs")) $("chk-filter-logs").checked = (logFilterMode === "protag");
 
     var filtered = w.logs.filter(function (item) {
-      if (filterOnlyProtag && (!item.aboutProtag || item.isBirthday)) return false;
+      if (logFilterMode === "protag") return !!item.aboutProtag && !item.isBirthday;
+      if (logFilterMode === "danger") return item.highlight === "danger" || /擄走|營救|血仇|流產|滑胎|暗傷|伏擊|通緝|囚禁|爐鼎/.test(item.text || "");
+      if (logFilterMode === "romance") return item.highlight === "pink" || item.highlight === "pregnant" || /雙修|道侶|側君|懷孕|麟兒|傾心|拜師|愛子|收徒/.test(item.text || "");
       return true;
     }).slice(0, 80);
 
@@ -1335,7 +1361,64 @@ window.XianApp = window.XianApp || {};
       return '<div class="' + cls + '"><span class="log-date">' + escHtml(item.date) + "</span>" + formatLogHtml(item.text) + "</div>";
     }).join("");
 
-    $("log-list").innerHTML = html || '<div class="muted" style="padding:16px;text-align:center;">暫無履歷記錄</div>';
+    $("log-list").innerHTML = html || '<div class="muted" style="padding:16px;text-align:center;">目前分類暫無履歷記錄</div>';
+  }
+
+  // v86: Categorized Full-Feature Hub Drawer / Directory (super clear on both mobile & desktop!)
+  function openHubMenuModal() {
+    var w = E.world;
+    if (!w) return;
+    var p = w.protagonist;
+    var era = E.getEraObj ? E.getEraObj(w) : { name: "仙界安瀾", desc: "" };
+    var dCfg = E.getDestinyConfig ? E.getDestinyConfig(w) : { name: "標準仙途" };
+    var dots = E.getNotificationBadges ? E.getNotificationBadges() : { abode: false, gazette: false };
+    var unreadSlips = E.getUnreadSlipCount ? E.getUnreadSlipCount() : 0;
+    var openSectCnt = (w.sectTasks || []).filter(function (t) { return !t.done; }).length;
+    var toxNow = Math.round(w.pillToxicity || 0);
+    var hdNow = Math.round(w.heartDemon || 0);
+    var wantNow = Math.round(w.protagWanted || 0);
+
+    function tile(act, title, sub, groupCls, badgeHtml) {
+      return '<button type="button" class="hub-tile ' + groupCls + '" data-hub-open="' + act + '">' +
+        '<div class="hub-tile-head"><strong>' + escHtml(title) + '</strong>' + (badgeHtml || "") + "</div>" +
+        '<div class="hub-tile-sub">' + escHtml(sub) + "</div>" +
+      "</button>";
+    }
+
+    var statusBanner =
+      '<div class="hub-status-strip">' +
+        '<div><strong class="accent-gold">修煉手札 v86 · 第 ' + (w.reincarnation || 1) + ' 世</strong> · ' + escHtml(E.getDateStr(w)) + '</div>' +
+        '<div class="muted" style="margin-top:4px;">天象：<strong>' + escHtml(era.name) + '</strong> ｜ 天命：<strong>' + escHtml(dCfg.name) + '</strong> ｜ 丹毒 <strong class="' + (toxNow >= 40 ? "accent-red" : "") + '">' + toxNow + '</strong> · 心魔 <strong class="' + (hdNow >= 55 ? "accent-red" : "") + '">' + hdNow + '</strong> · 通緝 <strong class="' + (wantNow >= 40 ? "accent-red" : "") + '">' + wantNow + '</strong></div>' +
+      "</div>";
+
+    var html = statusBanner +
+      '<div class="hub-section-title hub-sec-core">修行與戰力</div>' +
+      '<div class="hub-grid">' +
+        tile("abode", "洞府大殿", "靈脈升級 · 煉丹煉器 · 靈泉排毒 · 爐鼎與靈伴", "hub-core", dots.abode ? '<span class="hub-pill-red">待領/收</span>' : "") +
+        tile("expedition", "歷練與試煉塔", "秘境探險 · 九霄試煉塔 · 九州懸賞 · 權謀算計", "hub-core", "") +
+        tile("sectTasks", "宗門堂署", "宗門任務 · 職階晉升 · 長老收徒 · 強制法旨", "hub-core", openSectCnt > 0 ? '<span class="hub-pill-gold">' + openSectCnt + ' 待辦</span>' : "") +
+        tile("items", "道具與坊市", "儲物袋丹藥法寶 · 裝備穿戴 · 仙坊買賣交易", "hub-core", "") +
+        (w.inImmortalRealm ? tile("immortal", "太虛仙域", "仙尊殿堂 · 破界召引摯愛 · 仙域大劫爭鋒", "hub-core", '<span class="hub-pill-gold">已飛升</span>') : "") +
+      "</div>" +
+      '<div class="hub-section-title hub-sec-social">人脈與紅塵</div>' +
+      '<div class="hub-grid">' +
+        tile("people", "天下人物名冊", "全界男修篩選 · 結識關注 · 查看靈根出身", "hub-social", "") +
+        tile("slips", "紅塵傳訊玉簡", "私信往來 · 十萬火急血書營救 · 邀約幽會", "hub-social", unreadSlips > 0 ? '<span class="hub-pill-red">' + unreadSlips + ' 未讀</span>' : "") +
+        tile("memories", "關係記憶冊", "雙修長篇回顧 · 生平里程碑 · 劇情 CG 鑑賞", "hub-social", "") +
+      "</div>" +
+      '<div class="hub-section-title hub-sec-world">九州天下</div>' +
+      '<div class="hub-grid">' +
+        tile("map", "九州輿圖", "十二宗門版圖 · 宗門外交 · 跨宗行商與轉宗", "hub-world", "") +
+        tile("gazette", "九州修真月報", "每月大事 · 秘境奇聞 · 限時機緣與傳聞", "hub-world", dots.gazette ? '<span class="hub-pill-red">新刊</span>' : "") +
+        tile("ranking", "天機榜單", "修為 · 武力 · 艷名 · 天驕與宗門勢力排行", "hub-world", "") +
+      "</div>" +
+      '<div class="hub-section-title hub-sec-sys">系統與存檔</div>' +
+      '<div class="hub-grid">' +
+        tile("config", "設定與多槽存檔", "多槽讀存 · 匯出匯入 JSON · 字體與世界規則", "hub-sys", "") +
+        tile("quickSave", "一鍵即時存檔", "立即寫入目前離線存檔槽，安心退出不丟進度", "hub-sys", "") +
+      "</div>";
+
+    openSheet("仙途功能總覽（分類直達）", html, "hub", null);
   }
 
   // ================= MODALS: SHEET & INTIMATE & EVENT =================
@@ -1777,55 +1860,71 @@ window.XianApp = window.XianApp || {};
         var atkLabel = isWantedDemon ? ("誅魔領賞 (" + p.wantedBounty + "靈石)") : (isFoeOfProtag ? "血仇襲擊" : "襲擊奪寶");
         var ppWaitLeft = (p.postpartumDays > 0 && p.lastPostpartumCareDay) ? Math.max(0, (p.lastPostpartumCareDay + 5) - curDaysTotal) : 0;
         var ppKindLbl = p.postpartumKind === "miscarriage" ? "小產" : "產後";
+        var canReqCharm = !isAbd && !p.isCauldron && !isFoeOfProtag && (isProtagMaster || (p.partnerId === 0 && w.protagonist.partnerId === p.id)) &&
+          (p.levelL > w.protagonist.levelL || E.getMaxAtk(p, w) >= E.getMaxAtk(w.protagonist, w) * 1.35) &&
+          !(w.guardianCharm && w.guardianCharm.uses > 0 && (w.guardianCharm.powerAtk || 0) >= Math.max(p.atk || 100, Math.round(E.getMaxAtk(p, w) * 0.95)));
         var statusActHtml = "";
         if (p.live && !p.fly && w.inImmortalRealm) {
-          statusActHtml = '<span class="mini-pill" style="border-color:rgba(148,163,184,0.45);color:#cbd5e1;">尚留凡間九州 · 仙凡隔界（可赴太虛仙域破界召引有緣摯愛／真靈飛升）</span>' +
-            (p.partnerId === 0 ? '<button type="button" class="btn btn-danger" data-npc-act="divorce" data-nid="' + p.id + '">解除凡塵婚契</button>' : "");
+          statusActHtml = '<div class="act-group-row"><span class="mini-pill" style="border-color:rgba(148,163,184,0.45);color:#cbd5e1;">尚留凡間九州 · 仙凡隔界（可赴太虛仙域破界召引有緣摯愛／真靈飛升）</span>' +
+            (p.partnerId === 0 ? '<button type="button" class="btn btn-danger" data-npc-act="divorce" data-nid="' + p.id + '">解除凡塵婚契</button>' : "") + "</div>";
         } else if (p.live && !p.fly) {
+          var grpRomance = [
+            p.age >= 16 && !isAbd && !isBloodKinP ? '<button type="button" class="btn btn-pink" data-npc-act="intimate" data-nid="' + p.id + '">親密雙修 / 多人共修</button>' : "",
+            !isAbd ? '<button type="button" class="btn btn-outline" data-open-gift="' + p.id + '">送禮</button>' : "",
+            !isAbd ? '<button type="button" class="btn btn-outline" data-npc-act="visit" data-nid="' + p.id + '">拜訪</button>' : "",
+            canInviteAbode ? '<button type="button" class="btn btn-secondary" data-invite-abode="' + p.id + '">邀至洞府小住</button>' : "",
+            !isAbd && p.age >= 16 && !isBloodKinP && !p.isCauldron && !E.isMarriedToOther(p) && !p.blessedMarriage && !(p.enemyIds && p.enemyIds.indexOf(0) !== -1) && (p.partnerId === 0 || p.isConsortOfProtag || p.love >= 55) ? '<button type="button" class="btn btn-outline" data-travel-comp="' + p.id + '">攜手同遊名山</button>' : "",
+            E.canTriggerPartnerTribulation && E.canTriggerPartnerTribulation(p, w) ? '<button type="button" class="btn btn-pink" data-partner-trib="' + p.id + '">共渡情劫心魔支線</button>' : "",
+            (E.isProtagPrenatalEligible ? E.isProtagPrenatalEligible(p, w) : (p.pregnant && !isAbd)) ? '<button type="button" class="btn btn-pink" data-npc-act="prenatal" data-nid="' + p.id + '">撫腹安胎</button><button type="button" class="btn btn-outline" data-prenatal-story="' + p.id + '">溫情伴孕小傳</button>' : "",
+            (E.isProtagPostpartumEligible ? E.isProtagPostpartumEligible(p, w) : (p.postpartumDays > 0 && !isAbd)) ? '<button type="button" class="btn btn-secondary" data-npc-act="postpartum" data-nid="' + p.id + '"' + (ppWaitLeft > 0 ? " disabled" : "") + '>' + (ppWaitLeft > 0 ? (ppKindLbl + "溫補（冷卻 " + ppWaitLeft + " 日）") : (ppKindLbl + "溫補照料")) + "</button>" : "",
+            canPropose ? '<button type="button" class="btn btn-gold" data-propose-npc="' + p.id + '">' + (p.isConsortOfProtag ? "扶正為正室道侶" : "主動求婚結契") + "</button>" : "",
+            p.partnerId === 0 && w.protagonist.partnerId === p.id && w.weddingCeremonyDoneForId !== p.id ? '<button type="button" class="btn btn-pink" data-wedding-ceremony="' + p.id + '">籌辦本命道侶合籍大典</button>' : "",
+            canConsort ? '<button type="button" class="btn btn-secondary" data-bestow-consort="' + p.id + '">冊封側君道伴</button>' : "",
+            p.isConsortOfProtag ? '<button type="button" class="btn btn-ghost" data-revoke-consort="' + p.id + '">解除側君名分</button>' : ""
+          ].filter(Boolean).join("");
+          var grpAdvance = [
+            canReqCharm ? '<button type="button" class="btn btn-gold" data-req-charm="' + p.id + '">懇請重凝護身玉符（好感≥75 · 每年）</button>' : "",
+            canApprentice ? '<button type="button" class="btn btn-gold" data-apprentice="' + p.id + '" title="' + escHtml(appTitleTip) + '">行禮拜師求藝（基礎 ' + appPct + '%）</button>' : "",
+            canRecruit ? '<button type="button" class="btn btn-gold" data-recruit-disciple="' + p.id + '">收為親傳弟子</button>' : "",
+            canReqIntro ? '<button type="button" class="btn btn-secondary" data-req-intro="' + p.id + '">請他引薦同門</button>' : "",
+            canMatchmake ? '<button type="button" class="btn btn-gold" data-open-matchmake="' + p.id + '">為愛子撮合道侶</button>' : "",
+            canAwakenHeir ? '<button type="button" class="btn btn-gold" data-awaken-heir="' + p.id + '">覺醒愛子血脈天賦 (500石+2魂石)</button>' : "",
+            canHeirTourney ? '<button type="button" class="btn btn-outline" data-heir-tourney="' + p.id + '"' + (w.lastHeirTourneyYear === w.year ? " disabled" : "") + '>' + (w.lastHeirTourneyYear === w.year ? "今年青年大比已畢" : "報名九州青年大比 (300石)") + "</button>" : "",
+            canHeirHomecoming ? '<button type="button" class="btn btn-pink" data-heir-homecoming="' + p.id + '"' + (w.lastHeirHomecomingYear === w.year ? " disabled" : "") + '>' + (w.lastHeirHomecomingYear === w.year ? "今年已攜侶歸寧" : "邀愛子攜侶歸寧團圓") + "</button>" : "",
+            !isAbd ? '<button type="button" class="btn btn-secondary" data-extend-life="' + p.id + '">賜仙靈延壽丹 +100年 (持' + w.dans[13] + ')</button>' : ""
+          ].filter(Boolean).join("");
+          var grpCombat = [
+            canSpar ? '<button type="button" class="btn btn-outline" data-npc-act="spar" data-nid="' + p.id + '">友好切磋</button>' : "",
+            !isAbd ? '<button type="button" class="btn btn-outline" data-start-duel="' + p.id + '">三回合策略鬥法</button>' : "",
+            p.isFatedProdigy && !isAbd && !p.isCauldron ? '<button type="button" class="btn btn-gold" data-prodigy-act="' + p.id + ':befriend">天驕論道</button><button type="button" class="btn btn-danger" data-prodigy-act="' + p.id + ':snatch">截胡氣運機緣</button>' : "",
+            !isAbd && isFoeOfProtag && !p.isCauldron ? '<button type="button" class="btn btn-pink" data-ally-strike="' + p.id + '">請親友代擊宿敵（每季）</button>' : "",
+            !isAbd ? '<button type="button" class="btn btn-danger" data-npc-act="attack" data-nid="' + p.id + '">' + atkLabel + "</button>" : ""
+          ].filter(Boolean).join("");
           statusActHtml =
-            (!isAbd ? '<button type="button" class="btn btn-outline" data-open-gift="' + p.id + '">送禮</button>' : "") +
-            (!isAbd ? '<button type="button" class="btn btn-outline" data-npc-act="visit" data-nid="' + p.id + '">拜訪</button>' : "") +
-            (canSpar ? '<button type="button" class="btn btn-outline" data-npc-act="spar" data-nid="' + p.id + '">友好切磋</button>' : "") +
-            (canReqIntro ? '<button type="button" class="btn btn-secondary" data-req-intro="' + p.id + '">請他引薦同門</button>' : "") +
-            (canInviteAbode ? '<button type="button" class="btn btn-secondary" data-invite-abode="' + p.id + '">飛鴿邀至洞府小住</button>' : "") +
-            (!isAbd && p.age >= 16 && !isBloodKinP && !p.isCauldron && !E.isMarriedToOther(p) && !p.blessedMarriage && !(p.enemyIds && p.enemyIds.indexOf(0) !== -1) && (p.partnerId === 0 || p.isConsortOfProtag || p.love >= 55) ? '<button type="button" class="btn btn-outline" data-travel-comp="' + p.id + '">攜手同遊名山</button>' : "") +
-            (E.canTriggerPartnerTribulation && E.canTriggerPartnerTribulation(p, w) ? '<button type="button" class="btn btn-pink" data-partner-trib="' + p.id + '">共渡情劫心魔支線</button>' : "") +
-            (canApprentice ? '<button type="button" class="btn btn-gold" data-apprentice="' + p.id + '" title="' + escHtml(appTitleTip) + '">行禮拜師求藝（基礎 ' + appPct + '%）</button>' : "") +
-            (canRecruit ? '<button type="button" class="btn btn-gold" data-recruit-disciple="' + p.id + '">收為親傳弟子</button>' : "") +
-            (p.age >= 16 && !isAbd && !isBloodKinP ? '<button type="button" class="btn btn-pink" data-npc-act="intimate" data-nid="' + p.id + '">親密雙修 / 多人共修</button>' : "") +
-            ((E.isProtagPrenatalEligible ? E.isProtagPrenatalEligible(p, w) : (p.pregnant && !isAbd)) ? '<button type="button" class="btn btn-pink" data-npc-act="prenatal" data-nid="' + p.id + '">撫腹安胎</button><button type="button" class="btn btn-outline" data-prenatal-story="' + p.id + '">溫情伴孕小傳</button>' : "") +
-            (p.isFatedProdigy && !isAbd && !p.isCauldron ? '<button type="button" class="btn btn-gold" data-prodigy-act="' + p.id + ':befriend">天驕論道</button><button type="button" class="btn btn-danger" data-prodigy-act="' + p.id + ':snatch">截胡氣運機緣</button>' : "") +
-            ((E.isProtagPostpartumEligible ? E.isProtagPostpartumEligible(p, w) : (p.postpartumDays > 0 && !isAbd)) ? '<button type="button" class="btn btn-secondary" data-npc-act="postpartum" data-nid="' + p.id + '"' + (ppWaitLeft > 0 ? " disabled" : "") + '>' + (ppWaitLeft > 0 ? (ppKindLbl + "溫補（冷卻 " + ppWaitLeft + " 日）") : (ppKindLbl + "溫補照料")) + "</button>" : "") +
-            (canPropose ? '<button type="button" class="btn btn-gold" data-propose-npc="' + p.id + '">' + (p.isConsortOfProtag ? "扶正為正室道侶" : "主動求婚結契") + "</button>" : "") +
-            (p.partnerId === 0 && w.protagonist.partnerId === p.id && w.weddingCeremonyDoneForId !== p.id ? '<button type="button" class="btn btn-pink" data-wedding-ceremony="' + p.id + '">籌辦本命道侶合籍大典</button>' : "") +
-            (canConsort ? '<button type="button" class="btn btn-secondary" data-bestow-consort="' + p.id + '">冊封側君道伴</button>' : "") +
-            (p.isConsortOfProtag ? '<button type="button" class="btn btn-ghost" data-revoke-consort="' + p.id + '">解除側君名分</button>' : "") +
-            (canMatchmake ? '<button type="button" class="btn btn-gold" data-open-matchmake="' + p.id + '">為愛子撮合道侶</button>' : "") +
-            (canAwakenHeir ? '<button type="button" class="btn btn-gold" data-awaken-heir="' + p.id + '">覺醒愛子血脈天賦 (500石+2魂石)</button>' : "") +
-            (canHeirTourney ? '<button type="button" class="btn btn-outline" data-heir-tourney="' + p.id + '"' + (w.lastHeirTourneyYear === w.year ? " disabled" : "") + '>' + (w.lastHeirTourneyYear === w.year ? "今年青年大比已畢" : "報名九州青年大比 (300石)") + "</button>" : "") +
-            (canHeirHomecoming ? '<button type="button" class="btn btn-pink" data-heir-homecoming="' + p.id + '"' + (w.lastHeirHomecomingYear === w.year ? " disabled" : "") + '>' + (w.lastHeirHomecomingYear === w.year ? "今年已攜侶歸寧" : "邀愛子攜侶歸寧團圓") + "</button>" : "") +
-            (!isAbd ? '<button type="button" class="btn btn-secondary" data-extend-life="' + p.id + '">賜仙靈延壽丹 +100年 (持' + w.dans[13] + ')</button>' : "") +
-            (!isAbd ? '<button type="button" class="btn btn-outline" data-start-duel="' + p.id + '">三回合策略鬥法</button>' : "") +
-            (!isAbd && isFoeOfProtag && !p.isCauldron ? '<button type="button" class="btn btn-pink" data-ally-strike="' + p.id + '">請親友代擊宿敵（每季）</button>' : "") +
-            (!isAbd ? '<button type="button" class="btn btn-danger" data-npc-act="attack" data-nid="' + p.id + '">' + atkLabel + "</button>" : "");
+            (grpRomance ? '<div class="act-group-box"><div class="act-group-lbl lbl-pink">情緣與日常</div><div class="act-group-row">' + grpRomance + "</div></div>" : "") +
+            (grpAdvance ? '<div class="act-group-box"><div class="act-group-lbl lbl-gold">師門 · 護身 · 進階</div><div class="act-group-row">' + grpAdvance + "</div></div>" : "") +
+            (grpCombat ? '<div class="act-group-box"><div class="act-group-lbl lbl-red">切磋與爭鋒</div><div class="act-group-row">' + grpCombat + "</div></div>" : "");
         } else if (p.live && p.fly) {
           var canImmRecDual = w.inImmortalRealm && p.age >= 16 && !isBloodKinP && !E.isMarriedToOther(p) && !p.blessedMarriage && !(p.enemyIds && p.enemyIds.indexOf(0) !== -1);
-          statusActHtml = '<span class="mini-pill" style="border-color:rgba(246,223,135,0.5);color:#f6df87;">已破界飛升 · 太虛仙域真仙</span>' +
+          statusActHtml = '<div class="act-group-box"><div class="act-group-lbl lbl-gold">太虛仙域互動</div><div class="act-group-row"><span class="mini-pill" style="border-color:rgba(246,223,135,0.5);color:#f6df87;">已破界飛升 · 太虛仙域真仙</span>' +
             (w.inImmortalRealm ? '<button type="button" class="btn btn-outline" data-open-gift="' + p.id + '">贈送仙禮</button>' : "") +
             (w.inImmortalRealm ? '<button type="button" class="btn btn-outline" data-npc-act="visit" data-nid="' + p.id + '">仙府拜訪</button>' : "") +
             (w.inImmortalRealm && p.age >= 16 && !isFoeOfProtag ? '<button type="button" class="btn btn-outline" data-npc-act="spar" data-nid="' + p.id + '">仙域切磋</button>' : "") +
             (canImmRecDual ? '<button type="button" class="btn btn-pink" data-npc-act="intimate" data-nid="' + p.id + '">仙域重逢雙修</button>' : "") +
             (w.inImmortalRealm && (E.isProtagPrenatalEligible ? E.isProtagPrenatalEligible(p, w) : !!p.pregnant) ? '<button type="button" class="btn btn-pink" data-npc-act="prenatal" data-nid="' + p.id + '">撫腹安胎</button>' : "") +
-            (w.inImmortalRealm && (E.isProtagPostpartumEligible ? E.isProtagPostpartumEligible(p, w) : (p.postpartumDays > 0)) ? '<button type="button" class="btn btn-secondary" data-npc-act="postpartum" data-nid="' + p.id + '"' + (ppWaitLeft > 0 ? " disabled" : "") + '>' + (ppWaitLeft > 0 ? (ppKindLbl + "溫補（冷卻 " + ppWaitLeft + " 日）") : (ppKindLbl + "溫補照料")) + "</button>" : "");
+            (w.inImmortalRealm && (E.isProtagPostpartumEligible ? E.isProtagPostpartumEligible(p, w) : (p.postpartumDays > 0)) ? '<button type="button" class="btn btn-secondary" data-npc-act="postpartum" data-nid="' + p.id + '"' + (ppWaitLeft > 0 ? " disabled" : "") + '>' + (ppWaitLeft > 0 ? (ppKindLbl + "溫補（冷卻 " + ppWaitLeft + " 日）") : (ppKindLbl + "溫補照料")) + "</button>" : "") +
+            "</div></div>";
         } else {
-          statusActHtml =
-            '<button type="button" class="btn btn-gold" data-revive="' + p.id + '">九轉還魂丹復活 (持' + w.dans[12] + ")</button>";
+          statusActHtml = '<div class="act-group-box"><div class="act-group-row">' +
+            '<button type="button" class="btn btn-gold" data-revive="' + p.id + '">九轉還魂丹復活 (持' + w.dans[12] + ")</button></div></div>";
         }
-        actionsBar = '<div class="profile-section" style="display:flex;flex-wrap:wrap;gap:8px;">' +
-          '<button type="button" class="btn ' + (p.starred ? "btn-gold" : "btn-outline") + '" data-toggle-star="' + p.id + '">' + (p.starred ? "已關注（點擊取消）" : "加入關注列表") + "</button>" +
-          '<button type="button" class="btn btn-pink" data-open-bond="' + p.id + '">專屬羈絆大事記</button>' +
-          '<button type="button" class="btn btn-outline" data-npc-web="' + p.id + '">查看此人關係星圖</button>' +
-          '<button type="button" class="btn btn-outline" data-open-phistory="' + p.id + '">個人生平履歷</button>' +
+        actionsBar = '<div class="profile-section">' +
+          '<div class="act-group-row" style="margin-bottom:8px;">' +
+            '<button type="button" class="btn ' + (p.starred ? "btn-gold" : "btn-outline") + '" data-toggle-star="' + p.id + '">' + (p.starred ? "已關注（點擊取消）" : "加入關注列表") + "</button>" +
+            '<button type="button" class="btn btn-pink" data-open-bond="' + p.id + '">專屬羈絆大事記</button>' +
+            '<button type="button" class="btn btn-outline" data-npc-web="' + p.id + '">查看關係星圖</button>' +
+            '<button type="button" class="btn btn-outline" data-open-phistory="' + p.id + '">個人生平履歷</button>' +
+          "</div>" +
           statusActHtml +
         "</div>";
         if (isProtagMaster) {
@@ -7539,6 +7638,36 @@ window.XianApp = window.XianApp || {};
     $("nav-ranking").addEventListener("click", function () { app.Audio.click(); openRankingModal(); });
     $("nav-memories").addEventListener("click", function () { app.Audio.click(); openMemoriesModal(); });
     $("nav-config").addEventListener("click", function () { app.Audio.click(); openConfigModal(); });
+    if ($("nav-hub")) $("nav-hub").addEventListener("click", function () { app.Audio.click(); openHubMenuModal(); });
+    if ($("btn-mob-top-slips")) $("btn-mob-top-slips").addEventListener("click", function () { app.Audio.click(); openJadeSlipsModal(); });
+    if ($("btn-mob-top-hub")) $("btn-mob-top-hub").addEventListener("click", function () { app.Audio.click(); openHubMenuModal(); });
+    if ($("hud-tox-cell")) {
+      $("hud-tox-cell").addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        app.Audio.click();
+        var toxC = Math.round((E.world && E.world.pillToxicity) || 0);
+        if (toxC >= 20) {
+          abodeTab = "facility";
+          openAbodeModal();
+          showToast("當前丹毒 " + toxC + "（≥40 降突破率 -6%、≥75 降 -15% 兼靈氣減速），可在洞府進行靈泉洗髓或藥王清毒！");
+        } else {
+          showToast("目前體內丹毒 " + toxC + "（清朗無礙）；長期連續服丹將累積丹毒，可於洞府靈泉排毒！");
+        }
+      });
+    }
+    if ($("log-filter-bar")) {
+      $("log-filter-bar").addEventListener("click", function (ev) {
+        var lChip = ev.target.closest("[data-lfilter]");
+        if (!lChip) return;
+        app.Audio.click();
+        logFilterMode = lChip.getAttribute("data-lfilter") || "all";
+        if (E.world && E.world.config) E.world.config.filterLogs = (logFilterMode === "protag");
+        $("log-filter-bar").querySelectorAll("[data-lfilter]").forEach(function (b) {
+          b.classList.toggle("active", b === lChip);
+        });
+        renderLogsPanel(true);
+      });
+    }
     $("btn-all-logs").addEventListener("click", function () { app.Audio.click(); openAllLogsModal(); });
 
     function triggerProtagBreakthrough() {
@@ -7614,12 +7743,13 @@ window.XianApp = window.XianApp || {};
       });
     }
 
-    // Mobile bottom tabs (supports panel switching + quick Abode / Expedition sheets)
+    // Mobile bottom tabs (supports panel switching + quick Abode / Hub Menu sheets)
     document.querySelectorAll(".mob-tab").forEach(function (tabBtn) {
       tabBtn.addEventListener("click", function () {
         var mobAct = tabBtn.getAttribute("data-mob-action");
         if (mobAct === "abode") { app.Audio.click(); openAbodeModal(); return; }
         if (mobAct === "expedition") { app.Audio.click(); openExpeditionModal(); return; }
+        if (mobAct === "hub") { app.Audio.click(); openHubMenuModal(); return; }
         switchMobilePanel(tabBtn.getAttribute("data-mob-panel"));
       });
     });
@@ -7627,6 +7757,9 @@ window.XianApp = window.XianApp || {};
     // Mobile quick action strip inside Left Panel
     if ($("btn-mob-explore")) $("btn-mob-explore").addEventListener("click", function () { app.Audio.click(); E.manualExploreBoost(); });
     if ($("btn-mob-journey")) $("btn-mob-journey").addEventListener("click", function () { app.Audio.click(); E.setAction("journey"); });
+    if ($("btn-mob-sect")) $("btn-mob-sect").addEventListener("click", function () { app.Audio.click(); openSectTasksModal(); });
+    if ($("btn-mob-exp")) $("btn-mob-exp").addEventListener("click", function () { app.Audio.click(); openExpeditionModal(); });
+    if ($("btn-mob-slips")) $("btn-mob-slips").addEventListener("click", function () { app.Audio.click(); openJadeSlipsModal(); });
     if ($("btn-mob-breakthrough")) $("btn-mob-breakthrough").addEventListener("click", triggerProtagBreakthrough);
 
     // Keyboard shortcuts (Space, 1-4, E, Esc)
@@ -8757,7 +8890,34 @@ window.XianApp = window.XianApp || {};
         return;
       }
 
-      // 14. v15 Delegated Controls: Bidirectional Master-Disciple, Custom Sect Upgrades/Recruit/Tourney/Diplomacy, Heart Demon/Wanted & Immortal Factions
+      // 14. v15/v86 Delegated Controls: Hub Menu Drawer, Guardian Charm Refresh, Bidirectional Master-Disciple, Custom Sect & Immortal Factions
+      var hubBtn = ev.target.closest("[data-hub-open]");
+      if (hubBtn) {
+        app.Audio.click();
+        var hAct = hubBtn.getAttribute("data-hub-open");
+        if (hAct === "abode") openAbodeModal();
+        else if (hAct === "expedition") openExpeditionModal();
+        else if (hAct === "sectTasks") openSectTasksModal();
+        else if (hAct === "items") openItemsModal();
+        else if (hAct === "immortal") openImmortalModal();
+        else if (hAct === "people") openPeopleModal();
+        else if (hAct === "slips") openJadeSlipsModal();
+        else if (hAct === "memories") openMemoriesModal();
+        else if (hAct === "map") openWorldMapModal();
+        else if (hAct === "gazette") openGazetteModal(0);
+        else if (hAct === "ranking") openRankingModal();
+        else if (hAct === "config") openConfigModal();
+        else if (hAct === "quickSave") { E.saveGame(false); showToast("已寫入目前離線存檔槽！"); closeSheet(); }
+        return;
+      }
+      var charmBtn = ev.target.closest("[data-req-charm]");
+      if (charmBtn) {
+        var chPid = parseInt(charmBtn.getAttribute("data-req-charm"), 10);
+        if (E.requestGuardianCharm && E.requestGuardianCharm(chPid) && currentSheetMode === "person") {
+          openPersonModal(chPid);
+        }
+        return;
+      }
       var appBtn = ev.target.closest("[data-apprentice]");
       if (appBtn) {
         var aPid = parseInt(appBtn.getAttribute("data-apprentice"), 10);

@@ -1178,6 +1178,69 @@ window.XianApp = window.XianApp || {};
       return true;
     },
 
+    // v86: Allow protagonist to request a refreshed Guardian Sword-Intent Charm once per year from a stronger Master or Spouse (love >= 75)
+    requestGuardianCharm: function (npcId) {
+      var w = this.world;
+      var protag = w && w.protagonist;
+      var npc = this.getPerson(npcId);
+      if (!w || !protag || !npc || !npc.live || npc.fly) return false;
+      if (this.isProtagRestricted(w)) {
+        this.emit("toast", this.getProtagRestrictedMsg("拜謁尊長求取護身玉符", w));
+        return false;
+      }
+      var isMasterG = (protag.masterId !== null && protag.masterId !== undefined && protag.masterId === npc.id);
+      var isSpouseG = (protag.partnerId === npc.id && npc.partnerId === 0);
+      if (!isMasterG && !isSpouseG) {
+        this.emit("toast", "僅可向恩師或正室道侶懇請凝練本命護身玉符！");
+        return false;
+      }
+      if (this.isNpcAbducted(npc) || npc.isCauldron || this.isPostpartum(npc)) {
+        this.emit("toast", npc.name + " 目前狀態不便耗神凝練本命護身玉符！");
+        return false;
+      }
+      if ((npc.enemyIds && npc.enemyIds.indexOf(0) !== -1) || (protag.enemyIds && protag.enemyIds.indexOf(npc.id) !== -1)) {
+        this.emit("toast", "雙方尚存嫌隙血仇，對方不肯分神賜符！");
+        return false;
+      }
+      if ((npc.love || 0) < 75) {
+        this.emit("toast", "懇請凝練本命護身玉符需對方好感達 75 以上（目前 " + Math.floor(npc.love || 0) + "）！");
+        return false;
+      }
+      var giverMax = this.getMaxAtk(npc, w);
+      var protagMax = this.getMaxAtk(protag, w);
+      if (npc.levelL <= protag.levelL && giverMax < protagMax * 1.35) {
+        this.emit("toast", npc.name + " 修為威能未遠高於你，難以凝成足以跨階護主的劍意玉符！");
+        return false;
+      }
+      if (w.lastCharmRequestYear === w.year) {
+        this.emit("toast", "本命神念玉符耗神極鉅，今年已請賜過一次，須待來年方可再求！");
+        return false;
+      }
+      var newPow = Math.max(npc.atk || 100, Math.round(giverMax * 0.95));
+      if (w.guardianCharm && w.guardianCharm.uses > 0 && (w.guardianCharm.powerAtk || 0) >= newPow) {
+        this.emit("toast", "你身上已佩戴威能更強或相當的護身玉符（威能 " + app.formatNum(w.guardianCharm.powerAtk) + "），暫無須重凝！");
+        return false;
+      }
+      var relLbl = isMasterG ? "恩重尊師" : "正室道侶";
+      w.lastCharmRequestYear = w.year;
+      npc.exp1 = Math.max(0, (npc.exp1 || 0) - Math.round(this.getMaxExp1(npc) * 0.25));
+      w.guardianCharm = {
+        giverId: npc.id,
+        giverName: npc.name,
+        giverRel: relLbl,
+        powerAtk: newPow,
+        uses: 1
+      };
+      var lgCharm = this.adjustLove(npc, 3);
+      this.addLog("【再凝護身底牌】" + relLbl + app.pLink(npc) + "牽掛" + app.pLink(protag) + "行路安危，忍耗神念重新封入一道本命護身玉符交你貼身收好（神念威能 " + app.formatNum(newPow) + "、好感 +" + lgCharm + "）！", {
+        aboutProtag: true, highlight: "gold", personIds: [0, npc.id]
+      });
+      app.Audio.chime();
+      this.emit("toast", "已獲 " + relLbl + " " + npc.name + " 重凝本命護身玉符（威能 " + app.formatNum(newPow) + "）！");
+      this.emit("tick", w);
+      return true;
+    },
+
     // v85: Warm sickbed visit from spouse/consort/master/disciple/adult child when protagonist is severely injured or healing
     tryKinSickbedVisit: function (totalDays) {
       var w = this.world;
@@ -4380,12 +4443,19 @@ window.XianApp = window.XianApp || {};
         w.imprisonedBy = null;
         w.cauldronMasterId = null;
         w.cauldronVigilance = 0;
+        this.resetCaptivitySearchState(w);
         if (w.protagonist && w.protagonist.live) {
           this.setAction("journey");
           this.addLog("【鎖陣崩解】囚禁你的" + app.pLink(p) + modeLabel + "，密室禁制隨之瓦解，" + app.pLink(w.protagonist) + "重獲自由！", {
             aboutProtag: true, highlight: "gold", personIds: [0, p.id]
           });
         }
+      }
+      if (w.pendingVisitor && w.pendingVisitor.npcId === p.id) {
+        w.pendingVisitor = null;
+      }
+      if (w.guardianCharm && w.guardianCharm.giverId === p.id && exitMode === "cauldron") {
+        w.guardianCharm = null;
       }
 
       // 3. Clear protagonist active target & all custom-sect seats (officers, elders, disciples, 3 halls)
@@ -20039,37 +20109,42 @@ window.XianApp = window.XianApp || {};
         return false;
       }
 
-      // v85: High-realm Master / Spouse Guardian Sword-Intent Charm triggers automatically against abduction!
+      // v85/v86: High-realm Master / Spouse Guardian Sword-Intent Charm triggers automatically against abduction! (Skip if giver is now a sworn enemy of protagonist!)
       var shatteredCharmGiver = null;
       if (w.guardianCharm && w.guardianCharm.uses > 0 && w.guardianCharm.giverId !== masterNpc.id) {
         var chObj = w.guardianCharm;
         var chGiver = this.getPerson(chObj.giverId);
-        w.guardianCharm = null;
-        if ((chObj.powerAtk || 0) * 0.92 >= masterNpc.atk) {
-          masterNpc.atk = Math.max(1, Math.round(masterNpc.atk * 0.50));
-          protag.atk = Math.max(1, Math.round(protag.atk * 0.72));
-          protag.meridianInjuryDays = Math.max(protag.meridianInjuryDays || 0, 8);
-          this.addMutualEnemy(protag, masterNpc);
-          if (chGiver && chGiver.live) this.addMutualEnemy(chGiver, masterNpc);
-          this.addLog(
-            "【護身底牌顯威 · 劍影護主！】危急關頭，" + chObj.giverRel + (chGiver ? app.pLink(chGiver) : chObj.giverName) +
-            "所賜本命護身玉符驟然碎裂，斬出凌厲無匹的神念劍影將意圖強擄你的" + app.pLink(masterNpc) + "當場斬傷逼退，並化清風送你平安遁回洞府（玉符耗盡、結成血仇）！",
-            { aboutProtag: true, highlight: "gold", personIds: chGiver ? [0, chGiver.id, masterNpc.id] : [0, masterNpc.id] }
-          );
-          this.addMemory({
-            type: "milestone",
-            title: "劍影護主 · " + chObj.giverName + "護身底牌破敵",
-            subtitle: "危難時刻神念斬敵，免遭生擒",
-            paragraphs: [masterNpc.name + "正欲對你種下鎖靈紋強擄回巢之際，貼身佩戴的" + chObj.giverRel + chObj.giverName + "本命劍意玉符轟然綻放萬丈神輝！一道宛如尊長親臨的劍影凌空斬下，硬生生將強敵震退吐血，化作遁光護送你逃出生天。"],
-            results: ["消耗護身玉符 ×1，成功免於淪為爐鼎", masterNpc.name + "遭神念劍影重創並結下血仇"],
-            personIds: chGiver ? [0, chGiver.id, masterNpc.id] : [0, masterNpc.id]
-          });
-          app.Audio.chime();
-          this.emit("toast", chObj.giverRel + " " + chObj.giverName + " 的護身玉符顯威斬退強敵，你平安脫險！");
-          this.emit("tick", w);
-          return false;
+        var charmGiverHostile = chGiver && ((chGiver.enemyIds && chGiver.enemyIds.indexOf(0) !== -1) || (protag.enemyIds && protag.enemyIds.indexOf(chGiver.id) !== -1));
+        if (charmGiverHostile) {
+          w.guardianCharm = null;
         } else {
-          shatteredCharmGiver = chObj;
+          w.guardianCharm = null;
+          if ((chObj.powerAtk || 0) * 0.92 >= masterNpc.atk) {
+            masterNpc.atk = Math.max(1, Math.round(masterNpc.atk * 0.50));
+            protag.atk = Math.max(1, Math.round(protag.atk * 0.72));
+            protag.meridianInjuryDays = Math.max(protag.meridianInjuryDays || 0, 8);
+            this.addMutualEnemy(protag, masterNpc);
+            if (chGiver && chGiver.live) this.addMutualEnemy(chGiver, masterNpc);
+            this.addLog(
+              "【護身底牌顯威 · 劍影護主！】危急關頭，" + chObj.giverRel + (chGiver ? app.pLink(chGiver) : chObj.giverName) +
+              "所賜本命護身玉符驟然碎裂，斬出凌厲無匹的神念劍影將意圖強擄你的" + app.pLink(masterNpc) + "當場斬傷逼退，並化清風送你平安遁回洞府（玉符耗盡、結成血仇）！",
+              { aboutProtag: true, highlight: "gold", personIds: chGiver ? [0, chGiver.id, masterNpc.id] : [0, masterNpc.id] }
+            );
+            this.addMemory({
+              type: "milestone",
+              title: "劍影護主 · " + chObj.giverName + "護身底牌破敵",
+              subtitle: "危難時刻神念斬敵，免遭生擒",
+              paragraphs: [masterNpc.name + "正欲對你種下鎖靈紋強擄回巢之際，貼身佩戴的" + chObj.giverRel + chObj.giverName + "本命劍意玉符轟然綻放萬丈神輝！一道宛如尊長親臨的劍影凌空斬下，硬生生將強敵震退吐血，化作遁光護送你逃出生天。"],
+              results: ["消耗護身玉符 ×1，成功免於淪為爐鼎", masterNpc.name + "遭神念劍影重創並結下血仇"],
+              personIds: chGiver ? [0, chGiver.id, masterNpc.id] : [0, masterNpc.id]
+            });
+            app.Audio.chime();
+            this.emit("toast", chObj.giverRel + " " + chObj.giverName + " 的護身玉符顯威斬退強敵，你平安脫險！");
+            this.emit("tick", w);
+            return false;
+          } else {
+            shatteredCharmGiver = chObj;
+          }
         }
       }
 
