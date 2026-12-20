@@ -10,7 +10,7 @@ window.XianApp = window.XianApp || {};
 
   app.SECT_PORTRAIT_COUNT = 17;
   app.ROGUE_PORTRAIT_COUNT = 17;
-  app.PROTAG_EXCLUSIVE_COUNT = 8;
+  app.PROTAG_EXCLUSIVE_COUNT = 4;
   app.PROTAG_CHILD_COUNT = 10;
   app.TODDLER_COUNT = 8;
   app.KID_COUNT = 8;
@@ -49,8 +49,7 @@ window.XianApp = window.XianApp || {};
   ];
 
   var PROTAG_EX_LABELS = [
-    "絕世·竹月清君", "傾城·桃華仙姿", "謫仙·銀霜月華", "緋玉·紅梅公子",
-    "幽蘭·紫煙美郎", "清荷·碧水仙郎", "墨金·星河公子", "雪櫻·傾世玉君"
+    "雪衣·清輝玉君", "緋霞·桃華公子", "銀髮·霜華謫仙", "紫煙·溫雅仙郎"
   ];
   var PROTAG_SECT_LABELS = [
     "清眸", "溫潤", "狐韻", "朗眉",
@@ -271,8 +270,12 @@ window.XianApp = window.XianApp || {};
     return keys;
   };
 
-  // Backward-compatibility mapping for legacy saves
+  // Backward-compatibility mapping for legacy saves (including former protag_5..8 mapped cleanly to protag_1..4)
   app.LEGACY_PORTRAIT_FALLBACK = {
+    protag_5: "protag_4",
+    protag_6: "protag_1",
+    protag_7: "protag_3",
+    protag_8: "protag_2",
     sect_hehuan: "sect_0_1",
     sect_lingxiao: "sect_1_1",
     sect_yaowang: "sect_2_1",
@@ -431,10 +434,9 @@ window.XianApp = window.XianApp || {};
 
   app.getPortraitFilter = function (person) {
     if (!person) return "none";
-    var base = (app.PORTRAIT_VARIANTS[person.portraitVariant || 0] || app.PORTRAIT_VARIANTS[0]).filter;
     if (!person.live) {
       return "grayscale(88%) brightness(0.75)";
     }
-    return base;
+    return "none";
   };
 })(window.XianApp);

@@ -224,8 +224,8 @@ html[data-bg-theme="minimal"] .ambient-bg {
 
 .portrait-thumbs {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 5px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
   max-height: 204px;
   overflow-y: auto;
   padding-right: 4px;

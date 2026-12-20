@@ -18,17 +18,17 @@ window.XianApp = window.XianApp || {};
   app.PREGNANCY_DAYS = 300;
   app.MAX_SAVE_SLOTS = 5;
 
-  // Major cultivation realms (0..9) with exponential late-realm difficulty scaling
+  // Major cultivation realms (0..9) with grounded xianxia progression pacing & late-realm bottleneck scaling (v81)
   app.REALMS = [
-    { id: 0, name: "練氣", color: "#C8D6E5", stages: 10, baseAge: 100,   baseAtk: 100,       baseExp: 1200,      baseExp1: 1500,     realmDays: 120,  lvupRate: 58, deathRate: 0,  yangYield: 1,  yangLvupCost: 1 },
-    { id: 1, name: "築基", color: "#68D391", stages: 4,  baseAge: 250,   baseAtk: 600,       baseExp: 8000,      baseExp1: 5000,     realmDays: 240,  lvupRate: 44, deathRate: 0,  yangYield: 2,  yangLvupCost: 1 },
-    { id: 2, name: "金丹", color: "#4FD1C5", stages: 4,  baseAge: 500,   baseAtk: 3500,      baseExp: 36000,     baseExp1: 16000,    realmDays: 420,  lvupRate: 32, deathRate: 0,  yangYield: 4,  yangLvupCost: 2 },
-    { id: 3, name: "元嬰", color: "#63B3ED", stages: 4,  baseAge: 1000,  baseAtk: 18000,     baseExp: 140000,    baseExp1: 48000,    realmDays: 680,  lvupRate: 24, deathRate: 0,  yangYield: 7,  yangLvupCost: 2 },
-    { id: 4, name: "出竅", color: "#9F7AEA", stages: 4,  baseAge: 1800,  baseAtk: 80000,     baseExp: 480000,    baseExp1: 130000,   realmDays: 1050, lvupRate: 18, deathRate: 3,  yangYield: 11, yangLvupCost: 3 },
-    { id: 5, name: "分神", color: "#D69E2E", stages: 4,  baseAge: 3000,  baseAtk: 320000,    baseExp: 1500000,   baseExp1: 350000,   realmDays: 1550, lvupRate: 13, deathRate: 8,  yangYield: 16, yangLvupCost: 3 },
-    { id: 6, name: "合體", color: "#ED8936", stages: 4,  baseAge: 5000,  baseAtk: 1200000,   baseExp: 4500000,   baseExp1: 900000,   realmDays: 2250, lvupRate: 9,  deathRate: 16, yangYield: 22, yangLvupCost: 5 },
-    { id: 7, name: "渡劫", color: "#F56565", stages: 4,  baseAge: 8000,  baseAtk: 4500000,   baseExp: 13000000,  baseExp1: 2400000,  realmDays: 3200, lvupRate: 6,  deathRate: 28, yangYield: 30, yangLvupCost: 5 },
-    { id: 8, name: "大乘", color: "#F6AD55", stages: 4,  baseAge: 15000, baseAtk: 16000000,  baseExp: 36000000,  baseExp1: 6000000,  realmDays: 4500, lvupRate: 4,  deathRate: 42, yangYield: 45, yangLvupCost: 8 },
+    { id: 0, name: "練氣", color: "#C8D6E5", stages: 10, baseAge: 100,   baseAtk: 100,       baseExp: 1800,      baseExp1: 1500,     realmDays: 185,  lvupRate: 50, deathRate: 0,  yangYield: 1,  yangLvupCost: 1 },
+    { id: 1, name: "築基", color: "#68D391", stages: 4,  baseAge: 250,   baseAtk: 600,       baseExp: 13500,     baseExp1: 5000,     realmDays: 390,  lvupRate: 36, deathRate: 0,  yangYield: 2,  yangLvupCost: 1 },
+    { id: 2, name: "金丹", color: "#4FD1C5", stages: 4,  baseAge: 500,   baseAtk: 3500,      baseExp: 64000,     baseExp1: 16000,    realmDays: 720,  lvupRate: 25, deathRate: 0,  yangYield: 4,  yangLvupCost: 2 },
+    { id: 3, name: "元嬰", color: "#63B3ED", stages: 4,  baseAge: 1000,  baseAtk: 18000,     baseExp: 260000,    baseExp1: 48000,    realmDays: 1200, lvupRate: 17, deathRate: 0,  yangYield: 7,  yangLvupCost: 2 },
+    { id: 4, name: "出竅", color: "#9F7AEA", stages: 4,  baseAge: 1800,  baseAtk: 80000,     baseExp: 920000,    baseExp1: 130000,   realmDays: 1850, lvupRate: 12, deathRate: 3,  yangYield: 11, yangLvupCost: 3 },
+    { id: 5, name: "分神", color: "#D69E2E", stages: 4,  baseAge: 3000,  baseAtk: 320000,    baseExp: 2900000,   baseExp1: 350000,   realmDays: 2700, lvupRate: 8,  deathRate: 8,  yangYield: 16, yangLvupCost: 3 },
+    { id: 6, name: "合體", color: "#ED8936", stages: 4,  baseAge: 5000,  baseAtk: 1200000,   baseExp: 8800000,   baseExp1: 900000,   realmDays: 3900, lvupRate: 5,  deathRate: 16, yangYield: 22, yangLvupCost: 5 },
+    { id: 7, name: "渡劫", color: "#F56565", stages: 4,  baseAge: 8000,  baseAtk: 4500000,   baseExp: 26000000,  baseExp1: 2400000,  realmDays: 5500, lvupRate: 3,  deathRate: 28, yangYield: 30, yangLvupCost: 5 },
+    { id: 8, name: "大乘", color: "#F6AD55", stages: 4,  baseAge: 15000, baseAtk: 16000000,  baseExp: 72000000,  baseExp1: 6000000,  realmDays: 7800, lvupRate: 2,  deathRate: 42, yangYield: 45, yangLvupCost: 8 },
     { id: 9, name: "飛升", color: "#FBD38D", stages: 1,  baseAge: 99999, baseAtk: 60000000,  baseExp: 99999999,  baseExp1: 9999999,  realmDays: 9999, lvupRate: 100,deathRate: 0,  yangYield: 60, yangLvupCost: 8 }
   ];
 
@@ -288,47 +288,97 @@ window.XianApp = window.XianApp || {};
     { id: "prop_incense", name: "合歡迷情香",   short: "迷香", desc: "焚起合歡奇香沉淪欲海，雙修默契額外 +6" }
   ];
 
-  // Cave Abode upgrade tiers (Lv.1..5)
+  // Cave Abode upgrade tiers (v81: 10 facilities x Lv.1..10 with Spirit Dust requirements for Lv.6..10)
+  app.ABODE_MAX_LV = 10;
   app.ABODE_UPGRADES = {
     spiritVein: {
+      lvKey: "spiritVeinLv",
       name: "聚靈仙脈",
       desc: "引動地脈靈氣凝聚靈石，每日自動產出靈石收益。",
-      costs: [0, 600, 1800, 4800, 12000],
-      dailyMoney: [8, 24, 65, 160, 380]
+      costs:      [0, 900, 2600, 6800, 16000, 36000, 72000, 135000, 240000, 420000],
+      dustCosts:  [0, 0,   0,    0,    0,     2,     4,     7,      12,     18],
+      dailyMoney: [8, 22,  56,   130,  290,   580,   1050,  1850,   3100,   5000]
     },
     garden: {
+      lvKey: "gardenLv",
       name: "靈藥仙田",
       desc: "洞府後山開闢靈土藥圃，定期自動收成各階靈草供煉丹或服用。",
-      costs: [0, 700, 2100, 5500, 14000],
-      harvestDays: [12, 9, 7, 5, 4],
-      herbMaxIdx: [1, 3, 5, 6, 7],
-      harvestQty: [1, 1, 1, 2, 2]
+      costs:       [0, 1000, 2900, 7600, 18000, 40000, 80000, 150000, 260000, 450000],
+      dustCosts:   [0, 0,    0,    0,    0,     2,     4,     7,      12,     18],
+      harvestDays: [12, 10,  8,    7,    6,     5,     4,     4,      3,      3],
+      herbMaxIdx:  [1,  2,   3,    4,    5,     6,     6,     7,      7,      7],
+      harvestQty:  [1,  1,   1,    2,    2,     2,     3,     3,      4,      5]
     },
     furnace: {
+      lvKey: "furnaceLv",
       name: "九轉丹爐",
-      desc: "解鎖高階仙丹自主煉製，並提升煉丹時「雙丹同出」的額外成丹機率。",
-      costs: [0, 800, 2400, 6000, 15000],
-      bonusYieldChance: [0.05, 0.18, 0.35, 0.55, 0.80]
+      desc: "解鎖高階仙丹自主煉製，並大幅提升煉丹「雙丹同出」機率與成丹品質。",
+      costs:            [0, 1100, 3200, 8200, 19500, 42000, 85000, 160000, 280000, 480000],
+      dustCosts:        [0, 0,    0,    0,    0,     2,     5,     8,      13,     20],
+      bonusYieldChance: [0.05, 0.14, 0.24, 0.36, 0.48, 0.58, 0.68, 0.78, 0.86, 0.94]
     },
     jadeBed: {
+      lvKey: "jadeBedLv",
       name: "紅紗暖玉榻",
-      desc: "洞府秘閣以千年暖玉雕琢的雙修玉榻，大幅提升雙修靈氣轉化效率與雙方默契累積。",
-      costs: [0, 750, 2200, 5800, 14000],
-      dualBonusPct: [0, 10, 20, 32, 45],
-      sdayBonus: [0, 1, 2, 3, 4]
+      desc: "洞府秘閣以千年暖玉雕琢的雙修玉榻，提升雙修靈氣轉化效率與雙方默契累積。",
+      costs:        [0, 1050, 3000, 7800, 18500, 40000, 80000, 150000, 265000, 460000],
+      dustCosts:    [0, 0,    0,    0,    0,     2,     4,     7,      12,     18],
+      dualBonusPct: [0, 8,    16,   25,   35,    46,    58,    72,     88,     105],
+      sdayBonus:    [0, 1,    2,    3,    4,     5,     6,     7,      9,      11]
     },
     hotSpring: {
+      lvKey: "hotSpringLv",
       name: "白玉靈溫泉池",
       desc: "引山脈地熱靈泉入府，洞府雅宴獲得更多好感，並緩和撞破修羅場時的衝突反傷。",
-      costs: [0, 700, 2000, 5200, 13000],
-      banquetLoveBonus: [0, 2, 4, 6, 9],
-      shurabaMitPct: [0, 15, 30, 45, 60]
+      costs:            [0, 950, 2800, 7200, 17500, 38000, 76000, 142000, 250000, 430000],
+      dustCosts:        [0, 0,   0,    0,    0,     2,     4,     7,      12,     18],
+      banquetLoveBonus: [0, 2,   3,    5,    7,     9,     11,    13,     16,     20],
+      shurabaMitPct:    [0, 10,  20,   30,   42,    52,    62,    72,     82,     90]
     },
     studyPavilion: {
+      lvKey: "studyPavilionLv",
       name: "聚靈藏書亭",
       desc: "匯集九州劍譜丹經的育才靈亭，加速常駐洞府的愛子、愛孫與徒弟每日修煉速率。",
-      costs: [0, 650, 1900, 5000, 12500],
-      heirExpPct: [0, 25, 50, 75, 100]
+      costs:      [0, 900, 2700, 7000, 17000, 36000, 72000, 136000, 240000, 420000],
+      dustCosts:  [0, 0,   0,    0,    0,     2,     4,     7,      12,     18],
+      heirExpPct: [0, 20,  40,   65,   90,    120,   155,   195,    240,    300]
+    },
+    arrayAltar: {
+      lvKey: "arrayAltarLv",
+      name: "聚靈護山陣壇",
+      desc: "刻畫先天八卦的護峰大陣壇台，全面強化主角修煉速度、破境悟性與洞府護山防禦。",
+      costs:      [0, 1200, 3500, 9000, 21000, 45000, 90000, 170000, 300000, 520000],
+      dustCosts:  [0, 0,    0,    0,    0,     3,     5,     9,      14,     22],
+      expPct:     [0, 4,    8,    12,   17,    23,    30,    38,     47,     58],
+      lvupAdd:    [0, 1,    2,    3,    4,     6,     8,     10,     13,     16],
+      raidDefPct: [0, 4,    8,    12,   16,    22,    28,    35,     42,     50]
+    },
+    forgeFurnace: {
+      lvKey: "forgeFurnaceLv",
+      name: "煉器神火爐",
+      desc: "引地肺真火鍛鑄法寶的神兵爐台，提升主角法寶戰力底蘊與鍛造通靈生紋機率。",
+      costs:         [0, 1150, 3400, 8800, 20500, 44000, 88000, 165000, 290000, 500000],
+      dustCosts:     [0, 0,    0,    0,    0,     3,     5,     9,      14,     22],
+      atkPct:        [0, 4,    8,    13,   18,    25,    33,    42,     52,     65],
+      spiritMarkAdd: [0, 3,    6,    9,    12,    16,    20,    25,     30,     36]
+    },
+    beastPavilion: {
+      lvKey: "beastPavilionLv",
+      name: "靈獸靈禽苑",
+      desc: "棲息珍禽異獸與契約靈伴的青木靈苑，大幅加速化形靈伴修煉，並於每月自動聚斂器魂石。",
+      costs:        [0, 1000, 2900, 7500, 18000, 39000, 78000, 148000, 260000, 450000],
+      dustCosts:    [0, 0,    0,    0,    0,     2,     4,     8,      13,     20],
+      spiritExpPct: [0, 15,   30,   50,   70,    95,    120,   150,    185,    220],
+      monthlyDust:  [0, 0,    1,    1,    2,     2,     3,     4,      5,      7]
+    },
+    treasuryVault: {
+      lvKey: "treasuryVaultLv",
+      name: "萬寶藏珍閣",
+      desc: "匯聚四海財氣與天材地寶的私庫秘閣，倍增聚靈仙脈每日收益並溫潤後院道侶和諧度。",
+      costs:          [0, 1100, 3200, 8400, 19500, 42000, 84000, 158000, 275000, 470000],
+      dustCosts:      [0, 0,    0,    0,    0,     2,     4,     8,      13,     20],
+      veinBonusPct:   [0, 8,    16,   25,   36,    48,    62,    78,     96,     120],
+      monthlyHarmony: [0, 1,    1,    2,    2,     3,     4,     5,      6,      8]
     }
   };
 

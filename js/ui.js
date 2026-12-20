@@ -228,7 +228,7 @@ window.XianApp = window.XianApp || {};
       dSel.innerHTML += '<option value="' + d + '"' + (d === 18 ? " selected" : "") + ">" + d + " 日</option>";
     }
 
-    // Portrait thumbs (5 exclusive protagonist portraits + 12 Hehuan sect faces)
+    // Portrait thumbs (4 exclusive peerless male beauty protagonist portraits)
     var pList = $("start-portrait-list");
     pList.innerHTML = app.PROTAG_PORTRAITS.map(function (item) {
       return '<button type="button" class="thumb-btn' + (item.exclusive ? " is-exclusive" : "") + (item.id === draft.portraitKey ? " active" : "") + '" data-pkey="' + item.id + '">' +
@@ -241,22 +241,6 @@ window.XianApp = window.XianApp || {};
       draft.portraitKey = btn.getAttribute("data-pkey");
       updateStartPreview();
       Array.prototype.forEach.call(pList.querySelectorAll(".thumb-btn"), function (b) {
-        b.classList.toggle("active", b === btn);
-      });
-    });
-
-    // Variant chips
-    var vList = $("start-variant-list");
-    vList.innerHTML = app.PORTRAIT_VARIANTS.map(function (v) {
-      return '<button type="button" class="chip-btn' + (v.id === draft.portraitVariant ? " active" : "") + '" data-vid="' + v.id + '">' + v.name + "</button>";
-    }).join("");
-
-    vList.addEventListener("click", function (ev) {
-      var btn = ev.target.closest(".chip-btn");
-      if (!btn) return;
-      draft.portraitVariant = parseInt(btn.getAttribute("data-vid"), 10);
-      updateStartPreview();
-      Array.prototype.forEach.call(vList.querySelectorAll(".chip-btn"), function (b) {
         b.classList.toggle("active", b === btn);
       });
     });
@@ -482,8 +466,7 @@ window.XianApp = window.XianApp || {};
   function updateStartPreview() {
     var img = $("start-preview-img");
     img.src = app.PORTRAIT_MAP[draft.portraitKey] || app.PORTRAIT_MAP.protag_1;
-    var variant = app.PORTRAIT_VARIANTS[draft.portraitVariant] || app.PORTRAIT_VARIANTS[0];
-    img.style.filter = variant.filter;
+    img.style.filter = "none";
     var pill = $("start-role-pill");
     var rObj = app.ROLES[draft.role];
     pill.textContent = rObj.label;
@@ -781,9 +764,24 @@ window.XianApp = window.XianApp || {};
       pregBox.classList.remove("hidden");
       var mon = Math.min(10, Math.floor(p.pregnant.days / 30) + 1);
       var pct = Math.min(100, Math.round((p.pregnant.days / p.pregnant.totalDays) * 100));
+      var enemyFatherP = E.isEnemyOrCaptorFather && E.isEnemyOrCaptorFather(p.pregnant.fatherId, w);
       $("protag-preg-month").textContent = mon + " / 10 月 (" + pct + "%)" + (p.pregnant.days >= 210 ? " · 臨產護持" : "");
       $("protag-preg-bar").style.width = pct + "%";
-      $("protag-preg-father").textContent = "胎兒生父：" + p.pregnant.fatherName;
+      $("protag-preg-father").textContent = "胎兒生父：" + p.pregnant.fatherName + (enemyFatherP ? "（血仇強留）" : "");
+      var abortBtn = $("btn-protag-abort-enemy");
+      if (abortBtn) {
+        abortBtn.classList.toggle("hidden", !(enemyFatherP && !E.isProtagRestricted(w)));
+      }
+      var storyBtn = $("btn-protag-prenatal-story");
+      if (storyBtn) {
+        var hasSpouseOrConsortP = E.getAllPersons().some(function (x) {
+          return !x.isProtagonist && x.live && (Boolean(x.fly) === Boolean(w.inImmortalRealm)) &&
+            !x.isCauldron && !E.isNpcAbducted(x) && !E.isMarriedToOther(x) && !x.blessedMarriage &&
+            !(x.enemyIds && x.enemyIds.indexOf(0) !== -1) &&
+            (x.partnerId === 0 || !!x.isConsortOfProtag);
+        });
+        storyBtn.classList.toggle("hidden", !!(enemyFatherP && !hasSpouseOrConsortP));
+      }
     } else {
       pregBox.classList.add("hidden");
     }
@@ -1935,25 +1933,21 @@ window.XianApp = window.XianApp || {};
     } else {
       actionsBar = '<div class="profile-section"><button type="button" class="btn btn-outline" data-open-phistory="0">查看主角完整生平履歷</button></div>';
       var exFaceBtns = [];
-      for (var pe = 1; pe <= (app.PROTAG_EXCLUSIVE_COUNT || 5); pe++) {
+      var protagFaceCnt = app.PROTAG_EXCLUSIVE_COUNT || 4;
+      for (var pe = 1; pe <= protagFaceCnt; pe++) {
         var peKey = "protag_" + pe;
         var peSrc = app.PORTRAIT_MAP[peKey];
         if (peSrc) {
           exFaceBtns.push('<button type="button" class="mini-face-btn is-exclusive' + (p.portraitKey === peKey ? " active" : "") + '" data-protag-face="' + peKey + '" title="主角專屬容貌 ' + pe + '"><img src="' + peSrc + '" alt="" /></button>');
         }
       }
-      var varBtns = (app.PORTRAIT_VARIANTS || []).map(function (v) {
-        return '<button type="button" class="chip-btn' + ((p.portraitVariant || 0) === v.id ? " active" : "") + '" data-protag-var="' + v.id + '">' + escHtml(v.name) + "</button>";
-      }).join("");
-      var protagFaceCnt = app.PROTAG_EXCLUSIVE_COUNT || 8;
       extraMetaHtml = '<div class="profile-section"><h4>主角易容換裝（' + protagFaceCnt + ' 款絕世美男專屬容貌 · 支援本機自訂頭像上傳）</h4>' +
         '<div class="muted" style="margin-bottom:4px;">主角專屬絕世美男容貌（' + protagFaceCnt + ' 款）</div>' +
-        '<div class="mini-face-grid" style="grid-template-columns:repeat(5, 1fr);margin-bottom:10px;">' + exFaceBtns.join("") + "</div>" +
-        '<div class="custom-portrait-bar" style="margin-bottom:10px;">' +
+        '<div class="mini-face-grid" style="grid-template-columns:repeat(4, 1fr);margin-bottom:10px;">' + exFaceBtns.join("") + "</div>" +
+        '<div class="custom-portrait-bar" style="margin-bottom:4px;">' +
           '<button type="button" class="btn btn-gold btn-sm" data-upload-portrait="0">上傳本機自訂主角頭像（離線儲存）</button>' +
           (p.customPortrait ? '<button type="button" class="btn btn-ghost btn-sm" data-reset-portrait="0">還原主角預設立繪</button>' : "") +
         "</div>" +
-        '<div class="chip-row" style="margin-top:8px;">' + varBtns + "</div>" +
       "</div>";
     }
 
@@ -3927,6 +3921,25 @@ window.XianApp = window.XianApp || {};
           ? '散修無宗門職階光環，可透過江湖委託累積貢獻兌換藏寶閣珍稀靈物。'
           : ('當前職階加成：月俸 ' + (rankCfg.stipendGold || 45) + ' 靈石 · 修煉靈氣 +' + (rankCfg.expPct || 0) + '% · 武力底蘊 +' + (rankCfg.atkPct || 0) + '% · 藏寶閣折讓 ' + (shopDiscPct > 0 ? ('-' + shopDiscPct + '%') : '暫無（內門起享 -5% 至 -32%）') + '。')) +
       '</div>' +
+      (function () {
+        var extraBtns = [];
+        var curHalfST = Math.floor((w.year * 12 + w.month - 1) / 6);
+        if (protag.fami !== 9 && protag.fami !== 100 && curRank < 11) {
+          var dutyReady = (w.lastMandatoryDutyHalf !== curHalfST);
+          extraBtns.push('<button type="button" class="btn ' + (dutyReady ? "btn-pink" : "btn-ghost") + ' btn-sm" id="btn-sect-mandatory-duty"' + (!dutyReady ? " disabled" : "") + '>' +
+            (dutyReady ? ("領取本半年「" + escHtml(rankTitle) + "」強制法旨") : "本半年職階強制法旨已辦結") +
+          "</button>");
+        }
+        if ((protag.fami !== 9 && curRank >= 7) || protag.fami === 100) {
+          var actDiscCnt = E.getActiveDisciples ? E.getActiveDisciples(protag, w).length : 0;
+          var recCool = (curM - (w.lastElderRecruitMonth || -99)) >= 6;
+          var canRec = actDiscCnt < 4 && recCool;
+          extraBtns.push('<button type="button" class="btn ' + (canRec ? "btn-gold" : "btn-outline") + ' btn-sm" id="btn-elder-recruit-offer"' + (!canRec ? " disabled" : "") + '>' +
+            (actDiscCnt >= 4 ? "長老開山收徒（座下親傳已滿 4/4）" : (recCool ? ("長老開山收徒考校（親傳 " + actDiscCnt + "/4）") : ("收徒冷卻中（尚須 " + Math.max(1, 6 - (curM - (w.lastElderRecruitMonth || -99))) + " 月）"))) +
+          "</button>");
+        }
+        return extraBtns.length ? ('<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">' + extraBtns.join("") + "</div>") : "";
+      })() +
     "</div>";
 
     var body = "";
@@ -4223,103 +4236,152 @@ window.XianApp = window.XianApp || {};
 
     var body = "";
     if (abodeTab === "facility") {
+      var maxCapA = app.ABODE_MAX_LV || 10;
       var vCfg = app.ABODE_UPGRADES.spiritVein;
       var gCfg = app.ABODE_UPGRADES.garden;
       var fCfg = app.ABODE_UPGRADES.furnace;
       var jbCfg = app.ABODE_UPGRADES.jadeBed;
       var hsCfg = app.ABODE_UPGRADES.hotSpring;
       var spCfg = app.ABODE_UPGRADES.studyPavilion;
-      var vLv = ab.spiritVeinLv || 1;
-      var gLv = ab.gardenLv || 1;
-      var fLv = ab.furnaceLv || 1;
-      var jbLv = ab.jadeBedLv || 1;
-      var hsLv = ab.hotSpringLv || 1;
-      var spLv = ab.studyPavilionLv || 1;
+      var aaCfg = app.ABODE_UPGRADES.arrayAltar;
+      var ffCfg = app.ABODE_UPGRADES.forgeFurnace;
+      var bpCfg = app.ABODE_UPGRADES.beastPavilion;
+      var tvCfg = app.ABODE_UPGRADES.treasuryVault;
+      var vLv = Math.min(maxCapA, ab.spiritVeinLv || 1);
+      var gLv = Math.min(maxCapA, ab.gardenLv || 1);
+      var fLv = Math.min(maxCapA, ab.furnaceLv || 1);
+      var jbLv = Math.min(maxCapA, ab.jadeBedLv || 1);
+      var hsLv = Math.min(maxCapA, ab.hotSpringLv || 1);
+      var spLv = Math.min(maxCapA, ab.studyPavilionLv || 1);
+      var aaLv = Math.min(maxCapA, ab.arrayAltarLv || 1);
+      var ffLv = Math.min(maxCapA, ab.forgeFurnaceLv || 1);
+      var bpLv = Math.min(maxCapA, ab.beastPavilionLv || 1);
+      var tvLv = Math.min(maxCapA, ab.treasuryVaultLv || 1);
       var gNeed = gCfg.harvestDays[gLv - 1];
       var gPct = Math.min(100, Math.round(((ab.gardenDays || 0) / gNeed) * 100));
 
       var abodeBannerHtml = (app.SCENE_BANNERS && app.SCENE_BANNERS.abode_array)
-        ? renderSceneBannerHtml(app.SCENE_BANNERS.abode_array, "洞府五行護法陣 · 天機觀星台")
+        ? renderSceneBannerHtml(app.SCENE_BANNERS.abode_array, "洞府十殿靈峰 · 聚靈護法大陣")
         : "";
-      var resCapLv = E.getAbodeMaxFacilityLv ? E.getAbodeMaxFacilityLv(w) : 5;
+      var resCapLv = E.getAbodeMaxFacilityLv ? E.getAbodeMaxFacilityLv(w) : maxCapA;
       var resLabel = E.getAbodeResidenceLabel ? E.getAbodeResidenceLabel(w) : "修行洞府";
-      var resBannerCard = '<div class="stat-card" style="margin-bottom:10px;border-left:3px solid ' + (resCapLv >= 5 ? "#68D391" : "#F6DF87") + ';">' +
-        '<div class="stat-row"><strong class="accent-gold">當前居所層級：' + escHtml(resLabel) + '</strong><span class="abode-lv-badge">設施上限 Lv.' + resCapLv + ' / 5</span></div>' +
-        (resCapLv < 5 ? '<div class="muted" style="margin-top:4px;">雜役居簡舍（上限 Lv.1）、外門居外圍山峰院舍（上限 Lv.2）；通過外門大比晉升「內門弟子」即可獲賜獨立靈峰洞府並全數解鎖至 Lv.5！</div>' : "") +
+      var resBannerCard = '<div class="stat-card" style="margin-bottom:10px;border-left:3px solid ' + (resCapLv >= maxCapA ? "#68D391" : "#F6DF87") + ';">' +
+        '<div class="stat-row"><strong class="accent-gold">當前居所層級：' + escHtml(resLabel) + '</strong><span class="abode-lv-badge">可擴建上限 Lv.' + resCapLv + ' / ' + maxCapA + '</span></div>' +
+        (resCapLv < maxCapA ? '<div class="muted" style="margin-top:4px;">洞府全十座設施最高可修至 Lv.10（Lv.6 起需另耗器魂石）：雜役 Lv.2 → 外門 Lv.3 → 內門 Lv.5 → 核心／執事 Lv.7 → 堂主／長老 Lv.9 → 掌門／太上／自創宗門／太虛仙域 Lv.10（散修則隨大境界逐步開闢）！</div>' : '<div class="muted" style="margin-top:4px;">洞府全十座核心設施已全數解鎖至 Lv.10 仙宮極境（Lv.6–10 須配合器魂石鑄煉）！</div>') +
       "</div>";
-      body = abodeBannerHtml + resBannerCard + '<div style="margin-bottom:12px;">當前持有：<strong class="accent-gold">' + app.formatNum(w.money) + ' 靈石</strong> · 累計自主成丹 <strong>' + (ab.totalCrafted || 0) + '</strong> 枚 · 累計鍛造法寶 <strong>' + (ab.totalForged || 0) + "</strong> 件</div>" +
+
+      var renderUpBtn = function (partKey, curL, cfgObj) {
+        if (curL >= maxCapA) return '<button type="button" class="btn btn-ghost btn-sm" disabled>已滿極境 Lv.10</button>';
+        var costM = cfgObj.costs[curL];
+        var costD = (cfgObj.dustCosts && cfgObj.dustCosts[curL]) || 0;
+        var costTxt = app.formatNum(costM) + " 靈石" + (costD > 0 ? (" + " + costD + " 器魂石") : "");
+        if (curL >= resCapLv) {
+          return '<button type="button" class="btn btn-outline btn-sm" data-abode-up="' + partKey + '">需更高職階/境界解鎖 Lv.' + (curL + 1) + "</button>";
+        }
+        return '<button type="button" class="btn btn-gold btn-sm" data-abode-up="' + partKey + '">升至 Lv.' + (curL + 1) + ' (' + costTxt + ')</button>';
+      };
+
+      body = abodeBannerHtml + resBannerCard + '<div style="margin-bottom:12px;">當前持有：<strong class="accent-gold">' + app.formatNum(w.money) + ' 靈石</strong> · 器魂石 <strong class="accent-jade">' + (w.spiritDust || 0) + '</strong> 枚 · 累計成丹 <strong>' + (ab.totalCrafted || 0) + '</strong> 枚 · 累計鑄器 <strong>' + (ab.totalForged || 0) + "</strong> 件</div>" +
         '<div class="abode-grid">' +
           '<div class="abode-card">' +
             '<div>' +
-              '<div class="stat-row"><strong>' + vCfg.name + '</strong><span class="abode-lv-badge">Lv.' + vLv + ' / 5</span></div>' +
+              '<div class="stat-row"><strong>' + vCfg.name + '</strong><span class="abode-lv-badge">Lv.' + vLv + ' / ' + maxCapA + '</span></div>' +
               '<div class="item-card-desc" style="margin-top:6px;">' + vCfg.desc + "</div>" +
-              '<div style="margin-top:8px;font-size:13px;">每日自動產出：<strong class="accent-gold">+' + vCfg.dailyMoney[vLv - 1] + ' 靈石 / 日</strong></div>' +
-              (vLv < 5 ? '<div class="muted" style="margin-top:3px;">升至 Lv.' + (vLv + 1) + '：每日 +' + vCfg.dailyMoney[vLv] + " 靈石</div>" : '<div class="accent-jade" style="margin-top:3px;">已修至仙脈極境</div>') +
+              '<div style="margin-top:8px;font-size:13px;">每日自動產出：<strong class="accent-gold">+' + app.formatNum(vCfg.dailyMoney[vLv - 1]) + ' 靈石 / 日</strong></div>' +
+              (vLv < maxCapA ? '<div class="muted" style="margin-top:3px;">升至 Lv.' + (vLv + 1) + '：每日 +' + app.formatNum(vCfg.dailyMoney[vLv]) + " 靈石</div>" : '<div class="accent-jade" style="margin-top:3px;">已修至十階仙脈極境</div>') +
             "</div>" +
-            '<div class="item-card-actions">' +
-              (vLv < 5 ? '<button type="button" class="btn btn-gold btn-sm" data-abode-up="spiritVein">升級 (' + vCfg.costs[vLv] + ' 靈石)</button>' : '<button type="button" class="btn btn-ghost btn-sm" disabled>已滿級</button>') +
-            "</div>" +
+            '<div class="item-card-actions">' + renderUpBtn("spiritVein", vLv, vCfg) + "</div>" +
           "</div>" +
 
           '<div class="abode-card">' +
             '<div>' +
-              '<div class="stat-row"><strong>' + gCfg.name + '</strong><span class="abode-lv-badge">Lv.' + gLv + ' / 5</span></div>' +
+              '<div class="stat-row"><strong>' + gCfg.name + '</strong><span class="abode-lv-badge">Lv.' + gLv + ' / ' + maxCapA + '</span></div>' +
               '<div class="item-card-desc" style="margin-top:6px;">' + gCfg.desc + "</div>" +
               '<div style="margin-top:8px;font-size:13px;">每 <strong class="accent-jade">' + gNeed + '</strong> 日收成 <strong>' + gCfg.harvestQty[gLv - 1] + '</strong> 株（最高「' + app.HERBS[gCfg.herbMaxIdx[gLv - 1]].name + '」）</div>' +
               '<div class="bar-track" style="margin-top:6px;"><div class="bar-fill bar-jade" style="width:' + gPct + '%"></div></div>' +
               '<div class="muted" style="margin-top:4px;">最近收成：' + escHtml(ab.lastHarvestText || "靜待成熟") + "</div>" +
             "</div>" +
-            '<div class="item-card-actions">' +
-              (gLv < 5 ? '<button type="button" class="btn btn-gold btn-sm" data-abode-up="garden">升級 (' + gCfg.costs[gLv] + ' 靈石)</button>' : '<button type="button" class="btn btn-ghost btn-sm" disabled>已滿級</button>') +
-            "</div>" +
+            '<div class="item-card-actions">' + renderUpBtn("garden", gLv, gCfg) + "</div>" +
           "</div>" +
 
           '<div class="abode-card">' +
             '<div>' +
-              '<div class="stat-row"><strong>' + fCfg.name + '</strong><span class="abode-lv-badge">Lv.' + fLv + ' / 5</span></div>' +
+              '<div class="stat-row"><strong>' + fCfg.name + '</strong><span class="abode-lv-badge">Lv.' + fLv + ' / ' + maxCapA + '</span></div>' +
               '<div class="item-card-desc" style="margin-top:6px;">' + fCfg.desc + "</div>" +
               '<div style="margin-top:8px;font-size:13px;">雙丹同出機率：<strong class="accent-pink">' + Math.round(fCfg.bonusYieldChance[fLv - 1] * 100) + '%</strong></div>' +
-              (fLv < 5 ? '<div class="muted" style="margin-top:3px;">升至 Lv.' + (fLv + 1) + '：雙丹率 ' + Math.round(fCfg.bonusYieldChance[fLv] * 100) + '% 並解鎖高階丹方</div>' : '<div class="accent-jade" style="margin-top:3px;">全品階仙丹皆可開爐煉製</div>') +
+              (fLv < maxCapA ? '<div class="muted" style="margin-top:3px;">升至 Lv.' + (fLv + 1) + '：雙丹率 ' + Math.round(fCfg.bonusYieldChance[fLv] * 100) + '% 並精進火候</div>' : '<div class="accent-jade" style="margin-top:3px;">九轉神火臻至十階極境</div>') +
             "</div>" +
-            '<div class="item-card-actions">' +
-              (fLv < 5 ? '<button type="button" class="btn btn-gold btn-sm" data-abode-up="furnace">升級 (' + fCfg.costs[fLv] + ' 靈石)</button>' : '<button type="button" class="btn btn-ghost btn-sm" disabled>已滿級</button>') +
-            "</div>" +
+            '<div class="item-card-actions">' + renderUpBtn("furnace", fLv, fCfg) + "</div>" +
           "</div>" +
 
           '<div class="abode-card">' +
             '<div>' +
-              '<div class="stat-row"><strong>' + jbCfg.name + '</strong><span class="abode-lv-badge">Lv.' + jbLv + ' / 5</span></div>' +
+              '<div class="stat-row"><strong>' + jbCfg.name + '</strong><span class="abode-lv-badge">Lv.' + jbLv + ' / ' + maxCapA + '</span></div>' +
               '<div class="item-card-desc" style="margin-top:6px;">' + jbCfg.desc + "</div>" +
               '<div style="margin-top:8px;font-size:13px;">雙修效率 <strong class="accent-pink">+' + jbCfg.dualBonusPct[jbLv - 1] + '%</strong> · 默契 <strong class="accent-gold">+' + jbCfg.sdayBonus[jbLv - 1] + '</strong></div>' +
-              (jbLv < 5 ? '<div class="muted" style="margin-top:3px;">升至 Lv.' + (jbLv + 1) + '：雙修效率 +' + jbCfg.dualBonusPct[jbLv] + '% · 默契 +' + jbCfg.sdayBonus[jbLv] + "</div>" : '<div class="accent-jade" style="margin-top:3px;">暖玉靈脈已臻圓滿極境</div>') +
+              (jbLv < maxCapA ? '<div class="muted" style="margin-top:3px;">升至 Lv.' + (jbLv + 1) + '：雙修效率 +' + jbCfg.dualBonusPct[jbLv] + '% · 默契 +' + jbCfg.sdayBonus[jbLv] + "</div>" : '<div class="accent-jade" style="margin-top:3px;">暖玉靈脈已臻十階極境</div>') +
             "</div>" +
-            '<div class="item-card-actions">' +
-              (jbLv < 5 ? '<button type="button" class="btn btn-gold btn-sm" data-abode-up="jadeBed">升級 (' + jbCfg.costs[jbLv] + ' 靈石)</button>' : '<button type="button" class="btn btn-ghost btn-sm" disabled>已滿級</button>') +
-            "</div>" +
+            '<div class="item-card-actions">' + renderUpBtn("jadeBed", jbLv, jbCfg) + "</div>" +
           "</div>" +
 
           '<div class="abode-card">' +
             '<div>' +
-              '<div class="stat-row"><strong>' + hsCfg.name + '</strong><span class="abode-lv-badge">Lv.' + hsLv + ' / 5</span></div>' +
+              '<div class="stat-row"><strong>' + hsCfg.name + '</strong><span class="abode-lv-badge">Lv.' + hsLv + ' / ' + maxCapA + '</span></div>' +
               '<div class="item-card-desc" style="margin-top:6px;">' + hsCfg.desc + "</div>" +
               '<div style="margin-top:8px;font-size:13px;">夜宴額外好感 <strong class="accent-pink">+' + hsCfg.banquetLoveBonus[hsLv - 1] + '</strong> · 修羅場減傷 <strong class="accent-jade">-' + hsCfg.shurabaMitPct[hsLv - 1] + '%</strong></div>' +
-              (hsLv < 5 ? '<div class="muted" style="margin-top:3px;">升至 Lv.' + (hsLv + 1) + '：夜宴好感 +' + hsCfg.banquetLoveBonus[hsLv] + ' · 減傷 -' + hsCfg.shurabaMitPct[hsLv] + "%</div>" : '<div class="accent-jade" style="margin-top:3px;">白玉靈泉常溫不竭</div>') +
+              (hsLv < maxCapA ? '<div class="muted" style="margin-top:3px;">升至 Lv.' + (hsLv + 1) + '：夜宴好感 +' + hsCfg.banquetLoveBonus[hsLv] + ' · 減傷 -' + hsCfg.shurabaMitPct[hsLv] + "%</div>" : '<div class="accent-jade" style="margin-top:3px;">白玉靈泉常溫不竭</div>') +
             "</div>" +
-            '<div class="item-card-actions">' +
-              (hsLv < 5 ? '<button type="button" class="btn btn-gold btn-sm" data-abode-up="hotSpring">升級 (' + hsCfg.costs[hsLv] + ' 靈石)</button>' : '<button type="button" class="btn btn-ghost btn-sm" disabled>已滿級</button>') +
-            "</div>" +
+            '<div class="item-card-actions">' + renderUpBtn("hotSpring", hsLv, hsCfg) + "</div>" +
           "</div>" +
 
           '<div class="abode-card">' +
             '<div>' +
-              '<div class="stat-row"><strong>' + spCfg.name + '</strong><span class="abode-lv-badge">Lv.' + spLv + ' / 5</span></div>' +
+              '<div class="stat-row"><strong>' + spCfg.name + '</strong><span class="abode-lv-badge">Lv.' + spLv + ' / ' + maxCapA + '</span></div>' +
               '<div class="item-card-desc" style="margin-top:6px;">' + spCfg.desc + "</div>" +
               '<div style="margin-top:8px;font-size:13px;">洞府子孫徒弟修煉速率：<strong class="accent-jade">+' + spCfg.heirExpPct[spLv - 1] + '%</strong></div>' +
-              (spLv < 5 ? '<div class="muted" style="margin-top:3px;">升至 Lv.' + (spLv + 1) + '：常駐子徒修煉 +' + spCfg.heirExpPct[spLv] + "%</div>" : '<div class="accent-jade" style="margin-top:3px;">九州秘籍盡收藏書亭</div>') +
+              (spLv < maxCapA ? '<div class="muted" style="margin-top:3px;">升至 Lv.' + (spLv + 1) + '：常駐子徒修煉 +' + spCfg.heirExpPct[spLv] + "%</div>" : '<div class="accent-jade" style="margin-top:3px;">九州秘籍盡收藏書亭</div>') +
             "</div>" +
-            '<div class="item-card-actions">' +
-              (spLv < 5 ? '<button type="button" class="btn btn-gold btn-sm" data-abode-up="studyPavilion">升級 (' + spCfg.costs[spLv] + ' 靈石)</button>' : '<button type="button" class="btn btn-ghost btn-sm" disabled>已滿級</button>') +
+            '<div class="item-card-actions">' + renderUpBtn("studyPavilion", spLv, spCfg) + "</div>" +
+          "</div>" +
+
+          '<div class="abode-card" style="border-left:3px solid #63B3ED;">' +
+            '<div>' +
+              '<div class="stat-row"><strong>' + aaCfg.name + '</strong><span class="abode-lv-badge">Lv.' + aaLv + ' / ' + maxCapA + '</span></div>' +
+              '<div class="item-card-desc" style="margin-top:6px;">' + aaCfg.desc + "</div>" +
+              '<div style="margin-top:8px;font-size:13px;">修煉 <strong class="accent-jade">+' + aaCfg.expPct[aaLv - 1] + '%</strong> · 破境 <strong class="accent-gold">+' + aaCfg.lvupAdd[aaLv - 1] + '%</strong> · 護山防禦 <strong class="accent-jade">+' + aaCfg.raidDefPct[aaLv - 1] + '%</strong></div>' +
+              (aaLv < maxCapA ? '<div class="muted" style="margin-top:3px;">升至 Lv.' + (aaLv + 1) + '：修煉 +' + aaCfg.expPct[aaLv] + '% · 破境 +' + aaCfg.lvupAdd[aaLv] + '% · 護山 +' + aaCfg.raidDefPct[aaLv] + "%</div>" : '<div class="accent-jade" style="margin-top:3px;">先天八卦陣壇已成不破金湯</div>') +
             "</div>" +
+            '<div class="item-card-actions">' + renderUpBtn("arrayAltar", aaLv, aaCfg) + "</div>" +
+          "</div>" +
+
+          '<div class="abode-card" style="border-left:3px solid #F6AD55;">' +
+            '<div>' +
+              '<div class="stat-row"><strong>' + ffCfg.name + '</strong><span class="abode-lv-badge">Lv.' + ffLv + ' / ' + maxCapA + '</span></div>' +
+              '<div class="item-card-desc" style="margin-top:6px;">' + ffCfg.desc + "</div>" +
+              '<div style="margin-top:8px;font-size:13px;">主角法寶戰力 <strong class="accent-gold">+' + ffCfg.atkPct[ffLv - 1] + '%</strong> · 通靈生紋 <strong class="accent-pink">+' + ffCfg.spiritMarkAdd[ffLv - 1] + '%</strong></div>' +
+              (ffLv < maxCapA ? '<div class="muted" style="margin-top:3px;">升至 Lv.' + (ffLv + 1) + '：戰力 +' + ffCfg.atkPct[ffLv] + '% · 通靈生紋 +' + ffCfg.spiritMarkAdd[ffLv] + "%</div>" : '<div class="accent-jade" style="margin-top:3px;">神火煉器爐達十階天工</div>') +
+            "</div>" +
+            '<div class="item-card-actions">' + renderUpBtn("forgeFurnace", ffLv, ffCfg) + "</div>" +
+          "</div>" +
+
+          '<div class="abode-card" style="border-left:3px solid #68D391;">' +
+            '<div>' +
+              '<div class="stat-row"><strong>' + bpCfg.name + '</strong><span class="abode-lv-badge">Lv.' + bpLv + ' / ' + maxCapA + '</span></div>' +
+              '<div class="item-card-desc" style="margin-top:6px;">' + bpCfg.desc + "</div>" +
+              '<div style="margin-top:8px;font-size:13px;">契約靈伴修煉 <strong class="accent-jade">+' + bpCfg.spiritExpPct[bpLv - 1] + '%</strong> · 月產器魂石 <strong class="accent-gold">×' + bpCfg.monthlyDust[bpLv - 1] + '</strong></div>' +
+              (bpLv < maxCapA ? '<div class="muted" style="margin-top:3px;">升至 Lv.' + (bpLv + 1) + '：靈伴修煉 +' + bpCfg.spiritExpPct[bpLv] + '% · 月產器魂石 ×' + bpCfg.monthlyDust[bpLv] + "</div>" : '<div class="accent-jade" style="margin-top:3px;">百獸朝聖仙苑已臻極境</div>') +
+            "</div>" +
+            '<div class="item-card-actions">' + renderUpBtn("beastPavilion", bpLv, bpCfg) + "</div>" +
+          "</div>" +
+
+          '<div class="abode-card" style="border-left:3px solid #D69E2E;">' +
+            '<div>' +
+              '<div class="stat-row"><strong>' + tvCfg.name + '</strong><span class="abode-lv-badge">Lv.' + tvLv + ' / ' + maxCapA + '</span></div>' +
+              '<div class="item-card-desc" style="margin-top:6px;">' + tvCfg.desc + "</div>" +
+              '<div style="margin-top:8px;font-size:13px;">仙脈靈石增幅 <strong class="accent-gold">+' + tvCfg.veinBonusPct[tvLv - 1] + '%</strong> · 每月和諧 <strong class="accent-pink">+' + tvCfg.monthlyHarmony[tvLv - 1] + '</strong></div>' +
+              (tvLv < maxCapA ? '<div class="muted" style="margin-top:3px;">升至 Lv.' + (tvLv + 1) + '：仙脈增幅 +' + tvCfg.veinBonusPct[tvLv] + '% · 月和諧 +' + tvCfg.monthlyHarmony[tvLv] + "</div>" : '<div class="accent-jade" style="margin-top:3px;">萬寶藏珍閣富可敵宗</div>') +
+            "</div>" +
+            '<div class="item-card-actions">' + renderUpBtn("treasuryVault", tvLv, tvCfg) + "</div>" +
           "</div>" +
         "</div>" +
         '<div class="steward-bar">' +
@@ -7433,6 +7495,9 @@ window.XianApp = window.XianApp || {};
     if ($("btn-protag-prenatal-story")) $("btn-protag-prenatal-story").addEventListener("click", function () {
       if (E.triggerPrenatalBondingEvent) E.triggerPrenatalBondingEvent(0, true);
     });
+    if ($("btn-protag-abort-enemy")) $("btn-protag-abort-enemy").addEventListener("click", function () {
+      if (E.terminateEnemyPregnancy) E.terminateEnemyPregnancy(false);
+    });
     if ($("btn-protag-postpartum")) $("btn-protag-postpartum").addEventListener("click", function () { E.carePostpartum(0); });
     if ($("btn-open-lifespan-panel")) $("btn-open-lifespan-panel").addEventListener("click", function () {
       app.Audio.click();
@@ -8132,13 +8197,6 @@ window.XianApp = window.XianApp || {};
       var pFace = ev.target.closest("[data-protag-face]");
       if (pFace) {
         E.updateProtagAppearance(pFace.getAttribute("data-protag-face"), undefined);
-        openPersonModal(0);
-        return;
-      }
-
-      var pVar = ev.target.closest("[data-protag-var]");
-      if (pVar) {
-        E.updateProtagAppearance(undefined, parseInt(pVar.getAttribute("data-protag-var"), 10));
         openPersonModal(0);
         return;
       }
@@ -9469,6 +9527,14 @@ window.XianApp = window.XianApp || {};
       }
       if (ev.target.id === "btn-refresh-stasks") {
         if (E.refreshMonthlySectTasks(true)) openSectTasksModal();
+        return;
+      }
+      if (ev.target.id === "btn-sect-mandatory-duty") {
+        if (E.checkMandatorySectDuty && E.checkMandatorySectDuty(true)) closeSheet();
+        return;
+      }
+      if (ev.target.id === "btn-elder-recruit-offer") {
+        if (E.triggerElderDiscipleOffer && E.triggerElderDiscipleOffer(true)) closeSheet();
         return;
       }
       var stStart = ev.target.closest("[data-start-stask]");
