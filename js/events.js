@@ -844,7 +844,110 @@ window.XianApp = window.XianApp || {};
     return "";
   }
 
-  // v40: Build bespoke sensual sensory prose for Carnal Elixirs, Engraved Carnal Marks, Developed Erogenous Zones & Double Climax
+  // v83: Distinct bedroom temperament, physical habits & dialogue across all 12 cultivation factions
+  var SECT_BEDROOM_PROFILES = {
+    0: {
+      tag: "合歡宗 · 魅骨雙修",
+      top: "身為合歡宗修士，{T}舉手投足皆透著渾然天成的風流與勾魂媚意，深諳陰陽交融之道，每一下挺腰進退都帶著恰到好處的溫熱靈韻，一邊貼耳低笑挑逗一邊故意緩慢研磨敏感深處，直教人神魂飄搖。",
+      bot: "合歡宗心法早已把{B}一身血脈溫養得極為通透勾人，甫一相貼便熟練運轉陰陽吐納，柔韌細腰自發迎合著每一次深頂起落，內壁更是像懂得吞吐採補般一波波軟熱絞吸，連吐出的嬌喘都沾著勾魂蝕骨的甜膩春意。"
+    },
+    1: {
+      tag: "凌霄宗 · 清貴破戒",
+      top: "平日裡在凌霄宗端方清冷、以正道禮法自持的{T}，此刻卻徹底卸下仙門架子，動作看似克制沉穩實則暗藏滾燙佔有欲，每一次深沉頂入都帶著正道靈氣特有的溫醇灼熱，耳根微紅卻死死扣緊懷中人不肯鬆手半寸。",
+      bot: "向來在凌霄宗清貴高潔、不染塵埃的{B}，在帳中越想守住正道修士的端方矜持便越是耳尖滴血，雙手緊抓錦褥極力壓抑嗓音，偏生每遭重重頂中深處還是忍不住洩出一聲破碎顫吟，那股清冷神壇被徹底拉入紅塵的極致反差令人血脈沸騰。"
+    },
+    2: {
+      tag: "藥王谷 · 醫道點穴",
+      top: "精通歧黃丹道與人體經脈的{T}雙指總帶著一縷清苦草木藥香與溫滑自製靈露，撫過脊背與腰眼時猶如醫者細診般精準拿捏每一處隱秘敏穴，指腹稍一按揉便引得懷中人全身過電般發軟出水，徹底喪失反抗力氣。",
+      bot: "久浸百草丹香的{B}肌膚微暖細膩、帶著淡淡甘草與藥花清氣，身為藥王谷修士明明對自身經絡穴位瞭若指掌，偏偏被撫弄到腰尾與深處軟點時還是羞得眼眶泛紅，一邊斷續喘息著低唸「別按那處死穴……會壞掉的……唔啊！」一邊身子徹底軟成春水。"
+    },
+    3: {
+      tag: "妙音門 · 靈韻嬌吟",
+      top: "出身妙音門的{T}修長十指靈巧如撫古琴，揉捏挑逗的節奏宛若急弦繁音般輕重緩急錯落有致，時而溫柔漫撥令人心癢難搔，時而驟然疾進直搗軟心，專愛俯身貼著耳畔傾聽懷中人被自己逼出的婉轉哭吟。",
+      bot: "妙音門修士{B}天生一副清婉空靈的好嗓子，床第間被頂得失神時溢出的喘息與叫床聲宛如珠落玉盤、婉轉纏綿得直往骨縫裡鑽，體內情動真元甚至會隨著高亢泣吟泛起細密靈韻震顫，震得緊連深處酥麻銷魂、教攻方差點當場繳械。"
+    },
+    4: {
+      tag: "萬劍山 · 孤傲劍骨",
+      top: "常年練劍的{T}一身清瘦緊實薄肌、指腹與掌心帶著微微摩挲出火花的劍繭，在床上同樣透著萬劍山劍修特有的凌厲專注與霸道直白，不擅花言巧語，卻憑著驚人腰力與沉穩頻率如出鞘利劍般狠準長驅直入，每一下皆直刺最深軟處。",
+      bot: "懷抱孤高劍心的{B}脊背筆直削瘦、連腰腹都透著劍修緊緻流暢的線條，平日裡冷若霜雪絕不低頭，此刻被抵進最深處卻仍倔強咬緊下唇強撐傲骨，直至被反覆頂穿防線才眼角泛紅溢出一聲極力壓抑的沙啞悶哼，這副劍骨軟化的模樣叫人徹底失控。"
+    },
+    5: {
+      tag: "星機閣 · 算盡心防",
+      top: "擅卜天機與窺測人心的{T}即便在雲雨之間亦帶著星機閣特有的從容清冷，眼波深邃如星海，彷彿早已算準懷中人每一寸心防與最受不住的敏感弱點，慢條斯理地一步步拆解對方矜持，看著人軟在自己掌心失神哭求。",
+      bot: "向來算無遺策、冷靜自持的星機閣修士{B}，唯有在床榻之上徹底失了分寸——明明洞悉對方下一個動作意圖，身體卻偏偏先於理智陣陣戰慄發軟，眼角泛起薄紅與罕見的慌亂羞恥，低喘著呢喃「算盡天機……偏偏算不過你這般折騰……唔！」"
+    },
+    6: {
+      tag: "大自在殿 · 禪心破戒",
+      top: "來自大自在殿的{T}周身尚縈繞著一縷清冽檀香，一串圓潤溫熱的紫檀佛珠垂滑在汗濕腕間，平日裡慈悲禁慾的佛門高修此刻卻為情慾徹底破戒，眼尾泛紅、粗重低喘著扣緊懷中人瘋狂沉腰深頂，清淨禪心與滾燙欲火碰撞出令人戰慄的禁忌背德感。",
+      bot: "平日裡晨鐘暮鼓、守戒清修的大自在殿修士{B}，此刻素白僧衣半褪露出雪白肩背，腕間佛珠隨劇烈顛簸輕撞發響、甚至滑落泛粉胸膛與緊實腿根，口中欲壓未壓的半聲佛號被猛烈頂撞徹底撞碎成水霧泣喘，這場拉佛子入紅塵的破戒沉淪香艷得教人魂飛魄散。"
+    },
+    7: {
+      tag: "十萬大山 · 妖性熾烈",
+      top: "體內流淌上古妖血的{T}體溫遠比常人滾燙如火，滿室散發著令人頭暈目眩的濃郁妖香與野性侵略感，情到深處甚至按捺不住妖族天性，俯身以微尖犬齒輕咬住懷中人汗濕後頸與鎖骨反覆吮吸留下領地印記，動作狂熱兇猛得彷彿要將伴侶徹底吞拆入腹。",
+      bot: "來自十萬大山的妖修{B}身軀格外柔韌熾熱，一旦被撩動情潮便難抑血脈裡的野性敏感，額際隱約浮出微顫妖紋、連修長腿根與腰肢都像靈尾般緊緊纏絞住對方精腰不放，眼眸亮得驚人地發出帶著奶啞野氣的急促泣喘，直教人恨不能狠狠欺負到底。"
+    },
+    8: {
+      tag: "修仙世家 · 貴冑墮落",
+      top: "自幼養尊處優的修仙世家貴公子{T}骨子裡透著優雅從容與不容置喙的掌控欲，縱然行雲雨之事亦極重情調細節，指尖慢條斯理摩挲著每一寸雪白肌理、在對方耳畔以溫雅卻霸道的語調輕聲調戲，將人疼愛得又羞又軟。",
+      bot: "出身顯赫世家、向來錦衣玉食且頗具傲氣的{B}，肌膚細嫩得稍一捏揉便浮起清晰紅印，在帳中既帶著世家少主嬌貴愛逞強的口吻低聲斥嗔，又在被徹底撐滿頂弄時紅著眼尾顯出無助墮落的脆弱媚態，滿身沾滿白濁狼藉的貴公子模樣最是銷魂。"
+    },
+    9: {
+      tag: "散修 · 江湖野氣",
+      top: "久歷九州生死風浪的散修{T}毫不拘泥仙門虛禮，愛欲直接滾燙而帶著孤注一擲的江湖野氣，緊緊攬住懷中人汗濕脊背大開大合地肆意貫穿，力道粗獷卻充滿將今宵當作永恆的熾烈珍惜，每一下重撞都直擊靈魂深處。",
+      bot: "自由慣了的散修{B}少了仙門高牆下的扭捏作態，在情潮湧上時坦率滾燙得令人驚艷，長腿主動勾上對方腰側緊密貼合，汗濕的指尖深陷對方背肌、嗓音沙啞直白地急促喘叫著要得更深，那股毫無保留的熱烈生機教人愛不釋手。"
+    },
+    20: {
+      tag: "魔域 · 狂肆掠奪",
+      top: "身負霸道魔元的魔域強者{T}眼底燃燒著狂妄與病態偏執，熱騰騰的魔氣將帳中空氣烘得危險又靡麗，極愛在雪白鎖骨、腰側與臀瓣咬出深紅牙印，伴隨低沉狂肆的啞笑強勢貫穿最深處，誓要把身下人從身軀到神魂徹底烙上屬於魔域的印記。",
+      bot: "魔域出身的{B}本就性情桀驁艷烈，即便身為承接的一方也絲毫不見怯弱，眼波染滿妖冶紅光、修長雙腿緊夾精腰反而挑釁般用力收緊濕熱內壁主動迎撞，一邊咬牙浪笑挑逗一邊被頂得眼角泛淚、在近乎虐戀的劇烈碰撞中攀上失控高潮。"
+    },
+    100: {
+      tag: "自創仙宗 · 同門痴慕",
+      top: "身為同出一脈的自創仙宗高修，{T}在帳中交織著敬重與壓抑許久的深沉痴迷，每一記親吻與深頂皆帶著誓死追隨的炙熱忠誠與滾燙私欲，將同宗真氣與愛意毫無保留地傾注進彼此體內。",
+      bot: "受同宗道統薰陶的{B}眼底滿是毫不掩飾的仰慕與傾心，私下褪去宗門禮數後愈發乖順黏人，緊緊攀住對方汗濕肩頸、任由同源靈力在相連深處交匯沸騰，每一聲細軟低喚皆透著深情依戀。"
+    }
+  };
+
+  function getSectBedroomFlavor(topPerson, bottomPerson, isForced, protagForcedTop) {
+    var res = { foreplayBit: "", rhythmBit: "", tags: [], aftermathNotes: [] };
+    if (!topPerson || !bottomPerson) return res;
+    var tFami = topPerson.fami;
+    var bFami = bottomPerson.fami;
+    var tProf = SECT_BEDROOM_PROFILES[tFami];
+    var bProf = SECT_BEDROOM_PROFILES[bFami];
+    var picked = [];
+    var partnerSide = topPerson.isProtagonist ? "bot" : (bottomPerson.isProtagonist ? "top" : "both");
+    var fmtS = function (str) {
+      return String(str || "").replace(/\{T\}/g, topPerson.name).replace(/\{B\}/g, bottomPerson.name);
+    };
+    if (partnerSide === "bot" || partnerSide === "both") {
+      if (bProf && !(isForced && !protagForcedTop && bFami === 100)) {
+        res.rhythmBit += fmtS(bProf.bot);
+        res.tags.push(bProf.tag);
+        picked.push(bottomPerson.name + "（" + bProf.tag + "）");
+      }
+      if (tProf && tFami !== bFami && !isForced) {
+        res.foreplayBit += fmtS(tProf.top);
+        picked.push(topPerson.name + "（" + tProf.tag + "）");
+      }
+    } else {
+      if (tProf) {
+        res.foreplayBit += fmtS(tProf.top);
+        res.tags.push(tProf.tag);
+        picked.push(topPerson.name + "（" + tProf.tag + "）");
+      }
+      if (bProf && bFami !== tFami && !isForced) {
+        res.rhythmBit += fmtS(bProf.bot);
+        picked.push(bottomPerson.name + "（" + bProf.tag + "）");
+      }
+    }
+    if (picked.length) {
+      res.aftermathNotes.push("【宗門床第風韻】" + picked.join(" × ") + "——不同仙門道統與心性修為於榻間盡顯迥異反差與情調。");
+    }
+    return res;
+  }
+
+  // v40/v83: Build bespoke sensual sensory prose for Carnal Elixirs, Engraved Carnal Marks, Developed Erogenous Zones (4 progressive tiers!) & Double Climax
   function getCarnalSensoryAddons(topPerson, bottomPerson, opts) {
     opts = opts || {};
     var out = { foreplayBit: "", rhythmBit: "", climaxBit: "", tags: [], aftermathNotes: [] };
@@ -870,30 +973,98 @@ window.XianApp = window.XianApp || {};
 
     var ezB = (bottomPerson && bottomPerson.erogenous) ? bottomPerson.erogenous : null;
     var ezT = (topPerson && topPerson.erogenous) ? topPerson.erogenous : null;
-    var zoneBits = [];
-    if (ezB && ezB.rear >= 60) {
-      zoneBits.push(bottomPerson.name + (ezB.rear >= 90
-        ? "早經深度開發修成「極樂名器」的幽穴深處彷彿生出無數靈巧濕熱軟舌，甫一吞入便層層吸絞痙攣、春水不斷自紅腫穴口汩汩淌下，"
-        : "歷經反覆開拓而格外敏感濕軟的後穴內壁一經觸碰便自動泛熱發軟、緊密吸附著每一寸深頂抽送，"));
-      out.tags.push(ezB.rear >= 90 ? "名器幽穴" : "敏感幽穴");
+    var foreZones = [];
+    var rhythmZones = [];
+    var activeBonusNotes = [];
+
+    if (ezB && ezB.earNeck >= 15) {
+      if (ezB.earNeck >= 90) {
+        foreZones.push("早被調教至「聽息動情」極境的耳骨與鎖骨才剛挨近滾燙吐息，" + bottomPerson.name + "便渾身像觸電般驟然發軟、眼波迷離地輕顫嗚咽，光是聽著耳畔低沉喘息便已雙腿發抖險些失神。");
+        out.tags.push("聽息動情");
+        activeBonusNotes.push(bottomPerson.name + "耳骨鎖骨 " + ezB.earNeck + "（好感+2/艷名+2）");
+      } else if (ezB.earNeck >= 60) {
+        foreZones.push("耳骨與鎖骨處已被開發得格外敏感，滾燙唇舌才輕咬一下耳垂低語，便惹得" + bottomPerson.name + "腰腿一軟、喉間洩出止不住的羞軟細喘。");
+        out.tags.push("敏感耳頸");
+        activeBonusNotes.push(bottomPerson.name + "耳骨鎖骨 " + ezB.earNeck + "（好感+1/艷名+1）");
+      } else if (ezB.earNeck >= 30) {
+        foreZones.push("經過數次溫存開發，" + bottomPerson.name + "泛紅的耳根與鎖骨早已記住這股灼熱吐息，輕輕一吻便激起一串細密雞皮與低喘。");
+        activeBonusNotes.push(bottomPerson.name + "耳骨鎖骨 " + ezB.earNeck + "（艷名+1）");
+      }
     }
-    if (ezB && ezB.chest >= 60) {
-      zoneBits.push("胸前高度敏化的紅腫茱萸僅被粗糙指腹輕輕一捻，便激得" + bottomPerson.name + "胸膛猛地挺高、眼眶泛淚失聲驚叫，");
-    } else if (ezB && ezB.earNeck >= 60) {
-      zoneBits.push("耳骨與鎖骨間最怕熱氣的敏感帶一遭滾燙唇舌輕咬低語，便惹得" + bottomPerson.name + "腰腿頓時軟成一灘春水、泣喘連連，");
+
+    if (ezB && ezB.chest >= 15) {
+      if (ezB.chest >= 90) {
+        foreZones.push("已開發成「雪胸靈乳」的紅腫茱萸敏感得不可思議，" + topPerson.name + "粗糲指腹才隔著熱汗反覆一捻一扯，" + bottomPerson.name + "便驟然挺高雪白胸膛哭喘連連，酥麻快感竟直接從胸口竄至小腹、逼得身下幽穴跟著大股湧出晶瑩春水！");
+        out.tags.push("雪胸靈乳");
+        activeBonusNotes.push(bottomPerson.name + "胸前茱萸 " + ezB.chest + "（好感+2）");
+      } else if (ezB.chest >= 60) {
+        foreZones.push("胸前高度敏化的紅腫茱萸僅被掌心輕揉唇舌吮咬，便激得" + bottomPerson.name + "眼眶泛淚失聲驚叫，胸口挺得高高迎合、下身也跟著濕熱發癢。");
+        out.tags.push("敏感胸點");
+        activeBonusNotes.push(bottomPerson.name + "胸前茱萸 " + ezB.chest + "（好感+1）");
+      } else if (ezB.chest >= 30) {
+        foreZones.push("已漸漸開發敏化的胸前紅點剛被含住吮吸便迅速腫硬發燙，" + bottomPerson.name + "呼吸陡重、不自覺微挺胸膛低哼。");
+        activeBonusNotes.push(bottomPerson.name + "胸前茱萸 " + ezB.chest + "（好感+1）");
+      }
     }
-    if (ezT && ezT.jadeStalk >= 60 && topPerson) {
-      zoneBits.push(topPerson.name + "深諳玄陽控精之道，硬脹灼燙得青筋畢露的器物每一次重頂皆精準刮擦過最銷魂軟心，久戰不洩直把懷中人頂得淚眼迷離。");
+
+    if (ezB && ezB.rear >= 15) {
+      if (ezB.rear >= 90) {
+        rhythmZones.push(bottomPerson.name + "早經無數次雙修深度調教成「極樂名器」的幽穴深處彷彿生出無數靈巧滾燙的軟舌，根本不須多加擴張便自發濕亮微張主動吞含！甫一插入，層層極致敏化的內壁便精準記住" + topPerson.name + "形狀般瘋狂自主絞緊吸吮、春水不斷自紅腫穴口汩汩淌下，直把每次深頂化作滅頂快潮與澎湃靈氣！");
+        out.tags.push("極樂名器");
+        activeBonusNotes.push(bottomPerson.name + "幽穴花心 " + ezB.rear + "（雙修+15%/默契+3）");
+      } else if (ezB.rear >= 60) {
+        rhythmZones.push("歷經反覆開拓而格外敏感濕軟的後穴早已食髓知味，剛被抵入便自動泛熱發軟、湧出大量滑液主動吞咬包裹，每一次深頂抽送都激得" + bottomPerson.name + "腰腹劇顫、羞恥地低喘「被你調教得一碰就濕軟成這樣……哈啊！」");
+        out.tags.push("敏感幽穴");
+        activeBonusNotes.push(bottomPerson.name + "幽穴花心 " + ezB.rear + "（雙修+8%/默契+2）");
+      } else if (ezB.rear >= 30) {
+        rhythmZones.push("經過前期數番雙修開發，" + bottomPerson.name + "原本緊澀的後穴已漸敏初綻，在玉露與體熱滋潤下很快變得軟熱貼合、順從地絞住滾燙器物吸收靈氣。");
+        out.tags.push("幽穴初綻");
+        activeBonusNotes.push(bottomPerson.name + "幽穴花心 " + ezB.rear + "（雙修+4%/默契+1）");
+      }
     }
-    if (zoneBits.length) {
-      out.rhythmBit += zoneBits.join("");
+
+    if (ezB && ezB.waist >= 30) {
+      if (ezB.waist >= 90) {
+        rhythmZones.push("修成「折腰媚骨」的纖韌腰眼與雪白臀肉一遭大掌扣緊便本能塌腰高翹、柔順貼合每一個刁鑽深頂角度，連劇烈顛簸時也充滿妖嬈韻律。");
+        out.tags.push("折腰媚骨");
+        activeBonusNotes.push(bottomPerson.name + "腰眼臀肉 " + ezB.waist + "（多人+12%/獨佔+3）");
+      } else if (ezB.waist >= 60) {
+        rhythmZones.push("敏感的腰眼與臀肉被滾燙掌心重揉握緊便令" + bottomPerson.name + "脊骨發軟、不自覺主動搖腰迎合每一次撞擊。");
+        activeBonusNotes.push(bottomPerson.name + "腰眼臀肉 " + ezB.waist + "（多人+6%/獨佔+1）");
+      } else {
+        activeBonusNotes.push(bottomPerson.name + "腰眼臀肉 " + ezB.waist + "（多人+3%）");
+      }
     }
+
+    if (ezT && ezT.jadeStalk >= 30 && topPerson) {
+      if (ezT.jadeStalk >= 90) {
+        rhythmZones.push(topPerson.name + "已修成「玄陽御龍」控精極境，青筋畢露的滾燙碩大如臂使指，每一記重頂皆精準刮擦過最銷魂的深處花心，久戰不洩且精氣流轉毫無虛耗，直把懷中人頂得淚眼迷離、欲仙欲死。");
+        out.tags.push("玄陽御龍");
+        activeBonusNotes.push(topPerson.name + "前陰玉莖 " + ezT.jadeStalk + "（精氣損耗-18%/連射）");
+      } else if (ezT.jadeStalk >= 60) {
+        rhythmZones.push(topPerson.name + "深諳玄陽控精之道，硬脹灼燙的器物每一次抽插皆能精準碾過內壁最敏感軟肉，耐力驚人直頂得懷中人哭喘求饒。");
+        out.tags.push("玄陽控精");
+        activeBonusNotes.push(topPerson.name + "前陰玉莖 " + ezT.jadeStalk + "（精氣損耗-10%）");
+      } else {
+        rhythmZones.push(topPerson.name + "歷經雙修磨練已漸漸掌握深淺控精節奏，抽送進退沉穩有力，靈氣反哺更見流暢。");
+        activeBonusNotes.push(topPerson.name + "前陰玉莖 " + ezT.jadeStalk + "（精氣損耗-5%）");
+      }
+    }
+
+    if (foreZones.length) out.foreplayBit += foreZones.join("");
+    if (rhythmZones.length) out.rhythmBit += rhythmZones.join("");
 
     var doDoubleEjac = !!(elix && elix.doubleEjac) || !!(activeMark && activeMark.doubleClimax) || !!(ezT && ezT.jadeStalk >= 90);
     if (doDoubleEjac && topPerson && bottomPerson) {
       out.climaxBit = "更銷魂的是，首輪滾燙白濁尚未平息，" + topPerson.name + "便扣緊" + bottomPerson.name + "不斷抽搐發抖的細腰再起狂潮狠命頂進最深處，連射第二股更為濃稠灼熱的精元！雙重灌注令" + bottomPerson.name + "徹底翻起失神水霧、小腹微脹發燙，濃白精液如決堤春泉般順著紅腫穴口與光潔大腿內側滴滴答答流淌不絕。";
     }
+    if (ezB && ezB.chest >= 90 && bottomPerson) {
+      out.climaxBit += "與此同時，" + topPerson.name + "順勢含住早已被開發成「雪胸靈乳」的發燙茱萸猛力吮吸，竟生生逼得" + bottomPerson.name + "在後穴高潮之上再疊一層尖銳銷魂的胸口戰慄高潮！";
+    }
 
+    if (activeBonusNotes.length) {
+      out.aftermathNotes.push("【雙修開發實效生效】" + activeBonusNotes.join(" · ") + "（身體開發度越高，床第反應愈敏銳且雙修靈氣／好感／精氣增益越強）。");
+    }
     if (opts.zoneUpdates && opts.zoneUpdates.length) {
       out.aftermathNotes.push("【敏感帶開發突破】" + opts.zoneUpdates.join("；") + "！");
     }
@@ -995,6 +1166,7 @@ window.XianApp = window.XianApp || {};
     var originFlavor = (protagIn2P && protagIn2P.originId && app.getOriginIntimateFlavor)
       ? app.getOriginIntimateFlavor(protagIn2P.originId, protagIn2P.id === topPerson.id) : null;
     var carnalAddons = getCarnalSensoryAddons(topPerson, bottomPerson, opts);
+    var sectBedFlavor = getSectBedroomFlavor(topPerson, bottomPerson, isForcedCaptive, protagForcedTop);
 
     // Movement 1: Evocative Atmosphere (~135 chars)
     var envPool = [
@@ -1126,6 +1298,7 @@ window.XianApp = window.XianApp || {};
       propBit = topName + "緩緩褪去層層仙袍，帶繭溫熱的掌心沿著緊緻脊背與腰窩反覆揉按，熾熱唇舌撬開齒關深吻吮吸，一路向下舔走鎖骨與胸口滑落的鹹甜汗珠，含住泛紅乳尖細細啃咬揉弄。";
     }
     var p3 = propBit + (protagForcedTop && isForcedCaptive ? "" : lewdProf.foreplayReact) + (originFlavor ? originFlavor.text : "") +
+      (sectBedFlavor.foreplayBit || "") +
       (carnalAddons.foreplayBit || "") +
       (protagForcedTop && isForcedCaptive
         ? ("滾燙汗珠沿著" + topName + "緊繃的胸肌與腰線滑落玄玉榻面，" + botName + "俯身以濕熱唇舌反覆吮咬他微紅的胸前茱萸，另一手仍不斷攥緊套弄那根灼熱怒張的性器，低笑著挑釁道：「都硬得直跳了還嘴硬……且看你能忍到幾時！」")
@@ -1163,7 +1336,7 @@ window.XianApp = window.XianApp || {};
     var playLead = (!pregProf.hasAny && drawnPlay && preLen < 1050) ? ("更兼「" + drawnPlay.name + "」催動，" + drawnPlay.text) : "";
     // v40 fix: Always include active lactation sensory prose when lactation is triggered (never silently drop while showing the tag!)
     var lactOnly = (!pregProf.hasAny && physAddons.texts.length) ? physAddons.texts.join("") : "";
-    var p5 = pregSceneBit + (protagForcedTop && isForcedCaptive ? "" : postureLead) + playLead + lactOnly + (carnalAddons.rhythmBit || "") + (daoAddon2P.rhythmBit || "") +
+    var p5 = pregSceneBit + (protagForcedTop && isForcedCaptive ? "" : postureLead) + playLead + lactOnly + (sectBedFlavor.rhythmBit || "") + (carnalAddons.rhythmBit || "") + (daoAddon2P.rhythmBit || "") +
       (protagForcedTop && isForcedCaptive
         ? (botName + "雙掌死死按在被鎖鏈反縛的" + topName + "緊繃胸膛上，纖腰大開大合地上下劇烈起伏套弄，每一次狠狠沉坐都將整根青筋怒張的碩大吞進最幽深軟肉，緊熱內壁運轉合歡採補秘法瘋狂吸絞蠕動，啪啪肉體拍擊聲與黏膩噗嗤水聲在幽暗密室中不斷迴盪。滾燙汗珠順著" + botName + "微紅脊背滴落在" + topName + "起伏劇烈的腹肌上，" + botName + "眉眼妖冶潮紅地喘笑挑釁：「哈啊……真夠硬夠燙……再怎麼瞪我也沒用，你這根東西在我裡頭跳得可歡呢，快些把純陽全射進來！」被玄鐵玉鍊鎖死雙腕的" + topName + "避無可避，整根性器遭對方濕熱絞吸得快感如雷霆劈落，既惱怒屈辱又被極致銷魂逼得喉結急促滾動、牙關擠出壓抑沙啞的悶哼。")
         : (topName + "扣緊" + botName + "捏出紅印的細腰大開大合加快抽插。每回抽出半截帶出大片瑩亮濕水，再對準裡頭敏感軟肉狠狠撞進最深，啪啪肉體拍擊聲與黏膩噗嗤水聲在靜室迴盪。滾燙汗珠沿著" + topName + "下顎砸在" + botName + "泛紅濕亮的胸膛上。" + lewdProf.rhythmReact + lewdProf.topTease));
@@ -1209,6 +1382,9 @@ window.XianApp = window.XianApp || {};
     aftermath.push("【床第情態 · 淫蕩值】" + botName + "當前「" + lewdProf.tierName + "」（" + lewdProf.bVal + "/100" + (opts.lewdGainBot ? "，本次 +" + opts.lewdGainBot : "") + "）；" + topName + "當前「" + lewdProf.tTierName + "」（" + lewdProf.tVal + "/100" + (opts.lewdGainTop ? "，本次 +" + opts.lewdGainTop : "") + "）。");
     if (originFlavor) {
       aftermath.push("【主角出身情韻】「" + originFlavor.tag + "」——出身歷練自然流露於床第互動與反應之中。");
+    }
+    if (sectBedFlavor.aftermathNotes.length) {
+      aftermath = aftermath.concat(sectBedFlavor.aftermathNotes);
     }
     if (carnalAddons.aftermathNotes.length) {
       aftermath = aftermath.concat(carnalAddons.aftermathNotes);
@@ -1284,6 +1460,7 @@ window.XianApp = window.XianApp || {};
     if (drawnPosture) sceneTags.push(drawnPosture.name);
     if (drawnPlay) sceneTags.push(drawnPlay.name);
     if (activeArtifact) sceneTags.push((opts.artWasRandom ? "隨機靈器：" : "") + activeArtifact.name);
+    if (sectBedFlavor.tags.length) sceneTags = sceneTags.concat(sectBedFlavor.tags);
     if (carnalAddons.tags.length) sceneTags = sceneTags.concat(carnalAddons.tags);
     if (daoAddon2P.tags.length) sceneTags = sceneTags.concat(daoAddon2P.tags);
     if (!pregProf.hasAny && physAddons.tags.length) sceneTags = sceneTags.concat(physAddons.tags);
@@ -1658,11 +1835,15 @@ window.XianApp = window.XianApp || {};
     var gOriginFlavor = (protag && protag.originId && app.getOriginIntimateFlavor)
       ? app.getOriginIntimateFlavor(protag.originId, protagIsTopNp) : null;
     var gCarnalAddons = getCarnalSensoryAddons(leadTop, leadBot, opts);
+    var gSectBedFlavor = getSectBedroomFlavor(leadTop, leadBot, isForcedNp, protagForcedTopNp);
     var protagInNp = tops.concat(bottoms).some(function (x) { return x && x.isProtagonist; });
     var gDaoAddon = getDaoMilestoneSensualAddon(world, topNames, botNames, isForcedNp, protagInNp);
 
     if (pregProfNp.hasAny && pregProfNp.aftermathNotes.length) {
       aftermath = aftermath.concat(pregProfNp.aftermathNotes);
+    }
+    if (gSectBedFlavor.aftermathNotes.length) {
+      aftermath = aftermath.concat(gSectBedFlavor.aftermathNotes);
     }
     if (gCarnalAddons.aftermathNotes.length) {
       aftermath = aftermath.concat(gCarnalAddons.aftermathNotes);
@@ -1750,6 +1931,7 @@ window.XianApp = window.XianApp || {};
     }
     var gp3 = "衣帶解落之聲此起彼落，數襲各色仙袍很快在榻邊堆疊成一片凌亂雲霞。" + propDesc +
       (gOriginFlavor ? gOriginFlavor.text : "") +
+      (gSectBedFlavor.foreplayBit || "") +
       (gCarnalAddons.foreplayBit || "") +
       (drawnGroupPlay ? ("【玩法點睛 · " + drawnGroupPlay.name + "】" + drawnGroupPlay.text) : "") +
       (groupArtifact ? ("【仙家靈器 · " + groupArtifact.name + "】" + groupArtifact.sceneText) : "") +
@@ -1785,6 +1967,7 @@ window.XianApp = window.XianApp || {};
       formationBotReact +
       (pregProfNp.hasAny ? pregProfNp.sceneText : "") +
       (!pregProfNp.hasAny && groupPhys.texts.length ? groupPhys.texts.join("") : "") +
+      (gSectBedFlavor.rhythmBit || "") +
       (gCarnalAddons.rhythmBit || "") +
       (isCauldronNpCaptive && protagForcedTopNp
         ? ("隨著鎖靈聚元大陣與催情春霧越燒越烈，" + botNames + "徹底放開了平日顧忌，輪番跨坐在被鎖鏈反縛的" + leadTop.name + "腰腹上瘋狂上下起伏套弄！每次抽離半截便帶出大片拉絲滑液，再重重坐回底端將最深軟肉緊壓在滾燙頂端反覆研磨，清脆啪啪肉體拍擊聲與黏膩水聲在封閉石室內不絕於耳。晶瑩汗珠順著數具白皙修長的腰背大顆滑落，滴遍" + leadTop.name + "緊繃起伏的胸膛與小腹。" + leadBot.name + "與同黨一邊貪婪吸絞著他滾燙硬脹的性器、一邊眉眼潮紅地低笑戲謔：「別再死忍著不射了……我們幾個人輪著伺候你這根純陽，今日非把你渾身精元榨得一乾二淨不可！」被鎖鏈壓制的" + leadTop.name + "胸膛劇烈起伏，理智在滔天怒火與被迫席捲的極致酥麻裡不斷拉扯，牙關緊咬卻仍難掩喉間洩出的粗重低喘。")
@@ -1820,6 +2003,7 @@ window.XianApp = window.XianApp || {};
     if (drawnFormation) gTags.push(drawnFormation.name);
     if (drawnGroupPlay) gTags.push(drawnGroupPlay.name);
     if (groupArtifact) gTags.push((opts.artWasRandom ? "隨機靈器：" : "") + groupArtifact.name);
+    if (gSectBedFlavor.tags.length) gTags = gTags.concat(gSectBedFlavor.tags);
     if (gCarnalAddons.tags.length) gTags = gTags.concat(gCarnalAddons.tags);
     if (gDaoAddon.tags.length) gTags = gTags.concat(gDaoAddon.tags);
     if (!pregProfNp.hasAny && groupPhys.tags.length) gTags = gTags.concat(groupPhys.tags);

@@ -3932,10 +3932,10 @@ window.XianApp = window.XianApp || {};
         }
         if ((protag.fami !== 9 && curRank >= 7) || protag.fami === 100) {
           var actDiscCnt = E.getActiveDisciples ? E.getActiveDisciples(protag, w).length : 0;
-          var recCool = (curM - (w.lastElderRecruitMonth || -99)) >= 6;
+          var recCool = (curM - (w.lastElderRecruitMonth || -99)) >= 12;
           var canRec = actDiscCnt < 4 && recCool;
           extraBtns.push('<button type="button" class="btn ' + (canRec ? "btn-gold" : "btn-outline") + ' btn-sm" id="btn-elder-recruit-offer"' + (!canRec ? " disabled" : "") + '>' +
-            (actDiscCnt >= 4 ? "長老開山收徒（座下親傳已滿 4/4）" : (recCool ? ("長老開山收徒考校（親傳 " + actDiscCnt + "/4）") : ("收徒冷卻中（尚須 " + Math.max(1, 6 - (curM - (w.lastElderRecruitMonth || -99))) + " 月）"))) +
+            (actDiscCnt >= 4 ? "長老開山收徒（座下親傳已滿 4/4）" : (recCool ? ("長老開山收徒考校（一年一次 · 親傳 " + actDiscCnt + "/4）") : ("收徒冷卻中（尚須 " + Math.max(1, 12 - (curM - (w.lastElderRecruitMonth || -99))) + " 月）"))) +
           "</button>");
         }
         return extraBtns.length ? ('<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">' + extraBtns.join("") + "</div>") : "";
@@ -5318,11 +5318,13 @@ window.XianApp = window.XianApp || {};
           })() +
         "</div>";
       } else {
-        ownSectSection = '<div class="profile-section"><h4>開山立派 · 自立仙宗（分神期＋5000靈石＋2位好感≥75心腹）</h4>' +
+        ownSectSection = '<div class="profile-section"><h4>開山立派 · 自立仙宗（分神期＋12,000靈石＋10器魂石＋2位好感≥75心腹）</h4>' +
           '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">' +
             '<input type="text" id="inp-custom-sect-name" maxlength="8" placeholder="輸入自創宗門名號（如：浮生仙宗）" value="浮生仙宗" style="max-width:240px;" />' +
-            '<button type="button" id="btn-found-sect" class="btn btn-gold btn-sm">耗 5000 靈石開山建宗</button>' +
-          "</div></div>";
+            '<button type="button" id="btn-found-sect" class="btn btn-gold btn-sm">籌資 12,000 石 + 10 魂開山建宗</button>' +
+          "</div>" +
+          '<div class="muted" style="margin-top:4px;">註：原屬正式宗門自立門戶須抉擇「另奉 5,000 靈石和平分脈」或「強行截脈自立（原宗長老結仇、兩宗對立衝突、通緝大增）」；散修開宗亦會引來鄰宗忌憚角力！</div>' +
+        "</div>";
       }
 
       var curHd = Math.round(w.heartDemon || 0);
@@ -5716,7 +5718,7 @@ window.XianApp = window.XianApp || {};
             '<select id="sel-transfer-sect" style="max-width:340px;">' + transferOpts + "</select>" +
             '<button type="button" id="btn-transfer-sect" class="btn btn-outline btn-sm">正式轉投該勢力</button>' +
           "</div>" +
-          '<div class="muted" style="margin-top:4px;">註：轉投新宗僅折算保留 20% 舊宗貢獻、本宗任務歸零，高階客卿至多以內門執事起步（須憑新宗功勳重啟考核晉升）；魔威過高且私藏爐鼎敗露時亦可能遭逐出師門！</div>' +
+          '<div class="muted" style="margin-top:4px;">註：自正式宗門改投他宗將收回原宗全部貢獻與職權，並須抉擇「奉還山門謝師禮（600＋450×職階靈石）和平辭宗」或「悍然叛宗（原宗長老結血仇、同門好感暴跌、九州通緝大增）」！</div>' +
         "</div>" +
         '<div class="profile-section"><h4>九州高階靈脈爭奪戰（長老以上／自創宗主／金丹大能解鎖 · 每月 1 日自動收成）</h4>' +
           '<div class="abode-grid">' + (app.SPIRIT_VEINS || []).map(function (vn) {
@@ -8656,12 +8658,16 @@ window.XianApp = window.XianApp || {};
       }
       if (ev.target.id === "btn-transfer-sect") {
         var tSel = $("sel-transfer-sect");
-        if (tSel && E.transferToSect(parseInt(tSel.value, 10))) openAbodeModal();
+        var tRes = tSel ? E.transferToSect(parseInt(tSel.value, 10)) : false;
+        if (tRes === "modal") closeSheet();
+        else if (tRes) openAbodeModal();
         return;
       }
       if (ev.target.id === "btn-found-sect") {
         var sInp = $("inp-custom-sect-name");
-        if (E.foundOwnSect(sInp ? sInp.value : "浮生仙宗")) openAbodeModal();
+        var fRes = E.foundOwnSect(sInp ? sInp.value : "浮生仙宗");
+        if (fRes === "modal") closeSheet();
+        else if (fRes) openAbodeModal();
         return;
       }
       var appElder = ev.target.closest("[data-appoint-elder]");

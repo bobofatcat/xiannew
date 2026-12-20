@@ -2706,13 +2706,13 @@ window.XianApp = window.XianApp || {};
     { id: "silk_blindfold",name: "幽蘭蒙眼羅紗",   price: 680,  dualExpPct: 14, sdayBonus: 7,  loveBonus: 5, cauldronObey: 4, twinsAdd: 0,    zoneBoost: "earNeck", desc: "薰過合歡幽蘭香的半透明白紗，雙修好感額外 +5、耳骨與鎖骨開發 +8，視覺剝奪放大十倍觸感。", sceneText: "「幽蘭蒙眼羅紗」輕柔覆住受方微濕眼眸，在幽暗微光裡每一次耳畔低喘、舌尖舔吻鎖骨與毫無預兆的深重頂入皆被放大十倍，激得渾身細密戰慄。" }
   ];
 
-  // v40: Erogenous Zone Sensual Development System (5 anatomical zones, 0..100 each)
+  // v40/v83: Erogenous Zone Sensual Development System (5 anatomical zones, 0..100 each, deeply woven into narrative & bonuses from 30+)
   app.EROGENOUS_ZONES = [
-    { id: "rear",      name: "幽穴花心", color: "#F687B3", desc: "承受貫穿與開拓累積：達 60 雙修效率 +8%/默契 +2；達 90 昇華「極樂名器」（效率 +15%/默契 +3）並解鎖專屬深處吸絞描寫。" },
-    { id: "chest",     name: "胸前茱萸", color: "#FBB6CE", desc: "吮咬揉捏與催乳調教累積：達 60 雙修好感 +1；達 90 昇華「雪胸靈乳」（好感 +2、大幅強化胸口顫慄與溢乳描寫）。" },
-    { id: "earNeck",   name: "耳骨鎖骨", color: "#B794F4", desc: "貼耳淫語、蒙眼與深吻累積：達 60 紅塵艷名 +1；達 90 昇華「聽息動情」（好感 +2、艷名 +2，觸發耳畔失神反應）。" },
-    { id: "waist",     name: "腰眼臀肉", color: "#F6AD55", desc: "束縛、強勢與多變體位累積：達 60 多人 3P–6P 效率 +6%；達 90 昇華「折腰媚骨」（多人效率 +12%、獨佔欲 +3）。" },
-    { id: "jadeStalk", name: "前陰玉莖", color: "#90CDF4", desc: "攻方深頂、口交與控精累積：達 60 精氣損耗 -10%；達 90 昇華「玄陽御龍」（精氣損耗 -18%、解鎖極致連射濃精描寫）。" }
+    { id: "rear",      name: "幽穴花心", color: "#F687B3", desc: "承受貫穿與開拓累積：達 30 雙修效率 +4%/默契 +1（漸敏濕潤）；達 60 +8%/+2（一碰即軟）；達 90 昇華「極樂名器」（效率 +15%/默契 +3）並於正文觸發自主吸絞與潮水描寫。" },
+    { id: "chest",     name: "胸前茱萸", color: "#FBB6CE", desc: "吮咬揉捏與催乳調教累積：達 30 好感 +1（輕撫即挺）；達 60 好感 +1 並觸發揉胸牽動後穴湧水；達 90 昇華「雪胸靈乳」（好感 +2、解鎖單靠玩弄胸口逼出高潮與溢乳描寫）。" },
+    { id: "earNeck",   name: "耳骨鎖骨", color: "#B794F4", desc: "貼耳淫語、蒙眼與深吻累積：達 30 紅塵艷名 +1（低語耳紅）；達 60 好感 +1/艷名 +1；達 90 昇華「聽息動情」（好感 +2、艷名 +2，聞喘即腿軟失神）。" },
+    { id: "waist",     name: "腰眼臀肉", color: "#F6AD55", desc: "束縛、強勢與多變體位累積：達 30 多人 3P–6P 效率 +3%；達 60 +6%/獨佔 +1（掌扣即塌腰迎合）；達 90 昇華「折腰媚骨」（多人效率 +12%、獨佔欲 +3）。" },
+    { id: "jadeStalk", name: "前陰玉莖", color: "#90CDF4", desc: "攻方深頂、口交與控精累積：達 30 精氣損耗 -5%；達 60 損耗 -10%（精準刮磨花心）；達 90 昇華「玄陽御龍」（精氣損耗 -18%、解鎖極致深頂雙重連射濃精絕景）。" }
   ];
 
   app.getZoneStage = function (val) {
