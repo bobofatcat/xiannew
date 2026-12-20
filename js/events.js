@@ -2094,7 +2094,7 @@ window.XianApp = window.XianApp || {};
       var list = Engine.getAllPersons().filter(function (x) {
         if (!x || x.isProtagonist || !x.live || x.fly || x.age < 16 || x.specialType) return false;
         if (Engine.getSectRank && Engine.getSectRank(x) === 11) return false;
-        if (Engine.isNpcAbducted(x) || x.isCauldron || Engine.isBloodKin(protag, x)) return false;
+        if (Engine.isNpcAbducted(x) || x.isCauldron || Engine.isPostpartum(x) || Engine.isBloodKin(protag, x)) return false;
         if ((x.enemyIds && x.enemyIds.indexOf(0) !== -1) || (protag.enemyIds && protag.enemyIds.indexOf(x.id) !== -1)) return false;
         if (curDay < (x.resentmentUntilDay || 0)) return false;
         if (needUnmarried && (Engine.isMarriedToOther(x) || x.blessedMarriage)) return false;
@@ -2105,7 +2105,9 @@ window.XianApp = window.XianApp || {};
         var low = list.filter(function (x) { return x.levelL <= Math.max(2, protag.levelL); });
         if (low.length) return pickN(low);
       }
-      return pickN(list);
+      // Keep random encounters within realistic realm reach (<= protag.levelL + 2) so low-realm players never randomly befriend high-realm grand elders
+      var near = list.filter(function (x) { return x.levelL <= (protag.levelL || 0) + 2; });
+      return near.length ? pickN(near) : pickN(list);
     };
 
     // Event 44: Antique Market Bargain & Face-Slapping Appraisal Wager
@@ -2463,28 +2465,50 @@ window.XianApp = window.XianApp || {};
 
     // Event 49: Falling Into Subterranean Frost-Abyss Cavern Together
     if (evIdx === 49) {
-      var comp49 = pickLivingNpc(true, false);
+      var pureLock49 = !!(Engine.getDestinyConfig && Engine.getDestinyConfig(w).pureLoveOnly && protag.partnerId !== null);
+      var comp49 = pureLock49 ? Engine.getPerson(protag.partnerId) : pickLivingNpc(true, false);
+      if (comp49 && (!comp49.live || comp49.fly || comp49.isCauldron || Engine.isNpcAbducted(comp49) || Engine.isPostpartum(comp49))) {
+        comp49 = pickLivingNpc(true, false);
+      }
+      var isPure3rd49 = !!(pureLock49 && (!comp49 || comp49.partnerId !== 0));
       var cName49 = comp49 ? comp49.name : "清冷劍修同道";
       Engine.queueModal({
         type: "choices",
-        title: "秘境寒潭墜落 · 孤洞相擁取暖",
+        title: isPure3rd49 ? "秘境寒潭墜落 · 冰窟禦寒共渡" : "秘境寒潭墜落 · 孤洞相擁取暖",
         body: "腳下古道驟然塌陷，你與素來清冷自持的" + cName49 + "一同墜入萬丈玄陰寒潭下的封閉冰洞，周身靈力被極寒封凍，刺骨寒氣步步逼近心脈。幽暗冰窟內唯有彼此急促的呼吸與微弱體溫，你打算怎麼做？",
         choices: [
-          {
+          isPure3rd49 ? {
+            label: "與 " + cName49 + " 背靠背運轉真元生火禦寒，恪守分寸熬過寒夜",
+            desc: "純愛守禮：好感 +16 · 清譽 +10 · 突破率 +2%",
+            onPick: function () {
+              Engine.addReputation("righteous", 10);
+              protag.lvupBonus = (protag.lvupBonus || 0) + 2;
+              var lg49p = 0;
+              if (comp49) {
+                comp49.known = true;
+                lg49p = Engine.adjustLove(comp49, 16);
+                comp49.lastContactDay = curDay;
+              }
+              Engine.addLog("【寒窟守禮】極寒冰洞中，" + pn + "心念正室恪守分寸，與" + (comp49 ? app.pLink(comp49) : cName49) + "背靠背運氣禦寒至天明，對方敬你君子之風（好感 +" + lg49p + "、清譽 +10）！", {
+                aboutProtag: true, highlight: "gold", personIds: comp49 ? [0, comp49.id] : [0]
+              });
+            }
+          } : {
             label: "褪去濕冷外袍與 " + cName49 + " 相擁入懷，以體溫互暖度過寒夜",
             desc: "曖昧升溫：好感 +24 · 獨佔欲 +14 · 默契 +10 · 紅塵艷名 +8",
             onPick: function () {
               Engine.addReputation("allure", 8);
+              var lg49a = 0;
               if (comp49) {
                 comp49.known = true;
-                comp49.love = clampN(comp49.love + 24, 0, 100);
+                lg49a = Engine.adjustLove(comp49, 24);
                 if (!Engine.isPostpartum(protag) && !Engine.isPostpartum(comp49)) {
                   comp49.lust = clampN((comp49.lust || 0) + 14, 0, 100);
                   comp49.sday = (comp49.sday || 0) + 10;
                 }
                 comp49.lastContactDay = curDay;
               }
-              Engine.addLog("【寒窟相擁】極寒冰洞中，" + pn + "與" + (comp49 ? app.pLink(comp49) : cName49) + "隔著單薄裡衣緊緊相貼取暖，向來冷峻的他耳尖泛紅、吐息滾燙，兩人情愫就此暗生（好感 +24）！", {
+              Engine.addLog("【寒窟相擁】極寒冰洞中，" + pn + "與" + (comp49 ? app.pLink(comp49) : cName49) + "隔著單薄裡衣緊緊相貼取暖，向來冷峻的他耳尖泛紅、吐息滾燙，兩人情愫就此暗生（好感 +" + lg49a + "）！", {
                 aboutProtag: true, highlight: "pink", personIds: comp49 ? [0, comp49.id] : [0]
               });
             }
@@ -2495,12 +2519,13 @@ window.XianApp = window.XianApp || {};
             onPick: function () {
               protag.atk = Math.max(1, Math.round(protag.atk * 0.84));
               Engine.addReputation("righteous", 12);
+              var lg49b = 0;
               if (comp49) {
                 comp49.known = true;
-                comp49.love = clampN(comp49.love + 32, 0, 100);
+                lg49b = Engine.adjustLove(comp49, 32);
                 comp49.lastContactDay = curDay;
               }
-              Engine.addLog("【捨己破冰】" + pn + "以精血引燃陽火轟碎寒窟陣眼，護著" + (comp49 ? app.pLink(comp49) : cName49) + "安全重見天日，對方望著你蒼白臉色眸光顫動不已（好感 +32）！", {
+              Engine.addLog("【捨己破冰】" + pn + "以精血引燃陽火轟碎寒窟陣眼，護著" + (comp49 ? app.pLink(comp49) : cName49) + "安全重見天日，對方望著你蒼白臉色眸光顫動不已（好感 +" + lg49b + "）！", {
                 aboutProtag: true, highlight: "gold", personIds: comp49 ? [0, comp49.id] : [0]
               });
             }
@@ -2512,13 +2537,14 @@ window.XianApp = window.XianApp || {};
               var oIdx49 = randIntN(0, 7);
               w.ores[oIdx49] = (w.ores[oIdx49] || 0) + 2;
               w.money += 520;
+              var lg49c = 0;
               if (comp49) {
                 comp49.known = true;
-                comp49.love = clampN(comp49.love + 14, 0, 100);
+                lg49c = Engine.adjustLove(comp49, 14);
                 comp49.lastContactDay = curDay;
               }
               Engine.checkForgeNatalSword();
-              Engine.addLog("【寒潭古棺】兩人聯手開啟潭底冰棺，尋得「" + app.ORES[oIdx49].name + "」×2 與靈石 +520，合作無間（好感 +14）！", {
+              Engine.addLog("【寒潭古棺】兩人聯手開啟潭底冰棺，尋得「" + app.ORES[oIdx49].name + "」×2 與靈石 +520，合作無間（好感 +" + lg49c + "）！", {
                 aboutProtag: true, highlight: "gold", personIds: comp49 ? [0, comp49.id] : [0]
               });
             }
@@ -2862,24 +2888,47 @@ window.XianApp = window.XianApp || {};
 
     // Event 55: Storming a Forced Political Wedding to Rescue a Beloved Male Cultivator
     if (evIdx === 55) {
-      // v88: Never pick protagonist's own spouse/consort, master, or Buddhist monk as a victim of forced family political marriage!
-      var groom55Pool = Engine.getAllPersons().filter(function (x) {
+      // v88/v92: Never pick protagonist's own spouse/consort, master, Buddhist monk, postpartum or steep-realm elder as forced marriage victim!
+      var pureLock55 = !!(Engine.getDestinyConfig && Engine.getDestinyConfig(w).pureLoveOnly && protag.partnerId !== null);
+      var groom55PoolAll = Engine.getAllPersons().filter(function (x) {
         if (!x || x.isProtagonist || !x.live || x.fly || x.age < 16 || x.specialType) return false;
         if (Engine.getSectRank && Engine.getSectRank(x) === 11) return false;
         if (x.fami === 6 || x.partnerId !== null || x.isConsortOfProtag || protag.masterId === x.id) return false;
-        if (Engine.isNpcAbducted(x) || x.isCauldron || Engine.isBloodKin(protag, x) || x.blessedMarriage) return false;
+        if (Engine.isNpcAbducted(x) || x.isCauldron || Engine.isPostpartum(x) || Engine.isBloodKin(protag, x) || x.blessedMarriage) return false;
         if ((x.enemyIds && x.enemyIds.indexOf(0) !== -1) || (protag.enemyIds && protag.enemyIds.indexOf(x.id) !== -1)) return false;
         return curDay >= (x.resentmentUntilDay || 0);
       });
+      var groom55Near = groom55PoolAll.filter(function (x) { return x.levelL <= (protag.levelL || 0) + 2; });
+      var groom55Pool = groom55Near.length ? groom55Near : groom55PoolAll;
       var groom55 = groom55Pool.length ? pickN(groom55Pool) : null;
       var grName55 = groom55 ? groom55.name : "俊秀世家公子";
       var pp55 = Engine.isPostpartum(protag);
       Engine.queueModal({
         type: "choices",
-        title: "仙門逼婚風波 · 御劍闖喜堂搶親",
+        title: pureLock55 ? "仙門逼婚風波 · 仗劍解圍助脫身" : "仙門逼婚風波 · 御劍闖喜堂搶親",
         body: "十里紅綢漫天飛舞，世家高門正強迫身姿清絕的" + grName55 + "與素未謀面的老祖宗門聯姻！你遠遠望見他被族老禁制困在喜轎前，眼底滿是絕望與不甘，望向天際的眼神彷彿在等誰破空而來！",
         choices: [
-          {
+          pureLock55 ? {
+            label: pp55 ? ("亮出身份名帖喝退族老，仗義護送 " + grName55 + " 重獲自由") : ("御劍破開喜堂禁制，俠義護送 " + grName55 + " 脫險返宗！"),
+            desc: "純愛俠義解圍：不牽扯曖昧小住 · 清譽 +18 · 對方感念大恩（好感 +18）",
+            onPick: function () {
+              if (!pp55) {
+                var win55p = Math.random() < clampN(0.65 + protag.levelL * 0.04, 0.65, 0.92);
+                if (!win55p) protag.atk = Math.max(1, Math.round(protag.atk * 0.78));
+                Engine.adjustProtagWanted(5);
+              }
+              Engine.addReputation("righteous", 18);
+              var lg55p = 0;
+              if (groom55) {
+                groom55.known = true;
+                lg55p = Engine.adjustLove(groom55, 18);
+                groom55.lastContactDay = curDay;
+              }
+              Engine.addLog("【仗義解圍】" + pn + "見不平拔刀相助，破除聯姻禁制並護送" + (groom55 ? app.pLink(groom55) : grName55) + "平安脫險後拱手別過，清譽大增（好感 +" + lg55p + "、清譽 +18）！", {
+                aboutProtag: true, highlight: "gold", personIds: groom55 ? [0, groom55.id] : [0]
+              });
+            }
+          } : {
             label: pp55 ? ("亮出身份名帖喝退世家族老，溫言護送 " + grName55 + " 離開喜堂") : ("御劍破空直闖喜堂，當眾牽走 " + grName55 + "！"),
             desc: pp55
               ? "產後靜養期免動武：好感 +22 · 攜回洞府小住 30 日 · 艷名 +12 · 收錄記憶冊"
@@ -2915,7 +2964,28 @@ window.XianApp = window.XianApp || {};
               });
             }
           },
-          {
+          pureLock55 ? {
+            label: "耗 240 靈石暗送易容符，助他趁夜脫身遠走",
+            desc: "須備足 240 靈石 · 助其自行遠走避禍 · 清譽 +12 · 好感 +16",
+            onPick: function () {
+              if (w.money < 240) {
+                Engine.emit("toast", "隨身靈石不足 240，無法籌購易容符！");
+                Engine.addLog("【無符可送】" + pn + "囊中不足 240 靈石未能備妥易容符，錯失暗助脫身之機。", { aboutProtag: true, personIds: groom55 ? [0, groom55.id] : [0] });
+                return;
+              }
+              w.money -= 240;
+              Engine.addReputation("righteous", 12);
+              var lg55bp = 0;
+              if (groom55) {
+                groom55.known = true;
+                lg55bp = Engine.adjustLove(groom55, 16);
+                groom55.lastContactDay = curDay;
+              }
+              Engine.addLog("【暗贈脫身符】" + pn + "暗送易容符助" + (groom55 ? app.pLink(groom55) : grName55) + "趁夜避過族老遠走他鄉，事了拂衣去（好感 +" + lg55bp + "、清譽 +12）！", {
+                aboutProtag: true, highlight: "gold", personIds: groom55 ? [0, groom55.id] : [0]
+              });
+            }
+          } : {
             label: "耗 240 靈石暗送易容符，趁夜帶他悄然私奔",
             desc: "須備足 240 靈石 · 攜回洞府小住 20 日 · 艷名 +10",
             onPick: function () {

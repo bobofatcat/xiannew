@@ -6798,8 +6798,8 @@ window.XianApp = window.XianApp || {};
         this.emit("toast", w.inImmortalRealm ? (npc.name + " 尚在凡間九州，仙凡相隔無法切磋武藝！") : (npc.name + " 已飛升太虛仙域，凡塵難以相約演武！"));
         return false;
       }
-      if (w.imprisonedBy !== null || w.cauldronMasterId !== null) {
-        this.emit("toast", w.cauldronMasterId !== null ? "正受禁紋所困淪為爐鼎，無法相約切磋！" : "正遭囚禁中，無法相約切磋！");
+      if (this.isProtagRestricted(w)) {
+        this.emit("toast", this.getProtagRestrictedMsg("相約演武切磋", w));
         return false;
       }
       if (this.isPostpartum(protag) || this.isPostpartum(npc)) {
@@ -6810,8 +6810,17 @@ window.XianApp = window.XianApp || {};
         this.emit("toast", npc.name + " 目前身陷囚禁或爐鼎之中，無法相約演武切磋！");
         return false;
       }
-      if (npc.enemyIds && npc.enemyIds.indexOf(0) !== -1) {
+      if ((npc.enemyIds && npc.enemyIds.indexOf(0) !== -1) || (protag.enemyIds && protag.enemyIds.indexOf(npc.id) !== -1)) {
         this.emit("toast", npc.name + " 與你有宿仇在身，拒絕進行友好切磋！");
+        return false;
+      }
+      var curDaySpar = this.getTotalDays(w);
+      if (curDaySpar < (npc.resentmentUntilDay || 0)) {
+        this.emit("toast", npc.name + " 正與你冷戰心懷怨念，婉拒了切磋之約！");
+        return false;
+      }
+      if (this.getSectRank(npc) === 11 && npc.partnerId !== 0 && !npc.isConsortOfProtag && protag.masterId !== npc.id && (npc.love || 0) < 85) {
+        this.emit("toast", npc.name + " 貴為閉死關之鎮宗老祖，暫不出關演武切磋！");
         return false;
       }
       var curMonth = w.year * 12 + w.month;
@@ -6820,7 +6829,7 @@ window.XianApp = window.XianApp || {};
         return false;
       }
       npc.lastSparMonth = curMonth;
-      npc.lastContactDay = this.getTotalDays(w);
+      npc.lastContactDay = curDaySpar;
       protag.atk = Math.max(1, Math.round(protag.atk * 0.92));
       var won = protag.atk >= npc.atk * 0.95;
       var btAdd = won ? 2 : 3; // Fighting stronger cultivator gives greater epiphany
@@ -6828,8 +6837,7 @@ window.XianApp = window.XianApp || {};
       protag.lvupBonus += (btAdd + swordExtra);
       var expGain = Math.round(this.getMaxExp(protag) * 0.06);
       protag.exp = Math.min(this.getMaxExp(protag), protag.exp + expGain);
-      var loveGain = 4 + this.getSectAffinity(3, w).tier;
-      npc.love = clamp(npc.love + loveGain, 0, 100);
+      var loveGain = this.adjustLove(npc, 4 + this.getSectAffinity(3, w).tier);
       this.addReputation("righteous", 2);
       this.addLog(
         "【以武會友 · 友好切磋】" + app.pLink(protag) + "與" + app.pLink(npc) + "在演武台點到為止切磋數十合，" +
@@ -6974,36 +6982,52 @@ window.XianApp = window.XianApp || {};
       } else if (nextEra === "flower_banquet" && !protag.fly && !w.inImmortalRealm && !this.isProtagRestricted(w)) {
         var curDay = this.getTotalDays(w);
         var homeLocFB = this.getHomeLocFami(w);
+        var pureLockFB = !!(this.getDestinyConfig(w).pureLoveOnly && protag.partnerId !== null);
         this.queueModal({
           type: "confirm",
           title: "天下大勢 · 九州花朝盛會",
-          body: "百年一遇的九州花朝夜宴於仙門主峰盛大開啟！十方俊傑紛紛遞帖赴宴。\n是否盛裝出席花朝盛會？（可邀最多 5 位他宗紅心男修順道留宿洞府小住 15 日，並結識新男修與提升艷名！）",
+          body: pureLockFB
+            ? "百年一遇的九州花朝夜宴於仙門主峰盛大開啟！十方俊傑紛紛遞帖赴宴。\n是否攜正室盛裝出席花朝盛會？（可結識新同道、提振仙門清譽與修為！）"
+            : "百年一遇的九州花朝夜宴於仙門主峰盛大開啟！十方俊傑紛紛遞帖赴宴。\n是否盛裝出席花朝盛會？（可邀最多 3 位他宗紅心男修順道留宿洞府小住 15 日，並結識新男修與提升艷名！）",
           yesText: "盛裝赴宴",
           noText: "靜修閉門",
           onYes: function () {
-            var farLovers = Engine.getAllPersons().filter(function (x) {
+            var farLovers = pureLockFB ? [] : Engine.getAllPersons().filter(function (x) {
               return !x.isProtagonist && x.live && !x.fly && x.known && x.age >= 16 && x.love >= 45 &&
+                Engine.getSectRank(x) !== 11 && !Engine.isPostpartum(x) &&
+                curDay >= (x.resentmentUntilDay || 0) &&
+                !(x.enemyIds && x.enemyIds.indexOf(0) !== -1) && !(protag.enemyIds && protag.enemyIds.indexOf(x.id) !== -1) &&
                 !Engine.isNpcAbducted(x) && !x.isCauldron && !Engine.isMarriedToOther(x) && !x.blessedMarriage &&
                 !Engine.isBloodKin(protag, x) && !Engine.isAbodePermanentResident(x, w) &&
                 Engine.getPersonLocation(x, w) !== homeLocFB;
-            }).sort(function (a, b) { return b.love - a.love; }).slice(0, 5);
+            }).sort(function (a, b) { return b.love - a.love; }).slice(0, 3);
             for (var fi = 0; fi < farLovers.length; fi++) {
+              farLovers[fi].locFami = homeLocFB;
               farLovers[fi].guestUntilDay = Math.max(farLovers[fi].guestUntilDay || 0, curDay + 14);
-              farLovers[fi].love = clamp(farLovers[fi].love + 6, 0, 100);
+              farLovers[fi].guestVisitCooldownDay = Math.max(farLovers[fi].guestVisitCooldownDay || 0, curDay + 105);
+              Engine.adjustLove(farLovers[fi], 6);
             }
             var newAcq = Engine.pickEncounterCandidate(w, null, true);
             var newMsg = "";
             if (newAcq) {
               newAcq.known = true;
-              newAcq.love = clamp(newAcq.love + 18, 0, 100);
-              if (!Engine.isMarriedToOther(newAcq) && !Engine.isNpcAbducted(newAcq) && !newAcq.isCauldron && !Engine.isAbodePermanentResident(newAcq, w)) {
+              Engine.adjustLove(newAcq, pureLockFB ? 10 : 18);
+              if (!pureLockFB && !Engine.isMarriedToOther(newAcq) && !Engine.isNpcAbducted(newAcq) && !newAcq.isCauldron && !Engine.isAbodePermanentResident(newAcq, w)) {
+                newAcq.locFami = homeLocFB;
                 newAcq.guestUntilDay = curDay + 14;
+                newAcq.guestVisitCooldownDay = Math.max(newAcq.guestVisitCooldownDay || 0, curDay + 105);
               }
               newMsg = "並於花燈下邂逅了" + app.pLink(newAcq) + "（" + Engine.getSectJobText(newAcq) + "）";
             }
-            Engine.addReputation("allure", 10);
-            Engine.addLog("【花朝夜宴】" + app.pLink(protag) + "風姿絕代出席合歡花朝盛會，" + (farLovers.length ? farLovers.map(function (x) { return app.pLink(x); }).join("、") + "趁興留宿洞府小住十五日，" : "") + (newMsg || "席間歡聲笑語艷名遠播") + "！", {
-              aboutProtag: true, highlight: "pink", personIds: [0].concat(farLovers.map(function (x) { return x.id; }))
+            if (pureLockFB) {
+              var spFB = Engine.getPerson(protag.partnerId);
+              if (spFB && spFB.live && !spFB.fly) Engine.adjustLove(spFB, 10);
+              Engine.addReputation("righteous", 10);
+            } else {
+              Engine.addReputation("allure", 10);
+            }
+            Engine.addLog("【花朝夜宴】" + app.pLink(protag) + "風姿絕代出席花朝盛會，" + (farLovers.length ? farLovers.map(function (x) { return app.pLink(x); }).join("、") + "趁興留宿洞府小住十五日，" : "") + (newMsg || "席間歡聲笑語風評遠播") + "！", {
+              aboutProtag: true, highlight: pureLockFB ? "gold" : "pink", personIds: [0].concat(farLovers.map(function (x) { return x.id; }))
             });
             app.Audio.chime();
           },
@@ -7179,6 +7203,7 @@ window.XianApp = window.XianApp || {};
 
     pickEncounterCandidate: function (world, preferredSects, allowHighTierBoost) {
       var protag = world.protagonist;
+      var curDayEnc = this.getTotalDays(world);
       var tier1 = []; // Peers & junior/normal elders within +2 realms
       var tier2 = []; // Mid-high elders (+3 realms or job 2)
       var tier3 = []; // Sect leaders, Sword Lord, Buddha Son, Demon Emperor, or >+3 realms
@@ -7186,9 +7211,11 @@ window.XianApp = window.XianApp || {};
       for (var k in world.persons) {
         if (!Object.prototype.hasOwnProperty.call(world.persons, k)) continue;
         var p = world.persons[k];
-        if (!p.live || p.fly || p.known || p.age < 16 || p.isCauldron || this.isNpcAbducted(p)) continue;
-        // Secluded Grand Ancestors (rank 11) stay in death-cultivation and never bump into low/mid-realm explorers outdoors!
-        if (this.getSectRank(p) === 11 && (protag.levelL || 0) < 5) continue;
+        if (!p.live || p.fly || p.known || p.age < 16 || p.specialType || p.isCauldron || this.isNpcAbducted(p) || this.isPostpartum(p)) continue;
+        if ((p.enemyIds && p.enemyIds.indexOf(0) !== -1) || (protag.enemyIds && protag.enemyIds.indexOf(p.id) !== -1)) continue;
+        if (curDayEnc < (p.resentmentUntilDay || 0)) continue;
+        // Secluded Grand Ancestors (rank 11) stay in death-cultivation and never appear in casual outdoor encounters!
+        if (this.getSectRank(p) === 11) continue;
         if (p.job >= 3 || p.levelL > protag.levelL + 3) {
           tier3.push(p);
         } else if (p.job === 2 || p.levelL > protag.levelL + 2) {
@@ -7198,13 +7225,13 @@ window.XianApp = window.XianApp || {};
         }
       }
 
-      // Compute realistic encounter odds scaled by protagonist realm & secret realm prestige
+      // Compute realistic encounter odds scaled by protagonist realm (Qi/Foundation cultivators never casually encounter grand sect leaders)
       var pLv = protag.levelL;
-      var w3 = pLv === 0 ? 0.01 : (pLv === 1 ? 0.04 : (pLv === 2 ? 0.14 : 0.30));
-      var w2 = pLv === 0 ? 0.05 : (pLv === 1 ? 0.16 : (pLv === 2 ? 0.28 : 0.30));
+      var w3 = pLv <= 1 ? 0 : (pLv === 2 ? 0.12 : 0.28);
+      var w2 = pLv === 0 ? 0.04 : (pLv === 1 ? 0.14 : (pLv === 2 ? 0.28 : 0.30));
       if (allowHighTierBoost) {
-        w3 = Math.min(0.55, w3 + 0.16);
-        w2 = Math.min(0.35, w2 + 0.10);
+        if (pLv >= 2) w3 = Math.min(0.45, w3 + 0.14);
+        w2 = Math.min(0.35, w2 + (pLv <= 1 ? 0.06 : 0.10));
       }
 
       var r = Math.random();
@@ -10140,7 +10167,10 @@ window.XianApp = window.XianApp || {};
         var expG = Math.round(this.getMaxExp(protag) * 0.08);
         protag.exp = Math.min(this.getMaxExp(protag), protag.exp + expG);
         protag.lvupBonus += 3;
-        var wantedList = this.getAllPersons().filter(function (x) { return !x.isProtagonist && x.live && !x.fly && x.wantedBounty > 0; });
+        var wantedList = this.getAllPersons().filter(function (x) {
+          return !x.isProtagonist && x.live && !x.fly && x.wantedBounty > 0 &&
+            !this.isNpcAbducted(x) && !x.isCauldron && this.getSectRank(x) !== 11;
+        }.bind(this));
         var gossipMsg = "";
         if (wantedList.length > 0 && Math.random() < 0.55) {
           var wd = pick(wantedList);
@@ -10160,17 +10190,22 @@ window.XianApp = window.XianApp || {};
         protag.atk = this.getMaxAtk(protag, w);
         var expSp = Math.round(this.getMaxExp(protag) * 0.09);
         protag.exp = Math.min(this.getMaxExp(protag), protag.exp + expSp);
-        var knownAdults = this.getAllPersons().filter(function (x) {
+        var pureLock12 = !!(this.getDestinyConfig(w).pureLoveOnly && protag.partnerId !== null);
+        var knownAdults = this.isPostpartum(protag) ? [] : this.getAllPersons().filter(function (x) {
           return !x.isProtagonist && x.live && !x.fly && x.known && x.age >= 16 &&
+            this.getSectRank(x) !== 11 && !this.isPostpartum(x) &&
+            (!pureLock12 || x.partnerId === 0) &&
             !this.isNpcAbducted(x) && !x.isCauldron && !this.isBloodKin(protag, x) &&
-            x.enemyIds.indexOf(0) === -1 && !this.isMarriedToOther(x) && !x.blessedMarriage;
+            curDay >= (x.resentmentUntilDay || 0) &&
+            (x.enemyIds || []).indexOf(0) === -1 && (protag.enemyIds || []).indexOf(x.id) === -1 &&
+            !this.isMarriedToOther(x) && !x.blessedMarriage;
         }.bind(this));
         if (knownAdults.length > 0 && Math.random() < 0.50) {
           var soakNpc = pick(knownAdults);
-          soakNpc.love = clamp(soakNpc.love + 7, 0, 100);
-          soakNpc.lust = clamp(soakNpc.lust + 6, 0, 100);
+          var lgSoak = this.adjustLove(soakNpc, 7);
+          soakNpc.lust = clamp((soakNpc.lust || 0) + 6, 0, 100);
           soakNpc.lastContactDay = curDay;
-          this.addLog("【霧泉偶遇】" + pn + "於深山尋得一泓暖熱靈泉褪衣浸泡，霧氣散開竟發現" + app.pLink(soakNpc) + "亦在泉石彼端沐浴！兩人四目相對耳根皆紅，於溫潤泉水中倚石閒談良久（武力全復、好感 +7、獨佔欲 +6）。", {
+          this.addLog("【霧泉偶遇】" + pn + "於深山尋得一泓暖熱靈泉褪衣浸泡，霧氣散開竟發現" + app.pLink(soakNpc) + "亦在泉石彼端沐浴！兩人四目相對耳根皆紅，於溫潤泉水中倚石閒談良久（武力全復、好感 +" + lgSoak + "、獨佔欲 +6）。", {
             aboutProtag: true, highlight: "pink", personIds: [0, soakNpc.id]
           });
         } else {
@@ -10476,13 +10511,16 @@ window.XianApp = window.XianApp || {};
                 label: "仗義庇護，帶回自己" + this.getProtagSectName(w) + "洞府小住避禍 20 日",
                 desc: "結識對方 · 好感 +25 · 直接小住洞府 20 日 · 清譽 +6",
                 onPick: function () {
-                  fug.known = true; fug.wantedBounty = 0; fug.love = clamp(fug.love + 25, 0, 100);
+                  fug.known = true; fug.wantedBounty = 0;
+                  var lg20a = Engine.adjustLove(fug, 25);
                   if (!Engine.isMarriedToOther(fug) && !Engine.isAbodePermanentResident(fug, w)) {
-                    fug.guestUntilDay = curDay + 19;
+                    fug.locFami = Engine.getHomeLocFami(w);
+                    fug.guestUntilDay = Math.max(fug.guestUntilDay || 0, curDay + 19);
+                    fug.guestVisitCooldownDay = Math.max(fug.guestVisitCooldownDay || 0, curDay + 109);
                   }
                   fug.lastContactDay = curDay;
                   Engine.addReputation("righteous", 6);
-                  Engine.addLog("【雪中送炭】" + pn + "查明冤情後毅然庇護" + app.pLink(fug) + "並帶回洞府小住二十日避禍，對方感激涕零（好感 +25）！", { aboutProtag: true, highlight: "pink", personIds: [0, fug.id] });
+                  Engine.addLog("【雪中送炭】" + pn + "查明冤情後毅然庇護" + app.pLink(fug) + "並帶回洞府小住二十日避禍，對方感激涕零（好感 +" + lg20a + "）！", { aboutProtag: true, highlight: "pink", personIds: [0, fug.id] });
                 }
               },
               {
@@ -18131,11 +18169,13 @@ window.XianApp = window.XianApp || {};
             extraEffectTxt = "（渡劫致死率永久 -20% · 突破率 +8%！）";
           } else if (lot.rareId === "peace_jade") {
             var foes = this.getAllPersons().filter(function (x) {
-              return !x.isProtagonist && x.live && !x.fly && x.enemyIds && x.enemyIds.indexOf(0) !== -1;
+              return !x.isProtagonist && x.live && !x.fly &&
+                ((x.enemyIds && x.enemyIds.indexOf(0) !== -1) || (protag.enemyIds && protag.enemyIds.indexOf(x.id) !== -1));
             }).sort(function (a, b) { return b.atk - a.atk; });
             if (foes.length > 0) {
               var pac = foes[0];
               this.removeMutualEnemy(protag, pac);
+              pac.resentmentUntilDay = 0;
               pac.known = true;
               pac.starred = true;
               pac.love = 55;
@@ -18153,6 +18193,7 @@ window.XianApp = window.XianApp || {};
             } else {
               var bmCands = this.getAllPersons().filter(function (x) {
                 return !x.isProtagonist && x.live && !x.fly && !x.isCauldron && !this.isNpcAbducted(x) &&
+                  this.getSectRank(x) !== 11 && !this.isPostpartum(x) && !this.isMarriedToOther(x) &&
                   x.partnerId !== 0 && !x.isConsortOfProtag && x.masterId !== 0 && protag.masterId !== x.id &&
                   !this.isBloodKin(protag, x) && !x.specialType && x.age >= 18;
               }.bind(this));
@@ -18193,6 +18234,7 @@ window.XianApp = window.XianApp || {};
         // Track a wealthy rival who won a prized lot so protagonist may shadow & ambush them post-auction!
         var rPoolW = (auc.rivalIds || []).map(function (id) { return this.getPerson(id); }.bind(this)).filter(function (x) {
           return x && x.live && !x.fly && !x.isCauldron && !this.isNpcAbducted(x) &&
+            this.getSectRank(x) !== 11 && !this.isPostpartum(x) &&
             !this.isBloodKin(protag, x) && x.partnerId !== 0 && !x.isConsortOfProtag && x.masterId !== 0 && protag.masterId !== x.id;
         }.bind(this));
         if (rPoolW.length > 0 && (!auc.rivalWonLot || lot.kind === "rare" || lot.basePrice > auc.rivalWonLot.basePrice)) {
@@ -18286,12 +18328,14 @@ window.XianApp = window.XianApp || {};
         return 0;
       }
       var curDayG = this.getTotalDays(w);
+      var inImmG = Boolean(w.inImmortalRealm || protag.fly);
       var starred = this.getStarredPersons().filter(function (x) {
-        return x.live && !x.fly && x.known && !this.isNpcAbducted(x) && !x.isCauldron &&
-          curDayG >= (x.resentmentUntilDay || 0) && (!x.enemyIds || x.enemyIds.indexOf(0) === -1);
+        return x.live && (Boolean(x.fly) === inImmG) && x.known && !this.isNpcAbducted(x) && !x.isCauldron &&
+          curDayG >= (x.resentmentUntilDay || 0) &&
+          (!x.enemyIds || x.enemyIds.indexOf(0) === -1) && (!protag.enemyIds || protag.enemyIds.indexOf(x.id) === -1);
       }.bind(this));
       if (starred.length === 0) {
-        this.emit("toast", "目前沒有可問候的在世關注人物。");
+        this.emit("toast", inImmG ? "目前沒有同在太虛仙域可問候的在世關注故人。" : "目前沒有可問候的在世關注人物。");
         return 0;
       }
       w.lastBatchGreetMonth = curM;
@@ -18299,7 +18343,7 @@ window.XianApp = window.XianApp || {};
       var boostMult = 1 + this.getManualLevel("wanhua", w) * 0.10 + this.getLegacyBonuses().lovePct / 100;
       var gain = Math.max(3, Math.round(3 * boostMult));
       for (var i = 0; i < starred.length; i++) {
-        starred[i].love = clamp(starred[i].love + gain, 0, 100);
+        this.adjustLove(starred[i], gain);
         starred[i].lastContactDay = curDay;
       }
       this.addLog("【飛鶴齊問】" + app.pLink(protag) + "向全體 " + starred.length + " 位關注知己寄去溫言問候與靈茶禮盒（全員好感 +" + gain + "）！", {
@@ -18375,7 +18419,8 @@ window.XianApp = window.XianApp || {};
         var marriedOther = this.isMarriedToOther(sender) || !!sender.blessedMarriage;
         var isSpouseOrConsort = !isKinSender && !marriedOther &&
           ((sender.partnerId === 0) || sender.isConsortOfProtag || !!(sender.pregnant && sender.pregnant.fatherId === 0));
-        var isEnemyS = (sender.enemyIds && sender.enemyIds.indexOf(0) !== -1) || sender.love <= -10;
+        var isEnemyS = (sender.enemyIds && sender.enemyIds.indexOf(0) !== -1) ||
+          (protag.enemyIds && protag.enemyIds.indexOf(sender.id) !== -1) || sender.love <= -10;
         var isMortalSenderToImmortal = !!(w.inImmortalRealm || protag.fly) && !sender.fly;
         var isPureLoveLocked = !!(this.getDestinyConfig(w).pureLoveOnly && protag.partnerId !== null && sender.partnerId !== 0);
         var canPoach = !isMortalSenderToImmortal && !isKinSender && !isSpouseOrConsort && !isChildOrDisc && protag.fami !== 9 && protag.levelL >= 1 && sender.fami !== protag.fami && sender.love < 45;
@@ -25296,15 +25341,19 @@ window.XianApp = window.XianApp || {};
             label: fInfo.optB,
             desc: "廣結仙緣：" + (newFace ? ("結識 " + newFace.name + "（初始好感 +26）並") : "") + "令該宗全體熟人好感 +7、陽氣 +1",
             onPick: function () {
+              var curDayF = Engine.getTotalDays(w);
               var knownF = Engine.getAllPersons().filter(function (x) {
-                return !x.isProtagonist && x.live && !x.fly && x.known && (hostSectId === 100 || x.fami === hostSectId);
+                return !x.isProtagonist && x.live && !x.fly && x.known && (hostSectId === 100 || x.fami === hostSectId) &&
+                  Engine.getSectRank(x) !== 11 && !Engine.isNpcAbducted(x) && !x.isCauldron &&
+                  curDayF >= (x.resentmentUntilDay || 0) &&
+                  !(x.enemyIds && x.enemyIds.indexOf(0) !== -1) && !(protag.enemyIds && protag.enemyIds.indexOf(x.id) !== -1);
               });
-              for (var ki = 0; ki < knownF.length; ki++) knownF[ki].love = clamp(knownF[ki].love + 7, 0, 100);
+              for (var ki = 0; ki < knownF.length; ki++) Engine.adjustLove(knownF[ki], 7);
               w.yang = (w.yang || 0) + 1;
               var metTxt = "";
               if (newFace) {
                 newFace.known = true;
-                newFace.love = clamp((newFace.love || 0) + 26, 26, 100);
+                Engine.adjustLove(newFace, 26);
                 metTxt = "，並於席間結識" + app.pLink(newFace) + "相談甚歡";
               }
               Engine.addReputation("allure", 8);
@@ -25327,14 +25376,17 @@ window.XianApp = window.XianApp || {};
       if (!w || !protag || !protag.live || protag.fly || (w.generation || 1) < 2) return false;
       if (!force && (this.isProtagRestricted(w) || this.isPostpartum(protag) || this.modalPaused || w.year - (w.lastLegacyFoeYear || -99) < 2)) return false;
       var liveFoes = (w.inheritedFoeIds || []).map(function (id) { return Engine.getPerson(id); }).filter(function (x) {
-        return x && !x.isProtagonist && x.live && !x.fly && !x.isCauldron && !Engine.isNpcAbducted(x) && !Engine.isBloodKin(protag, x) && x.partnerId !== 0;
+        return x && !x.isProtagonist && x.live && !x.fly && !x.isCauldron && !Engine.isNpcAbducted(x) &&
+          !Engine.isPostpartum(x) && !Engine.isBloodKin(protag, x) && x.partnerId !== 0 && !x.isConsortOfProtag;
       });
       if (!liveFoes.length) return false;
       w.lastLegacyFoeYear = w.year;
       var foe = pick(liveFoes);
       foe.known = true;
       var myMst = (protag.masterId !== null && protag.masterId !== undefined) ? this.getPerson(protag.masterId) : null;
-      var canUseBacker = !!(myMst && myMst.live && !myMst.fly && myMst.levelL >= foe.levelL);
+      var canUseBacker = !!(myMst && myMst.live && !myMst.fly && !myMst.isCauldron && !this.isNpcAbducted(myMst) &&
+        !(myMst.enemyIds && myMst.enemyIds.indexOf(0) !== -1) && !(protag.enemyIds && protag.enemyIds.indexOf(myMst.id) !== -1) &&
+        myMst.levelL >= foe.levelL);
       var bribeL = Math.max(300, 220 * (foe.levelL + 1));
 
       var chs = [
@@ -33907,8 +33959,14 @@ window.XianApp = window.XianApp || {};
           });
           this.emit("toast", "鎖定 " + captives.length + " 位受困故人坐標！獲救與脫逃率 +25%！");
         } else {
+          var curDayScan = this.getTotalDays(w);
           var hiddenElite = this.getAllPersons().filter(function (x) {
-            return !x.isProtagonist && x.live && !x.fly && !x.known && x.age >= 18 && !x.isCauldron && !this.isNpcAbducted(x);
+            return !x.isProtagonist && x.live && !x.fly && !x.known && x.age >= 18 && !x.specialType &&
+              this.getSectRank(x) !== 11 && !this.isPostpartum(x) &&
+              x.levelL <= (protag.levelL || 0) + 2 &&
+              curDayScan >= (x.resentmentUntilDay || 0) &&
+              !(x.enemyIds && x.enemyIds.indexOf(0) !== -1) && !(protag.enemyIds && protag.enemyIds.indexOf(x.id) !== -1) &&
+              !x.isCauldron && !this.isNpcAbducted(x);
           }.bind(this)).sort(function (a, b) { return b.levelL - a.levelL; })[0];
           if (hiddenElite) {
             hiddenElite.known = true;
@@ -35903,6 +35961,8 @@ window.XianApp = window.XianApp || {};
       sp.abductedBy = null;
       sp.longTermCaptive = false;
       sp.isCauldron = false;
+      sp.meridianInjuryDays = 0;
+      sp.guestUntilDay = 0;
       this.pruneStaleRescues(w);
       sp.levelL = 9;
       sp.levelS = 0;
@@ -38254,7 +38314,7 @@ window.XianApp = window.XianApp || {};
     advanceStoryArc: function (arcId) {
       var w = this.world;
       var protag = w && w.protagonist;
-      if (!w || !protag || !protag.live || protag.fly) return false;
+      if (!w || !protag || !protag.live || protag.fly || w.inImmortalRealm) return false;
       if (this.isProtagRestricted(w)) {
         this.emit("toast", this.getProtagRestrictedMsg("推進宿命連環卷奇遇", w));
         return false;
@@ -38283,15 +38343,23 @@ window.XianApp = window.XianApp || {};
       }
       var pn = app.pLink(protag);
       var curDay = this.getTotalDays(w);
+      var pureLockArc = !!(this.getDestinyConfig(w).pureLoveOnly && protag.partnerId !== null);
 
       if (arcId === "immortalPalace") {
         var ally = st.allyId ? this.getPerson(st.allyId) : null;
-        if (!ally || !ally.live || ally.fly || this.isNpcAbducted(ally) || ally.isCauldron) {
-          var aPool = this.getAllPersons().filter(function (x) {
+        if (!ally || !ally.live || ally.fly || this.isNpcAbducted(ally) || ally.isCauldron || this.getSectRank(ally) === 11 ||
+            curDay < (ally.resentmentUntilDay || 0) ||
+            (ally.enemyIds && ally.enemyIds.indexOf(0) !== -1) || (protag.enemyIds && protag.enemyIds.indexOf(ally.id) !== -1)) {
+          var aPoolAll = this.getAllPersons().filter(function (x) {
             return !x.isProtagonist && x.live && !x.fly && x.age >= 16 && !x.specialType &&
+              this.getSectRank(x) !== 11 && !this.isPostpartum(x) &&
+              curDay >= (x.resentmentUntilDay || 0) &&
               !this.isNpcAbducted(x) && !x.isCauldron && !this.isBloodKin(protag, x) &&
-              !this.isMarriedToOther(x) && !x.blessedMarriage && !(x.enemyIds && x.enemyIds.indexOf(0) !== -1);
+              !this.isMarriedToOther(x) && !x.blessedMarriage &&
+              !(x.enemyIds && x.enemyIds.indexOf(0) !== -1) && !(protag.enemyIds && protag.enemyIds.indexOf(x.id) !== -1);
           }.bind(this));
+          var aPoolNear = aPoolAll.filter(function (x) { return x.levelL <= (protag.levelL || 0) + 2; });
+          var aPool = aPoolNear.length ? aPoolNear : aPoolAll;
           ally = aPool.length ? pick(aPool) : null;
           if (ally) st.allyId = ally.id;
         }
@@ -38299,6 +38367,7 @@ window.XianApp = window.XianApp || {};
         if (st.stage === 0) {
           this.queueModal({
             type: "choices",
+            bypassCooldown: true,
             title: meta.title + " · 第一幕",
             body: "你在九州暗市截獲半張太古仙府殘圖，圖中指向三把青銅仙鑰之一正藏在雲荒廢墟。同在查訪仙府的" + aName + "恰巧尋來，邀你合作探鑰！你將如何開啟這場仙府奪寶卷？",
             choices: [
@@ -38308,8 +38377,9 @@ window.XianApp = window.XianApp || {};
                 onPick: function () {
                   st.stage = 1;
                   w.money += 450;
-                  if (ally) { ally.known = true; ally.love = clamp(ally.love + 22, 0, 100); ally.lastContactDay = curDay; }
-                  Engine.addLog("【太古仙府卷 · 第一幕】" + pn + "與" + (ally ? app.pLink(ally) : aName) + "聯手破開廢墟古陣奪得首枚青銅仙鑰（好感 +22、靈石 +450）！", {
+                  var lgA1 = 0;
+                  if (ally) { ally.known = true; lgA1 = Engine.adjustLove(ally, 22); ally.lastContactDay = curDay; }
+                  Engine.addLog("【太古仙府卷 · 第一幕】" + pn + "與" + (ally ? app.pLink(ally) : aName) + "聯手破開廢墟古陣奪得首枚青銅仙鑰（好感 +" + lgA1 + "、靈石 +450）！", {
                     aboutProtag: true, highlight: "gold", personIds: ally ? [0, ally.id] : [0]
                   });
                 }
@@ -38353,6 +38423,7 @@ window.XianApp = window.XianApp || {};
         if (st.stage === 1) {
           this.queueModal({
             type: "choices",
+            bypassCooldown: true,
             title: meta.title + " · 第二幕",
             body: "萬丈金霞衝破雲海，太古仙府大門終於開啟！各大仙門與魔道高手在石階前殺作一團，你與" + aName + "手持青銅仙鑰逼近仙宮核心門戶，該如何突圍？",
             choices: [
@@ -38363,7 +38434,7 @@ window.XianApp = window.XianApp || {};
                   st.stage = 2;
                   w.spiritDust = (w.spiritDust || 0) + 5;
                   protag.exp = Math.min(Engine.getMaxExp(protag), protag.exp + Math.round(Engine.getMaxExp(protag) * 0.14));
-                  if (ally) { ally.known = true; ally.love = clamp(ally.love + 20, 0, 100); ally.lastContactDay = curDay; }
+                  if (ally) { ally.known = true; Engine.adjustLove(ally, 20); ally.lastContactDay = curDay; }
                   Engine.addLog("【太古仙府卷 · 第二幕】" + pn + "與" + (ally ? app.pLink(ally) : aName) + "巧妙避開正面混戰，循密陣搶先一步跨入仙宮內殿！", {
                     aboutProtag: true, highlight: "gold", personIds: ally ? [0, ally.id] : [0]
                   });
@@ -38402,15 +38473,16 @@ window.XianApp = window.XianApp || {};
           return true;
         }
         // Stage 2: Climax Finale of Immortal Palace Arc!
-        var canPoolDual = !!(ally && !this.isPostpartum(protag) && !this.isPostpartum(ally));
+        var canPoolDual = !!(ally && !this.isPostpartum(protag) && !this.isPostpartum(ally) && (!pureLockArc || ally.partnerId === 0));
         this.queueModal({
           type: "choices",
+          bypassCooldown: true,
           title: meta.title + " · 第三幕終章",
           body: "萬年仙尊主殿轟然洞開！玉座上懸浮著散發通靈道韻的太古天階神兵、一池沸騰的陰陽雙修靈泉，以及刻滿上古陣紋的九州大道石壁。歷經三幕波折，你決定如何收官？",
           choices: [
             {
               label: canPoolDual ? ("與 " + aName + " 共享仙宮暖泉共修，締結生死道緣") : ("與 " + aName + " 平分仙宮靈泉靜坐悟道"),
-              desc: "修為 +25% · 陽氣 +3 · " + aName + " 好感 +35 · 默契 +16 · 獲通靈高階法寶 · 收錄史詩記憶冊",
+              desc: "修為 +25% · 陽氣 +3 · " + aName + " 好感 +" + (canPoolDual ? "35 · 默契 +16" : "24") + " · 獲通靈高階法寶 · 收錄史詩記憶冊",
               onPick: function () {
                 st.stage = 3; st.done = true;
                 protag.exp = Math.min(Engine.getMaxExp(protag), protag.exp + Math.round(Engine.getMaxExp(protag) * 0.25));
@@ -38418,22 +38490,25 @@ window.XianApp = window.XianApp || {};
                 var eqF = app.createRandomEquipment(6);
                 eqF.spiritMark = true; eqF.spiritMarkName = "太虛靈紋";
                 w.equips.push(eqF);
+                var lgF = 0;
                 if (ally) {
                   ally.known = true;
-                  ally.love = clamp(ally.love + 35, 0, 100);
+                  lgF = Engine.adjustLove(ally, canPoolDual ? 35 : 24);
                   if (canPoolDual) { ally.lust = clamp((ally.lust || 0) + 18, 0, 100); ally.sday = (ally.sday || 0) + 16; }
                   ally.exp = Math.min(Engine.getMaxExp(ally), ally.exp + Math.round(Engine.getMaxExp(ally) * 0.30));
                   ally.lastContactDay = curDay;
                 }
-                Engine.addLog("【太古仙府卷 · 圓滿終章】" + pn + "與" + (ally ? app.pLink(ally) : aName) + "於太古仙宮靈泉共承傳承，獲通靈地階神兵「" + eqF.name + "」、陽氣 +3、好感 +35！", {
-                  aboutProtag: true, highlight: "pink", personIds: ally ? [0, ally.id] : [0]
+                Engine.addLog("【太古仙府卷 · 圓滿終章】" + pn + "與" + (ally ? app.pLink(ally) : aName) + "於太古仙宮靈泉共承傳承，獲通靈地階神兵「" + eqF.name + "」、陽氣 +3、好感 +" + lgF + "！", {
+                  aboutProtag: true, highlight: canPoolDual ? "pink" : "gold", personIds: ally ? [0, ally.id] : [0]
                 });
                 Engine.addMemory({
                   type: "milestone",
                   title: "太古仙府終章 · 與" + aName + "共承仙緣",
-                  subtitle: "三鑰啟仙宮 · 靈泉共修定情",
-                  paragraphs: ["穿過九重禁制與血火爭鋒，你與" + aName + "並肩步入萬年無人踏足的太古仙宮核心。暖泉氤氳靈氣裡，兩人將手掌同時按上仙尊道碑，自此大道同契、情深不負。"],
-                  results: ["《太古仙府三鑰奪寶卷》圓滿完結", "獲通靈法寶「" + eqF.name + "（太虛靈紋）」· 陽氣 +3 · " + aName + "好感 +35"],
+                  subtitle: canPoolDual ? "三鑰啟仙宮 · 靈泉共修定情" : "三鑰啟仙宮 · 論道分泉同契",
+                  paragraphs: [canPoolDual
+                    ? ("穿過九重禁制與血火爭鋒，你與" + aName + "並肩步入萬年無人踏足的太古仙宮核心。暖泉氤氳靈氣裡，兩人將手掌同時按上仙尊道碑，自此大道同契、情深不負。")
+                    : ("穿過九重禁制與血火爭鋒，你與" + aName + "並肩步入太古仙宮核心，依禮平分靈泉精氣共悟大道碑文，結下坦蕩生死同道之誼。")],
+                  results: ["《太古仙府三鑰奪寶卷》圓滿完結", "獲通靈法寶「" + eqF.name + "（太虛靈紋）」· 陽氣 +3 · " + aName + "好感 +" + lgF],
                   personIds: ally ? [0, ally.id] : [0]
                 });
               }
@@ -38495,6 +38570,7 @@ window.XianApp = window.XianApp || {};
       if (st.stage === 0) {
         this.queueModal({
           type: "choices",
+          bypassCooldown: true,
           title: meta.title + " · 第一幕",
           body: "一枚塵封多年的古白玉佩忽在夜間綻放清輝，一縷風姿清絕的上古劍尊殘魂浮現眼前，向你娓娓道出萬年前遭叛徒暗算隕落的秘辛，懇請你暗中助他重塑肉身，並願先傳一篇太古引靈口訣作報！",
           choices: [
@@ -38614,23 +38690,29 @@ window.XianApp = window.XianApp || {};
             biasGood: true,
             known: true,
             starred: true,
-            love: st.soulBonded ? 95 : 88,
-            lust: st.soulBonded ? 65 : 42,
+            love: pureLockArc ? 72 : (st.soulBonded ? 95 : 88),
+            lust: pureLockArc ? 0 : (st.soulBonded ? 65 : 42),
             originId: "reincarnated_sage",
             constitution: "qinglian",
             tags: [4, 6, 9, 12],
             lifeEpisodes: [
               "【萬年古尊】原為上古時期名動九州的絕世強者，因遭叛徒設局而神魂寄居古玉沉睡萬載。",
               "【重塑道身】得" + protag.name + "歷經三幕險阻親採九轉生骨蓮，以九色雷光重塑無垢仙軀。",
-              "【今生執念】重臨人間後不再問昔日虛名，唯將親手喚醒自己的" + protag.name + "視作此生唯一歸處。"
+              pureLockArc
+                ? ("【今生道誼】重臨人間後不再問昔日虛名，將恩人" + protag.name + "視作最值得託付的生死道友。")
+                : ("【今生執念】重臨人間後不再問昔日虛名，唯將親手喚醒自己的" + protag.name + "視作此生唯一歸處。")
             ]
           });
+          Engine.setSectRank(reborn, 6);
           var eqReborn = app.createRandomEquipment(clamp(protag.levelL + 2, 4, 7));
           eqReborn.spiritMark = true; eqReborn.spiritMarkName = "青蓮道紋";
           reborn.equipped[eqReborn.slot] = eqReborn;
           reborn.atk = Engine.getMaxAtk(reborn, w);
-          reborn.locFami = Engine.getHomeLocFami(w);
-          reborn.guestUntilDay = curDay + 90;
+          if (!pureLockArc) {
+            reborn.locFami = Engine.getHomeLocFami(w);
+            reborn.guestUntilDay = curDay + 90;
+            reborn.guestVisitCooldownDay = curDay + 180;
+          }
           w.persons[reborn.id] = reborn;
           st.spiritNpcId = reborn.id;
 
@@ -38778,19 +38860,23 @@ window.XianApp = window.XianApp || {};
               var dLord = createPerson(w, {
                 fami: 20, job: 2, role: dRole, age: randInt(26, 36),
                 levelL: clamp(protag.levelL + 2, 4, 8), levelS: 2, biasGood: true, known: true, starred: true,
-                love: st.originBonus ? 94 : 86, lust: 68, originId: "demon_hostage", constitution: "yaoti", tags: [3, 6, 15, 28],
+                love: pureLockArc ? 72 : (st.originBonus ? 94 : 86), lust: pureLockArc ? 0 : 68, originId: "demon_hostage", constitution: "yaoti", tags: [3, 6, 15, 28],
                 lifeEpisodes: [
                   "【太古魔君】曾統領血海十萬魔眾的一代梟雄，因爭奪仙魔遺藏遭暗算封入血契。",
                   "【血契歸心】在魔淵雙生祭壇為" + protag.name + "之膽識與風姿折服，甘願以血契相隨。",
                   "【今世執念】揚言正道誰敢輕犯" + protag.name + "分毫，必先問過他手中魔刃。"
                 ]
               });
+              Engine.setSectRank(dLord, 7);
               var dEq = app.createRandomEquipment(clamp(protag.levelL + 2, 5, 7));
               dEq.spiritMark = true; dEq.spiritMarkName = "鳳炎古紋";
               dLord.equipped[dEq.slot] = dEq;
               dLord.atk = Engine.getMaxAtk(dLord, w);
-              dLord.locFami = Engine.getHomeLocFami(w);
-              dLord.guestUntilDay = curDay + 90;
+              if (!pureLockArc) {
+                dLord.locFami = Engine.getHomeLocFami(w);
+                dLord.guestUntilDay = curDay + 90;
+                dLord.guestVisitCooldownDay = curDay + 180;
+              }
               w.persons[dLord.id] = dLord;
               st.demonNpcId = dLord.id;
               Engine.appendLifeEpisode(protag, "宿命連環", "完結《魔尊血契秘藏卷》，以血契收服絕世魔君" + dLord.name + "伴隨左右。");
@@ -38934,15 +39020,19 @@ window.XianApp = window.XianApp || {};
               var gLord = createPerson(w, {
                 fami: 8, job: 2, role: gRole, age: randInt(22, 30),
                 levelL: clamp(protag.levelL + 1, 3, 7), levelS: 2, biasGood: true, known: true, starred: true,
-                love: (st.originBonus || st.charmedLord) ? 94 : 88, lust: 55, originId: "noble_scion", constitution: "meigu", tags: [4, 19, 9],
+                love: pureLockArc ? 72 : ((st.originBonus || st.charmedLord) ? 94 : 88), lust: pureLockArc ? 0 : 55, originId: "noble_scion", constitution: "meigu", tags: [4, 19, 9],
                 lifeEpisodes: [
                   "【九幽少主】暗掌九州地下鬼市與幽冥畫舫的神秘俊美執掌者，世人唯見其白玉面具。",
                   "【畫舫傾心】於迷霧江面被" + protag.name + "之慧眼與風華折服，甘願揭面交付秘庫主令。",
                   "【商道同舟】願傾九州商路財脈為" + protag.name + "籌措無盡仙資，共寫紅塵佳話。"
                 ]
               });
-              gLord.locFami = Engine.getHomeLocFami(w);
-              gLord.guestUntilDay = curDay + 90;
+              Engine.setSectRank(gLord, 7);
+              if (!pureLockArc) {
+                gLord.locFami = Engine.getHomeLocFami(w);
+                gLord.guestUntilDay = curDay + 90;
+                gLord.guestVisitCooldownDay = curDay + 180;
+              }
               w.persons[gLord.id] = gLord;
               st.lordNpcId = gLord.id;
               w.money += 1800;
@@ -40340,7 +40430,15 @@ window.XianApp = window.XianApp || {};
           } else {
             Engine.adjustProtagWanted(-14);
             Engine.addReputation("righteous", 8);
-            var extPeers = Engine.getAllPersons().filter(function (x) { return !x.isProtagonist && x.live && !x.fly && x.fami !== protag.fami && x.fami !== 9 && x.age >= 18; });
+            var curDayExt = Engine.getTotalDays(w);
+            var extPeersAll = Engine.getAllPersons().filter(function (x) {
+              return !x.isProtagonist && x.live && !x.fly && x.fami !== protag.fami && x.fami !== 9 && x.age >= 18 &&
+                !x.specialType && Engine.getSectRank(x) !== 11 && !x.isCauldron && !Engine.isNpcAbducted(x) &&
+                curDayExt >= (x.resentmentUntilDay || 0) &&
+                !(x.enemyIds && x.enemyIds.indexOf(0) !== -1) && !(protag.enemyIds && protag.enemyIds.indexOf(x.id) !== -1);
+            });
+            var extPeersNear = extPeersAll.filter(function (x) { return x.levelL <= (protag.levelL || 0) + 2; });
+            var extPeers = extPeersNear.length ? extPeersNear : extPeersAll;
             var extPick = extPeers.length ? pick(extPeers) : null;
             if (extPick) { extPick.known = true; Engine.adjustLove(extPick, 10); }
             Engine.addLog("【外事堂出使斡旋】" + app.pLink(protag) + "代表" + sectName + "出使他宗圓滿化解邊境摩擦（通緝 -14 · 清譽 +8" + (extPick ? (" · 結交" + app.pLink(extPick)) : "") + "）！", {
@@ -40742,7 +40840,8 @@ window.XianApp = window.XianApp || {};
       if (w.lastGrandElderHalfYear === curHalf) { this.emit("toast", "本半年長老決策院已召開完畢，請待下個半年再議！"); return false; }
       var sectName = this.getProtagSectName(w);
       var leader = this.getAllPersons().find(function (x) {
-        return !x.isProtagonist && x.live && !x.fly && x.fami === protag.fami && this.getSectRank(x) === 10;
+        return !x.isProtagonist && x.live && !x.fly && !x.isCauldron && !this.isNpcAbducted(x) &&
+          x.fami === protag.fami && this.getSectRank(x) === 10;
       }.bind(this)) || null;
       this.queueModal({
         type: "choices",
@@ -40760,7 +40859,13 @@ window.XianApp = window.XianApp || {};
               w.money += 880;
               w.sectContribution = (w.sectContribution || 0) + 130;
               if (leader) leader.love = Math.max(0, (leader.love || 0) - 6);
-              var peers = Engine.getAllPersons().filter(function (x) { return !x.isProtagonist && x.live && !x.fly && x.fami === protag.fami && (!leader || x.id !== leader.id); });
+              var curDayGE = Engine.getTotalDays(w);
+              var peers = Engine.getAllPersons().filter(function (x) {
+                return !x.isProtagonist && x.live && !x.fly && x.fami === protag.fami && (!leader || x.id !== leader.id) &&
+                  Engine.getSectRank(x) !== 11 && !x.isCauldron && !Engine.isNpcAbducted(x) &&
+                  curDayGE >= (x.resentmentUntilDay || 0) &&
+                  !(x.enemyIds && x.enemyIds.indexOf(0) !== -1) && !(protag.enemyIds && protag.enemyIds.indexOf(x.id) !== -1);
+              });
               for (var i = 0; i < peers.length; i++) Engine.adjustLove(peers[i], 6);
               Engine.addReputation("righteous", 10);
               Engine.addLog("【大長老制衡宗主】" + app.pLink(protag) + "於長老決策院聯署否決宗主私調靈脈之議，迫使寶庫撥付結餘（靈石 +880 · 貢獻 +130 · 全宗稱頌）！", {
