@@ -662,6 +662,9 @@ window.XianApp = window.XianApp || {};
     if (heldTrHud) {
       pb.push('<span class="rel-pill rel-pill-const" title="在位宗主專屬鎮宗之寶：' + escHtml(heldTrHud.activeDesc) + '">鎮宗寶 · ' + escHtml(heldTrHud.name) + "</span>");
     }
+    if (w.guardianCharm && w.guardianCharm.uses > 0) {
+      pb.push('<span class="rel-pill rel-pill-spouse" style="border-color:rgba(246,223,135,0.75);color:var(--gold-bright);" title="由' + escHtml(w.guardianCharm.giverRel || "尊長") + escHtml(w.guardianCharm.giverName) + '所賜本命護身劍意（神念威能 ' + app.formatNum(w.guardianCharm.powerAtk || 0) + '），險遭強擄為爐鼎時將自動顯威斬敵護主或發出碎牌血訊！">護身玉符 · ' + escHtml(w.guardianCharm.giverName) + "神念</span>");
+    }
     if (p.originId) {
       var oBadge = originBadgeHtml(p.originId, true);
       if (oBadge) pb.push(oBadge);
@@ -711,10 +714,12 @@ window.XianApp = window.XianApp || {};
       if (w.cauldronMasterId !== null) {
         var cmU = E.getPerson(w.cauldronMasterId);
         if (cmU && cmU.live && !cmU.fly) {
-          urgSigParts.push("cauld:" + cmU.id + ":" + (w.cauldronCaptivityDays || 0));
+          var srchStageU = w.captivitySearchStage || 0;
+          var srchHintU = srchStageU >= 3 ? " · 至親正攻山營救！" : (srchStageU === 2 ? " · 至親已鎖定敵巢" : (srchStageU === 1 ? " · 魂燈異動至親尋蹤中" : ""));
+          urgSigParts.push("cauld:" + cmU.id + ":" + (w.cauldronCaptivityDays || 0) + ":" + srchStageU);
           urgParts.push(
             '<div class="mobile-urgent-row">' +
-              '<span><strong class="accent-red">【危急 · 淪為爐鼎】</strong>遭 ' + escHtml(cmU.name) + ' 囚禁（受困 ' + (w.cauldronCaptivityDays || 0) + ' 日）</span>' +
+              '<span><strong class="accent-red">【危急 · 淪為爐鼎】</strong>遭 ' + escHtml(cmU.name) + ' 囚禁（受困 ' + (w.cauldronCaptivityDays || 0) + ' 日' + srchHintU + '）</span>' +
               '<button type="button" class="btn btn-danger btn-xs" data-jump-panel="panel-center">前往脫困操作</button>' +
             "</div>"
           );
@@ -723,10 +728,12 @@ window.XianApp = window.XianApp || {};
       if (w.imprisonedBy !== null) {
         var impU = E.getPerson(w.imprisonedBy);
         if (impU && impU.live && !impU.fly) {
-          urgSigParts.push("imp:" + impU.id);
+          var impSrchU = w.captivitySearchStage || 0;
+          var impHintU = impSrchU >= 3 ? " · 至親正攻山救人" : (impSrchU === 2 ? " · 至親已查出下落" : (impSrchU === 1 ? " · 至親已察覺失聯" : ""));
+          urgSigParts.push("imp:" + impU.id + ":" + (w.imprisonedDays || 0) + ":" + impSrchU);
           urgParts.push(
             '<div class="mobile-urgent-row">' +
-              '<span><strong class="accent-red">【遭囚禁中】</strong>遭 ' + escHtml(impU.name) + ' 軟禁洞府</span>' +
+              '<span><strong class="accent-red">【遭囚禁中】</strong>遭 ' + escHtml(impU.name) + ' 軟禁洞府（已困 ' + (w.imprisonedDays || 0) + ' 日' + impHintU + '）</span>' +
               '<button type="button" class="btn btn-danger btn-xs" data-jump-panel="panel-center">前往逃離 / 周旋</button>' +
             "</div>"
           );
@@ -1032,22 +1039,26 @@ window.XianApp = window.XianApp || {};
     var maxStar = (w.config && w.config.maxStarred) || 10;
     $("hud-star-count").textContent = starred.length + " / " + maxStar;
 
-    // Imprisonment Banner
+    // Imprisonment Banner (with live outside kin search status!)
     var impBanner = $("imprison-banner");
     if (w.imprisonedBy !== null) {
       var captor = E.getPerson(w.imprisonedBy);
       if (captor && captor.live && !captor.fly) {
         impBanner.classList.remove("hidden");
-        $("imprison-desc").textContent = "你正被獨佔欲爆棚的 " + captor.name + " 囚禁在洞府中，無法外出遊歷。可選擇「試圖逃離」或與之雙修周旋，亦可能等來高好感親友破陣營救。";
+        var impSrchText = w.captivitySearchSummary
+          ? (" 【外界尋蹤】" + w.captivitySearchSummary)
+          : " 失聯數日後，你的師尊、正室、側君、徒兒與愛子將察覺異樣並主動尋蹤前來營救。";
+        $("imprison-desc").textContent = "你正被獨佔欲爆棚的 " + captor.name + " 囚禁在洞府中（已受困 " + (w.imprisonedDays || 0) + " 日），無法外出遊歷。可選擇「試圖逃離」或與之雙修周旋。" + impSrchText;
       } else {
         w.imprisonedBy = null;
+        if (E.resetCaptivitySearchState) E.resetCaptivitySearchState(w);
         impBanner.classList.add("hidden");
       }
     } else {
       impBanner.classList.add("hidden");
     }
 
-    // Captive Cauldron Alert Banner (Protagonist Captured as Another's Cauldron)
+    // Captive Cauldron Alert Banner (Protagonist Captured as Another's Cauldron, with live Soul-Lamp & Kin Search status!)
     var cauldBanner = $("cauldron-captive-banner");
     if (cauldBanner) {
       if (w.cauldronMasterId !== null) {
@@ -1056,7 +1067,10 @@ window.XianApp = window.XianApp || {};
           cauldBanner.classList.remove("hidden");
           var cSt = E.getCauldronActionState ? E.getCauldronActionState() : null;
           $("cauldron-captive-stats").textContent = "受困 " + (w.cauldronCaptivityDays || 0) + " 日 · 戒心 " + Math.round(w.cauldronVigilance || 65) + "%";
-          $("cauldron-captive-desc").textContent = "你正被 " + cMaster.name + "（" + E.getSectJobText(cMaster) + " · 武力 " + app.formatNum(cMaster.atk) + "）種下鎖靈紋囚作爐鼎，無法自主發起雙修，每 6 日將自動觸發強行採補長篇（38% 機率遭多人輪採）！" + (cSt && !cSt.canEscape ? ("【破陣條件】" + cSt.escapeReason + "。") : "眼下戒心已鬆，可伺機強行破陣逃離！");
+          var cauldSrchText = w.captivitySearchSummary
+            ? (" 【外界尋蹤】" + w.captivitySearchSummary)
+            : " 【外界動態】若你有師尊、正室、側君、親傳徒兒、愛子或正式宗門靠山，失蹤數日後本命魂燈異動將引動眾人主動尋蹤攻山救你！";
+          $("cauldron-captive-desc").textContent = "你正被 " + cMaster.name + "（" + E.getSectJobText(cMaster) + " · 武力 " + app.formatNum(cMaster.atk) + "）種下鎖靈紋囚作爐鼎，無法自主發起雙修，每 6 日將自動觸發強行採補長篇（38% 機率遭多人輪採）！" + (cSt && !cSt.canEscape ? ("【破陣條件】" + cSt.escapeReason + "。") : "眼下戒心已鬆，可伺機強行破陣逃離！") + cauldSrchText;
           if (cSt) {
             var bEsc = $("btn-cauld-escape");
             if (bEsc) {

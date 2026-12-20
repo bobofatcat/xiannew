@@ -1080,7 +1080,8 @@ window.XianApp = window.XianApp || {};
         if (x.age < 16 && !x.specialType) return false;
         if (x.isCauldron || this.isNpcAbducted(x) || this.isPostpartum(x)) return false;
         if (x.spiritRestDays && x.spiritRestDays > 0) return false;
-        if (this.getSectRank && this.getSectRank(x) === 11) return false;
+        var isOwnMasterR = (protag.masterId !== null && protag.masterId !== undefined && protag.masterId === x.id);
+        if (this.getSectRank && this.getSectRank(x) === 11 && !isOwnMasterR && x.partnerId !== 0) return false;
         if (this.isMarriedToOther(x) || x.blessedMarriage) return false;
         if ((x.enemyIds && x.enemyIds.indexOf(0) !== -1) || (protag.enemyIds && protag.enemyIds.indexOf(x.id) !== -1)) return false;
         if (x.resentmentUntilDay && nowDay < x.resentmentUntilDay) return false;
@@ -1117,6 +1118,99 @@ window.XianApp = window.XianApp || {};
         return (b.npc.love || 0) - (a.npc.love || 0);
       });
       return scored;
+    },
+
+    // v85: Collect everyone who genuinely notices & cares when protagonist goes missing (fighters + juvenile children + formal sect enforcers)
+    getProtagConcernedCircle: function (excludeId, targetWorld) {
+      var w = targetWorld || this.world;
+      var protag = w && w.protagonist;
+      if (!w || !protag) return { fighters: [], youngKids: [], hasSectBacker: false, sectName: "" };
+      var fighters = this.getRankedProtagRescuers(excludeId, w);
+      var youngKids = this.getAllPersons().filter(function (x) {
+        if (!x || x.isProtagonist || x.id === excludeId || !x.live || x.fly) return false;
+        if (x.age < 6 || x.age >= 16) return false;
+        if (!x.parents || x.parents.indexOf(0) === -1) return false;
+        if (x.isCauldron || this.isNpcAbducted(x)) return false;
+        if ((x.enemyIds && x.enemyIds.indexOf(0) !== -1) || (protag.enemyIds && protag.enemyIds.indexOf(x.id) !== -1)) return false;
+        return true;
+      }.bind(this)).sort(function (a, b) { return (b.age || 0) - (a.age || 0); });
+      var captor = excludeId !== null && excludeId !== undefined ? this.getPerson(excludeId) : null;
+      var pRank = this.getSectRank ? this.getSectRank(protag) : 0;
+      var hasSectBacker = !protag.fly && !w.inImmortalRealm &&
+        ((protag.fami !== 9 && protag.fami !== 100 && pRank >= 2) || protag.fami === 100) &&
+        (!captor || captor.fami !== protag.fami);
+      var sectName = this.getProtagSectName ? this.getProtagSectName(w) : "宗門";
+      return { fighters: fighters, youngKids: youngKids, hasSectBacker: hasSectBacker, sectName: sectName };
+    },
+
+    // v85: Clear all captivity search tracking cleanly upon liberation
+    resetCaptivitySearchState: function (targetWorld) {
+      var w = targetWorld || this.world;
+      if (!w) return;
+      w.captivitySearchStage = 0;
+      w.captivitySearchSummary = "";
+      w.captivitySearchAttempts = 0;
+      w.imprisonedDays = 0;
+    },
+
+    // v85: Grant a protective sword-intent / guardian charm from a high-realm Master or Spouse
+    grantGuardianCharm: function (giver, relLabel, targetWorld) {
+      var w = targetWorld || this.world;
+      var protag = w && w.protagonist;
+      if (!w || !protag || !giver || !giver.live || giver.isProtagonist) return false;
+      var giverMaxAtk = this.getMaxAtk ? this.getMaxAtk(giver, w) : (giver.atk || 100);
+      var protagMaxAtk = this.getMaxAtk ? this.getMaxAtk(protag, w) : (protag.atk || 100);
+      if (giver.levelL <= protag.levelL && giverMaxAtk < protagMaxAtk * 1.35) return false;
+      var newPower = Math.max(giver.atk || 100, Math.round(giverMaxAtk * 0.95));
+      if (w.guardianCharm && w.guardianCharm.uses > 0 && (w.guardianCharm.powerAtk || 0) >= newPower) {
+        return false;
+      }
+      w.guardianCharm = {
+        giverId: giver.id,
+        giverName: giver.name,
+        giverRel: relLabel || "護道尊長",
+        powerAtk: newPower,
+        uses: 1
+      };
+      this.addLog("【護身底牌 · 本命劍意玉符】" + (relLabel || "尊長") + app.pLink(giver) + "恐你初出茅廬遇險，特以神念封入一道護身劍意玉符交你貼身佩戴（神念威能 " + app.formatNum(newPower) + "，遇強敵欲強擄為爐鼎時將自動顯威護主一次）！", {
+        aboutProtag: true, highlight: "gold", personIds: [0, giver.id]
+      });
+      return true;
+    },
+
+    // v85: Warm sickbed visit from spouse/consort/master/disciple/adult child when protagonist is severely injured or healing
+    tryKinSickbedVisit: function (totalDays) {
+      var w = this.world;
+      var protag = w && w.protagonist;
+      if (!w || !protag || !protag.live || protag.fly || w.inImmortalRealm || this.isProtagRestricted(w)) return false;
+      var maxAtk = this.getMaxAtk(protag, w);
+      var isHealingOrInj = (w.action && w.action.type === "heal") || (protag.meridianInjuryDays && protag.meridianInjuryDays >= 6) || (protag.atk < maxAtk * 0.55);
+      if (!isHealingOrInj) return false;
+      if (totalDays < (w.lastKinVisitHealDay || -999) + 15) return false;
+      if (Math.random() >= 0.35) return false;
+      var circle = this.getProtagConcernedCircle(null, w);
+      var pool = circle.fighters.filter(function (e) {
+        return e.tier >= 2300 && !e.npc.specialType && e.npc.atk >= 10;
+      });
+      if (!pool.length) return false;
+      var helperEntry = pool[0];
+      if (pool.length > 1 && Math.random() < 0.45) helperEntry = pick(pool.slice(0, Math.min(3, pool.length)));
+      var hNpc = helperEntry.npc;
+      var hRel = helperEntry.relLabel;
+      w.lastKinVisitHealDay = totalDays;
+      protag.atk = Math.min(maxAtk, protag.atk + Math.round(maxAtk * 0.35));
+      var injMsg = "";
+      if (protag.meridianInjuryDays && protag.meridianInjuryDays > 0) {
+        var cutInj = Math.max(3, Math.ceil(protag.meridianInjuryDays * 0.5));
+        protag.meridianInjuryDays = Math.max(0, protag.meridianInjuryDays - cutInj);
+        injMsg = "，並以精純靈力為你逼出經脈淤血（暗傷縮短 " + cutInj + " 日）";
+      }
+      hNpc.lastContactDay = totalDays;
+      var vLove = this.adjustLove(hNpc, 4);
+      this.addLog("【榻畔探病 · " + hRel + "護法療傷】聞悉" + app.pLink(protag) + "負傷閉門養息，" + hRel + app.pLink(hNpc) + "急忙攜溫脈靈茶與丹藥前來洞府照料" + injMsg + "（武力大復 +35%、好感 +" + vLove + "）！", {
+        aboutProtag: true, highlight: "pink", personIds: [0, hNpc.id]
+      });
+      return true;
     },
 
     // v76: Unified eligibility check for protagonist prenatal warmth, bonding, and care
@@ -2443,6 +2537,7 @@ window.XianApp = window.XianApp || {};
         for (var i = 0; i < opts.personIds.length; i++) {
           var p = this.getPerson(opts.personIds[i]);
           if (p) {
+            if (!p.history) p.history = [];
             p.history.unshift({ date: entry.date, text: text });
             if (p.history.length > 120) p.history.length = 120;
           }
@@ -2562,6 +2657,12 @@ window.XianApp = window.XianApp || {};
         cauldronMasterId: null,
         cauldronCaptivityDays: 0,
         cauldronVigilance: 0,
+        captivitySearchStage: 0,
+        captivitySearchSummary: "",
+        captivitySearchAttempts: 0,
+        imprisonedDays: 0,
+        guardianCharm: null,
+        lastKinVisitHealDay: -999,
         formerCaptorIds: [],
         lastElderRecruitMonth: -99,
         lastMandatoryDutyHalf: -1,
@@ -3301,16 +3402,20 @@ window.XianApp = window.XianApp || {};
           });
         }
       }
-      if (protag.atk < protagMaxAtk * 0.3 && w.action.type !== "heal" && !w.imprisonedBy && w.cauldronMasterId === null) {
+      if (protag.atk < protagMaxAtk * 0.3 && w.action.type !== "heal" && w.imprisonedBy === null && w.cauldronMasterId === null) {
         w.action = { type: "heal", targetId: null, progress: 0, maxProgress: 100, topId: null, creampie: true };
         this.addLog(app.pLink(protag) + "傷勢過重，被迫進入養傷狀態。", { aboutProtag: true, highlight: "danger", personIds: [0] });
       }
 
-      // 2. Protagonist current action progress (or Captive Cauldron periodic extraction!)
+      // 2. Protagonist current action progress (or Captive Cauldron / Imprisonment ticks + proactive kin search & sickbed visit!)
       if (w.cauldronMasterId !== null) {
         this.tickProtagAsCauldron(totalDays);
       } else {
+        if (w.imprisonedBy !== null) {
+          this.tickProtagImprisonment(totalDays);
+        }
         this.tickProtagAction(totalDays);
+        this.tryKinSickbedVisit(totalDays);
       }
       // Every 10 days: obedient Cave Abode cauldrons passively refine qi for protagonist
       if (totalDays % 10 === 0 && w.cauldronMasterId === null) {
@@ -3340,8 +3445,8 @@ window.XianApp = window.XianApp || {};
         }
         this.tickPersonPassive(npc, totalDays, newYear);
 
-        // Affection & lust decay for known NPCs (mitigated by Miaoyin Sect affinity)
-        if (npc.known && w.action.targetId !== npc.id) {
+        // Affection & lust decay for known NPCs (v85: pause decay while protagonist is abducted/imprisoned!)
+        if (npc.known && w.action.targetId !== npc.id && !this.isProtagRestricted(w)) {
           var gap = totalDays - (npc.lastContactDay || 0);
           if (gap > 90 && npc.love > 0 && npc.love < 100 && !npc.specialType) {
             var decayRate = 0.03 * (1 - this.getSectPerkVal(3, w) / 100);
@@ -4657,16 +4762,15 @@ window.XianApp = window.XianApp || {};
           }
         }
       } else if (act.type === "act4") {
-        // Attempt to escape soft imprisonment (captor also automatically forces extraction every 6 days!)
+        // Attempt to escape soft imprisonment (days & search are ticked independently in tickProtagImprisonment; captor forces extraction every 6 days)
         var captor = this.getPerson(w.imprisonedBy);
         if (!captor || !captor.live || captor.fly) {
           w.imprisonedBy = null;
-          w.imprisonedDays = 0;
+          this.resetCaptivitySearchState(w);
           this.setAction("journey");
           return;
         }
-        w.imprisonedDays = (w.imprisonedDays || 0) + 1;
-        if (w.imprisonedDays % 6 === 0 && !this.isPostpartum(protag)) {
+        if ((w.imprisonedDays || 0) > 0 && w.imprisonedDays % 6 === 0 && !this.isPostpartum(protag)) {
           this.runCaptiveProtagExtraction(captor, "imprisoned", false);
         }
         act.progress++;
@@ -6751,10 +6855,13 @@ window.XianApp = window.XianApp || {};
       child.lvupBonus += 8;
       spouse.lvupBonus += 8;
       spouse.love = clamp(spouse.love + 12, 0, 100);
-      // Sect alliance marriage bonus: lifts sect affinity & co-father joy!
+      // Sect alliance marriage bonus: lifts sect affinity & co-father joy (exclude enemies, former captors, abducted, cauldrons & secluded Rank 11!)
       var sectPeers = this.getAllPersons().filter(function (x) {
-        return !x.isProtagonist && x.id !== spouse.id && x.live && !x.fly && x.known && x.fami === spouse.fami;
-      }).slice(0, 2);
+        return !x.isProtagonist && x.id !== spouse.id && x.live && !x.fly && x.known && x.fami === spouse.fami &&
+          !this.isNpcAbducted(x) && !x.isCauldron && this.getSectRank(x) !== 11 &&
+          !this.isEnemyOrCaptorFather(x.id, w) &&
+          !(x.enemyIds && x.enemyIds.indexOf(0) !== -1) && !(protag.enemyIds && protag.enemyIds.indexOf(x.id) !== -1);
+      }.bind(this)).slice(0, 2);
       for (var spI = 0; spI < sectPeers.length; spI++) {
         sectPeers[spI].love = clamp(sectPeers[spI].love + 10, 0, 100);
       }
@@ -7928,7 +8035,7 @@ window.XianApp = window.XianApp || {};
         return false;
       }
       if (this.isProtagRestricted(w) || this.isPostpartum(protag)) {
-        if (forceManual) this.emit("toast", "受困或產後靜養期間無法舉行開山收徒大典！");
+        if (forceManual) this.emit("toast", "受困或" + (protag.postpartumKind === "miscarriage" ? "小產" : "產後") + "靜養期間無法舉行開山收徒大典！");
         return false;
       }
       var curRank = this.getSectRank(protag);
@@ -8094,7 +8201,7 @@ window.XianApp = window.XianApp || {};
         return false;
       }
       if (this.isProtagRestricted(w) || this.isPostpartum(protag)) {
-        if (forceManual) this.emit("toast", "受困或產後靜養期間宗門暫緩徵召法旨。");
+        if (forceManual) this.emit("toast", "受困或" + (protag.postpartumKind === "miscarriage" ? "小產" : "產後") + "靜養期間宗門暫緩徵召法旨。");
         return false;
       }
       var curRank = this.getSectRank(protag);
@@ -11539,6 +11646,7 @@ window.XianApp = window.XianApp || {};
         personIds: [0, npc.id]
       });
       app.Audio.chime();
+      this.grantGuardianCharm(npc, "正室道侶", w);
       this.checkAchievements();
       this.emit("toast", "求婚成功！已與 " + npc.name + " 結為正室道侶！");
       if (this.promptGrandWeddingCeremony) this.promptGrandWeddingCeremony(npc.id);
@@ -12398,6 +12506,7 @@ window.XianApp = window.XianApp || {};
         return false;
       }
       w.imprisonedBy = captor.id;
+      this.resetCaptivitySearchState(w);
       w.action = { type: "act4", targetId: captor.id, progress: 0, maxProgress: 20, topId: captor.id, creampie: true };
       this.addLog(
         "【心魔囚禁】" + app.pLink(captor) + "見" + app.pLink(protag) + "欲離他而去，獨佔欲徹底失控，竟憑高絕武力將" + app.pLink(protag) + "帶回自己洞府囚禁起來！",
@@ -12424,6 +12533,7 @@ window.XianApp = window.XianApp || {};
         var rescueWins = hero.atk * (0.85 + Math.random() * 0.30) >= captor.atk;
         if (rescueWins) {
           w.imprisonedBy = null;
+          this.resetCaptivitySearchState(w);
           captor.atk = Math.max(1, Math.round(captor.atk * 0.4));
           captor.lust = Math.max(30, captor.lust - 35);
           this.addLog("【" + heroRel + "破陣營救】" + app.pLink(hero) + "打上洞府苦戰擊退" + cn + "，將" + pn + "從囚禁中強勢救出！", {
@@ -12445,6 +12555,7 @@ window.XianApp = window.XianApp || {};
       var chance = clamp((protag.atk >= captor.atk ? 0.85 : 0.38) + this.getManualLevel("qiankun", w) * 0.08, 0.1, 0.98);
       if (Math.random() < chance) {
         w.imprisonedBy = null;
+        this.resetCaptivitySearchState(w);
         captor.lust = Math.max(40, captor.lust - 30);
         if (protag.partnerId === captor.id) {
           protag.partnerId = null;
@@ -12460,9 +12571,10 @@ window.XianApp = window.XianApp || {};
         }
         this.setAction("journey");
       } else {
-        // Failed escape: obey postpartum guard; otherwise enforce full steamy 2P captive intimacy!
+        // Failed escape: obey postpartum/miscarriage guard; otherwise enforce full steamy 2P captive intimacy!
         if (this.isPostpartum(protag)) {
-          this.addLog(pn + "試圖從" + cn + "的囚禁中逃脫卻遭察覺攔回，對方忌憚你正處產後靜養期未敢強行採補，只冷著臉加派了禁制看守。", {
+          var restLblEsc = protag.postpartumKind === "miscarriage" ? "小產" : "產後";
+          this.addLog(pn + "試圖從" + cn + "的囚禁中逃脫卻遭察覺攔回，對方忌憚你正處" + restLblEsc + "靜養期未敢強行採補，只冷著臉加派了禁制看守。", {
             aboutProtag: true, highlight: "danger", personIds: [0, captor.id]
           });
           app.Audio.alert();
@@ -12520,6 +12632,7 @@ window.XianApp = window.XianApp || {};
             results: ["雙方突破機率 +10%", "雙修效率永久 +35%"],
             personIds: [0, npc.id]
           });
+          Engine.grantGuardianCharm(npc, "正室道侶", w);
           // Jealous admirers watch from afar (strictly exclude married-to-others, blood kin, minors, abducted & cauldrons!)
           var admirers = Engine.getStarredPersons().filter(function (x) {
             return x.id !== npc.id && x.live && !x.fly && x.age >= 16 && x.love >= 70 &&
@@ -19925,13 +20038,58 @@ window.XianApp = window.XianApp || {};
         });
         return false;
       }
+
+      // v85: High-realm Master / Spouse Guardian Sword-Intent Charm triggers automatically against abduction!
+      var shatteredCharmGiver = null;
+      if (w.guardianCharm && w.guardianCharm.uses > 0 && w.guardianCharm.giverId !== masterNpc.id) {
+        var chObj = w.guardianCharm;
+        var chGiver = this.getPerson(chObj.giverId);
+        w.guardianCharm = null;
+        if ((chObj.powerAtk || 0) * 0.92 >= masterNpc.atk) {
+          masterNpc.atk = Math.max(1, Math.round(masterNpc.atk * 0.50));
+          protag.atk = Math.max(1, Math.round(protag.atk * 0.72));
+          protag.meridianInjuryDays = Math.max(protag.meridianInjuryDays || 0, 8);
+          this.addMutualEnemy(protag, masterNpc);
+          if (chGiver && chGiver.live) this.addMutualEnemy(chGiver, masterNpc);
+          this.addLog(
+            "【護身底牌顯威 · 劍影護主！】危急關頭，" + chObj.giverRel + (chGiver ? app.pLink(chGiver) : chObj.giverName) +
+            "所賜本命護身玉符驟然碎裂，斬出凌厲無匹的神念劍影將意圖強擄你的" + app.pLink(masterNpc) + "當場斬傷逼退，並化清風送你平安遁回洞府（玉符耗盡、結成血仇）！",
+            { aboutProtag: true, highlight: "gold", personIds: chGiver ? [0, chGiver.id, masterNpc.id] : [0, masterNpc.id] }
+          );
+          this.addMemory({
+            type: "milestone",
+            title: "劍影護主 · " + chObj.giverName + "護身底牌破敵",
+            subtitle: "危難時刻神念斬敵，免遭生擒",
+            paragraphs: [masterNpc.name + "正欲對你種下鎖靈紋強擄回巢之際，貼身佩戴的" + chObj.giverRel + chObj.giverName + "本命劍意玉符轟然綻放萬丈神輝！一道宛如尊長親臨的劍影凌空斬下，硬生生將強敵震退吐血，化作遁光護送你逃出生天。"],
+            results: ["消耗護身玉符 ×1，成功免於淪為爐鼎", masterNpc.name + "遭神念劍影重創並結下血仇"],
+            personIds: chGiver ? [0, chGiver.id, masterNpc.id] : [0, masterNpc.id]
+          });
+          app.Audio.chime();
+          this.emit("toast", chObj.giverRel + " " + chObj.giverName + " 的護身玉符顯威斬退強敵，你平安脫險！");
+          this.emit("tick", w);
+          return false;
+        } else {
+          shatteredCharmGiver = chObj;
+        }
+      }
+
       w.cauldronMasterId = masterNpc.id;
       w.wasEverCauldron = true;
       w.cauldronCaptivityDays = 0;
       w.cauldronVigilance = 65;
+      this.resetCaptivitySearchState(w);
+      if (shatteredCharmGiver) {
+        w.captivitySearchStage = 2;
+        w.captivitySearchSummary = shatteredCharmGiver.giverRel + "「" + shatteredCharmGiver.giverName + "」已感應到護身玉符碎裂血訊，鎖定「" + masterNpc.name + "」敵巢並火速動員至親攻山救援！";
+        this.addLog(
+          "【護身玉符碎裂傳警】" + shatteredCharmGiver.giverRel + shatteredCharmGiver.giverName + "留下的護身玉符雖遭修為更高的" + app.pLink(masterNpc) +
+          "強行震碎，臨滅前仍替你抵去大半重創並立刻向對方傳出碎牌血訊！至親已第一時間鎖定敵巢方位火速趕來！",
+          { aboutProtag: true, highlight: "gold", personIds: [0, masterNpc.id] }
+        );
+      }
       if (!w.formerCaptorIds) w.formerCaptorIds = [];
       if (w.formerCaptorIds.indexOf(masterNpc.id) === -1) w.formerCaptorIds.push(masterNpc.id);
-      // v81: Capturing protagonist as a cauldron immediately establishes sworn enmity and revokes any romantic title
+      // v81/v85: Capturing protagonist as a cauldron immediately establishes sworn enmity and revokes any romantic title (and removes from concubineIds!)
       if (protag.partnerId === masterNpc.id) {
         protag.partnerId = null;
         masterNpc.partnerId = null;
@@ -19939,6 +20097,7 @@ window.XianApp = window.XianApp || {};
       }
       if (masterNpc.isConsortOfProtag) {
         masterNpc.isConsortOfProtag = false;
+        protag.concubineIds = (protag.concubineIds || []).filter(function (cid) { return cid !== masterNpc.id; });
         this.clearImmortalPalaceSeat(masterNpc);
       }
       masterNpc.guestUntilDay = 0;
@@ -20185,12 +20344,205 @@ window.XianApp = window.XianApp || {};
       return sceneC;
     },
 
+    // v85: Proactive Soul-Lamp & Kin/Master/Spouse/Consort/Disciple/Child Search & Coordinated Raid when Protagonist is Abducted or Imprisoned!
+    tickProtagCaptivitySearch: function (captor, daysHeld, mode, totalDays) {
+      var w = this.world;
+      var protag = w && w.protagonist;
+      if (!w || !protag || !protag.live || !captor || !captor.live) return false;
+      var isCauld = (mode === "cauldron");
+      var circle = this.getProtagConcernedCircle(captor.id, w);
+      var fighters = circle.fighters;
+      var youngKids = circle.youngKids;
+      var hasAny = fighters.length > 0 || youngKids.length > 0 || circle.hasSectBacker;
+
+      if (!hasAny) {
+        if (daysHeld === 6 && !w.captivitySearchSummary) {
+          w.captivitySearchSummary = "你孤身飄零九州，洞府外無人察覺你的失蹤，唯有隱忍蓄勢設法自救脫困。";
+          this.addLog("【音訊斷絕】你受困敵巢已逾數日，然你在修真界無至親靠山亦未結強援，外界竟無人察覺你失蹤，只能靠自己伺機突圍！", {
+            aboutProtag: true, highlight: "danger", personIds: [0, captor.id]
+          });
+        }
+        return false;
+      }
+
+      var stage1Day = isCauld ? 5 : 7;
+      var stage2Day = isCauld ? 10 : 13;
+      var stage3Start = isCauld ? 15 : 19;
+      var stage3Interval = isCauld ? 9 : 11;
+      // If a guardian charm shattered at capture (stage already 2), accelerate first raid to Day 9!
+      if (isCauld && (w.captivitySearchStage || 0) >= 2 && daysHeld < stage3Start) {
+        stage3Start = 9;
+      }
+
+      var topThree = fighters.slice(0, 3);
+      var teamText = topThree.map(function (e) { return e.relLabel + app.pLink(e.npc); }).join("、");
+      var teamPlain = topThree.map(function (e) { return e.relLabel + "「" + e.npc.name + "」"; }).join("、");
+      if (!teamText && circle.hasSectBacker) {
+        teamText = "「" + circle.sectName + "」執法堂長老";
+        teamPlain = "「" + circle.sectName + "」執法堂長老";
+      }
+      var leadKid = youngKids.length > 0 ? youngKids[0] : null;
+      var actorIds = [0, captor.id].concat(topThree.map(function (e) { return e.npc.id; })).concat(leadKid ? [leadKid.id] : []);
+
+      // Stage 1: Soul Lamp flickers / Children & Close Kin realize protagonist is missing!
+      if ((w.captivitySearchStage || 0) < 1 && daysHeld >= stage1Day) {
+        w.captivitySearchStage = 1;
+        var kidAlertTxt = leadKid
+          ? ("年幼的愛子" + app.pLink(leadKid) + "（" + leadKid.age + "歲）在洞府苦候數日不見爹爹歸來，驚見案頭本命玉牌明滅微裂，紅著眼眶捧著玉牌急奔主殿泣求尋人！")
+          : ("留守宗門命牌殿的本命魂燈忽爾劇烈搖曳明滅，傳訊玉簡更連日石沉大海！");
+        var searchersTxt = teamText || ("「" + circle.sectName + "」長老院");
+        w.captivitySearchSummary = (leadKid ? ("愛子「" + leadKid.name + "」報訊，") : "") + (teamPlain || circle.sectName) + "已察覺你本命魂燈異動失蹤，正四散放出靈鶴追查你的下落！";
+        this.addLog(
+          "【魂燈示警 · 至親驚覺失蹤】受困第 " + daysHeld + " 日，" + kidAlertTxt + searchersTxt + "得知" + app.pLink(protag) + "生死未卜神色大變，當即四散放出尋蹤靈鶴、催動血契與宗門秘術全九州尋訪你的蹤跡！",
+          { aboutProtag: true, highlight: "gold", personIds: actorIds }
+        );
+        return true;
+      }
+
+      // Stage 2: Clues converge on captor's lair; allies assemble & shake enemy perimeter!
+      if ((w.captivitySearchStage || 0) < 2 && daysHeld >= stage2Day) {
+        w.captivitySearchStage = 2;
+        var sectBackupTxt = circle.hasSectBacker ? ("，更已聯名稟明「" + circle.sectName + "」執法堂調派護法高手合圍助陣") : "";
+        if (isCauld) {
+          w.cauldronVigilance = Math.max(20, (w.cauldronVigilance || 65) - 10);
+        }
+        w.captivitySearchSummary = (teamPlain || circle.sectName) + "已鎖定你落入「" + captor.name + "」魔掌，正集結聯手籌備攻山破陣相救！";
+        this.addLog(
+          "【鎖定敵巢 · 至親集結】受困第 " + daysHeld + " 日，" + (teamText || ("「" + circle.sectName + "」執法堂")) + "憑殘留靈息與暗線抽絲剝繭，終於查出" + app.pLink(protag) + "正遭" + app.pLink(captor) + "軟禁於密室" + sectBackupTxt + "！敵巢外圍驟現暗探驚動巡守" + (isCauld ? "（敵修戒心 -10%）" : "") + "，強援破陣在即！",
+          { aboutProtag: true, highlight: "gold", personIds: actorIds }
+        );
+        return true;
+      }
+
+      // Stage 3: Coordinated Rescue Raid on Captor's Lair (repeats periodically until rescued!)
+      if (daysHeld >= stage3Start && (daysHeld - stage3Start) % stage3Interval === 0) {
+        w.captivitySearchStage = 3;
+        w.captivitySearchAttempts = (w.captivitySearchAttempts || 0) + 1;
+        var attemptNo = w.captivitySearchAttempts;
+
+        // Calculate combined rescue force power (lead + 0.72x helpers + formal sect backup + escalating break-array treasure after repeated raids)
+        var teamAtk = 0;
+        if (topThree.length > 0) {
+          teamAtk += (topThree[0].npc.atk || 50);
+          for (var hi = 1; hi < topThree.length; hi++) {
+            teamAtk += Math.round((topThree[hi].npc.atk || 50) * 0.72);
+          }
+        }
+        var sectElderAtk = 0;
+        if (circle.hasSectBacker) {
+          var pRankB = this.getSectRank ? this.getSectRank(protag) : 2;
+          sectElderAtk = Math.round(this.getMaxAtk(protag, w) * (0.95 + Math.min(8, pRankB) * 0.14));
+          teamAtk += sectElderAtk;
+        }
+        var escalationMult = attemptNo >= 3 ? (1 + (attemptNo - 2) * 0.22) : 1.0;
+        var strikeRoll = teamAtk * escalationMult * (0.86 + Math.random() * 0.34);
+        var rescueWon = strikeRoll >= captor.atk;
+        var forceDesc = teamText
+          ? (teamText + (circle.hasSectBacker ? ("聯手「" + circle.sectName + "」護法長老") : ""))
+          : ("「" + circle.sectName + "」執法長老率眾");
+
+        if (rescueWon) {
+          if (isCauld) {
+            w.cauldronMasterId = null;
+            w.cauldronVigilance = 0;
+            w.cauldronNextEscapeDay = 0;
+            this.addMutualEnemy(protag, captor);
+            if (!w.formerCaptorIds) w.formerCaptorIds = [];
+            if (w.formerCaptorIds.indexOf(captor.id) === -1) w.formerCaptorIds.push(captor.id);
+          } else {
+            w.imprisonedBy = null;
+            captor.lust = Math.max(30, (captor.lust || 60) - 38);
+          }
+          captor.atk = Math.max(1, Math.round(captor.atk * 0.35));
+          for (var ri = 0; ri < topThree.length; ri++) {
+            this.adjustLove(topThree[ri].npc, 10);
+            topThree[ri].npc.lastContactDay = totalDays;
+            if (isCauld) this.addMutualEnemy(topThree[ri].npc, captor);
+          }
+          if (leadKid) {
+            this.adjustLove(leadKid, 12);
+            leadKid.lastContactDay = totalDays;
+          }
+          var savedDays = daysHeld;
+          this.resetCaptivitySearchState(w);
+          this.setAction("journey");
+
+          var reunionKidLine = leadKid
+            ? ("回到洞府後，苦等多日的愛子" + app.pLink(leadKid) + "瞬間撲進你懷裡抱緊腰身泣不成聲，連呼再也不放爹爹獨行。")
+            : ("劫後餘生，眾人紅著眼眶將虛弱的你緊緊護在身後，一路護送安返洞府。");
+          this.addLog(
+            "【主動尋蹤 · 至親破陣救主！】察覺你失蹤受困第 " + savedDays + " 日，" + forceDesc + "殺至" + app.pLink(captor) + "老巢轟碎護府禁陣，合力重創敵酋將" + app.pLink(protag) + "強勢救出（參戰至親好感 +10）！" + reunionKidLine,
+            { aboutProtag: true, highlight: "pink", personIds: actorIds }
+          );
+          this.addMemory({
+            type: "milestone",
+            title: "魂燈引路 · 至親攻山救歸",
+            subtitle: "失蹤第 " + savedDays + " 日 · 主動尋蹤破陣重逢",
+            paragraphs: [
+              "受困敵巢第 " + savedDays + " 日，密室之外忽傳驚天劍鳴與破陣轟響！察覺你本命魂燈異動失蹤的" + (teamPlain || circle.sectName) + (circle.hasSectBacker ? ("與" + circle.sectName + "護法強者") : "") + "循線殺至，以雷霆之勢震碎禁室大陣、重創" + captor.name + "。",
+              "鎖靈玄鏈應聲寸斷的一刻，他們急步上前扶住傷痕累累的你、以靈氣細細護脈。" + (leadKid ? ("歸府之後，年幼愛子" + leadKid.name + "死死抱住你哭紅了眼，這份血脈與道心羈絆令你倍覺溫暖。") : "你深深望進他們焦急又慶幸的雙眸，方知仙途雖酷，身後終有人為你踏碎險阻而來。")
+            ],
+            results: ["外界至親主動尋蹤並攻山救出你", captor.name + "遭聯軍重創" + (isCauld ? "並與諸至親結成血仇" : "，囚禁解除"), "參戰至親好感 +10" + (leadKid ? (" · 愛子" + leadKid.name + "好感 +12") : "")],
+            personIds: actorIds
+          });
+          app.Audio.heart();
+          this.emit("toast", "大喜！" + (teamPlain || circle.sectName) + "主動尋蹤攻破敵巢，成功救出你！");
+          this.emit("tick", w);
+          return true;
+        } else {
+          // Raid temporarily repelled, BUT weakens captor's outer array & creates a real inside-outside breakout window!
+          captor.atk = Math.max(1, Math.round(captor.atk * 0.82));
+          for (var fi = 0; fi < topThree.length; fi++) {
+            topThree[fi].npc.atk = Math.max(1, Math.round(topThree[fi].npc.atk * 0.68));
+            this.adjustLove(topThree[fi].npc, 3);
+          }
+          var breakWindowMsg = "";
+          if (isCauld) {
+            w.cauldronVigilance = Math.max(15, (w.cauldronVigilance || 65) - 20);
+            w.cauldronNextEscapeDay = totalDays; // Immediate inside-outside breakout chance!
+            breakWindowMsg = "然外圍護陣已遭震裂（敵修戒心大降 -20%，「強行破陣逃離」冷卻歸零，可立刻趁亂裡應外合突圍！）";
+          } else {
+            if (w.action && w.action.type === "act4") {
+              w.action.progress = Math.min(w.action.maxProgress - 1, (w.action.progress || 0) + Math.ceil((w.action.maxProgress || 20) * 0.55));
+            }
+            breakWindowMsg = "然洞府禁制已遭震鬆（逃脫進度大增，外界至親休整數日後將再度攻山！）";
+          }
+          w.captivitySearchSummary = (teamPlain || circle.sectName) + "第 " + attemptNo + " 次強攻敵巢雖暫遭禁陣阻截，已震鬆敵陣助你脫逃，數日後將捲土重來！";
+          this.addLog(
+            "【至親強攻敵巢 · 震裂外陣】" + forceDesc + "第 " + attemptNo + " 次殺上" + app.pLink(captor) + "老巢營救" + app.pLink(protag) + "，激戰後不敵森嚴大陣負傷暫退；" + breakWindowMsg,
+            { aboutProtag: true, highlight: "gold", personIds: actorIds }
+          );
+          app.Audio.alert();
+          this.emit("toast", "外界至親強攻敵巢震鬆禁制！" + (isCauld ? "敵戒心 -20%，你可趁亂「強行破陣逃離」！" : "外界至親數日後將再度攻山救你！"));
+          this.emit("tick", w);
+          return true;
+        }
+      }
+      return false;
+    },
+
+    // v85: Independent daily soft-imprisonment tracker so days & kin rescue work even when choosing act2 (dual cultivation stall)
+    tickProtagImprisonment: function (totalDays) {
+      var w = this.world;
+      if (!w || w.imprisonedBy === null) return;
+      var captor = this.getPerson(w.imprisonedBy);
+      if (!captor || !captor.live || captor.fly) {
+        w.imprisonedBy = null;
+        this.resetCaptivitySearchState(w);
+        this.setAction("journey");
+        return;
+      }
+      w.imprisonedDays = (w.imprisonedDays || 0) + 1;
+      this.tickProtagCaptivitySearch(captor, w.imprisonedDays, "imprisoned", totalDays);
+    },
+
     tickProtagAsCauldron: function (totalDays) {
       var w = this.world;
       var protag = w && w.protagonist;
       var master = this.getPerson(w.cauldronMasterId);
       if (!master || !master.live || master.fly) {
         w.cauldronMasterId = null;
+        this.resetCaptivitySearchState(w);
         this.addLog("【鎖鏈崩碎】看押你的" + (master ? master.name : "強敵") + "已不在人世，禁制自行瓦解，你趁機逃回自由之身！", {
           aboutProtag: true, highlight: "gold", personIds: [0]
         });
@@ -20207,6 +20559,9 @@ window.XianApp = window.XianApp || {};
           aboutProtag: true, highlight: "gold", personIds: [0, master.id]
         });
       }
+      // v85: Proactive outside search & coordinated rescue by spouse, consorts, master, disciples, children & sect enforcers!
+      this.tickProtagCaptivitySearch(master, w.cauldronCaptivityDays, "cauldron", totalDays);
+      if (w.cauldronMasterId === null) return;
       // Every 6 days in captivity, master forcibly extracts protagonist with full steamy 2P/NP scene & physiology!
       if (w.cauldronCaptivityDays % 6 === 0) {
         this.runCaptiveProtagExtraction(master, "periodic", false);
@@ -20276,6 +20631,7 @@ window.XianApp = window.XianApp || {};
           w.cauldronMasterId = null;
           w.cauldronVigilance = 0;
           w.cauldronNextEscapeDay = 0;
+          this.resetCaptivitySearchState(w);
           this.addMutualEnemy(protag, master);
           if (!w.formerCaptorIds) w.formerCaptorIds = [];
           if (w.formerCaptorIds.indexOf(master.id) === -1) w.formerCaptorIds.push(master.id);
@@ -20297,7 +20653,8 @@ window.XianApp = window.XianApp || {};
             this.runCaptiveProtagExtraction(master, "punish", false);
             this.emit("toast", "破陣失敗！戒備升至 " + w.cauldronVigilance + "%、鎖鏈加固封禁 15 日並遭押回強行採補！");
           } else {
-            this.addLog("【破陣受挫】" + pn + "產後元氣未復衝陣失利，遭" + mn + "重新封回靜室並加固禁制 15 日（所幸對方忌憚產後氣虛未加行採補）。", {
+            var restCauldLbl = protag.postpartumKind === "miscarriage" ? "小產" : "產後";
+            this.addLog("【破陣受挫】" + pn + restCauldLbl + "元氣未復衝陣失利，遭" + mn + "重新封回靜室並加固禁制 15 日（所幸對方忌憚" + restCauldLbl + "氣虛未加行採補）。", {
               aboutProtag: true, highlight: "danger", personIds: [0, master.id]
             });
             this.emit("toast", "破陣失敗！戒備升至 " + w.cauldronVigilance + "%、鎖鏈加固封禁 15 日！");
@@ -20330,9 +20687,10 @@ window.XianApp = window.XianApp || {};
         this.emit("tick", w);
         return true;
       } else if (actionKind === "seduce") {
-        // v17/v23: Protagonist actively seduces captor via long-form intimate scene (random style/prop + full pregnancy awareness)
+        // v17/v23/v85: Protagonist actively seduces captor via long-form intimate scene (random style/prop + full pregnancy awareness)
         if (this.isPostpartum(protag)) {
-          this.emit("toast", "你正處於產後 30 日靜養保護期，暫不可行委身誘惑！");
+          var restSedLbl = protag.postpartumKind === "miscarriage" ? "小產 15 日" : "產後 30 日";
+          this.emit("toast", "你正處於" + restSedLbl + "靜養保護期，暫不可行委身誘惑！");
           return false;
         }
         var sedOpt = this.resolveIntimateOptions({ style: "random", artifactId: "random", venue: "dungeon" }, w);
@@ -20408,6 +20766,7 @@ window.XianApp = window.XianApp || {};
                 onPick: function () {
                   w.cauldronMasterId = null;
                   w.cauldronVigilance = 0;
+                  Engine.resetCaptivitySearchState(w);
                   Engine.removeMutualEnemy(protag, master);
                   if (w.formerCaptorIds) {
                     var fci = w.formerCaptorIds.indexOf(master.id);
@@ -20430,6 +20789,7 @@ window.XianApp = window.XianApp || {};
                 onPick: function () {
                   w.cauldronMasterId = null;
                   w.cauldronVigilance = 0;
+                  Engine.resetCaptivitySearchState(w);
                   w.money += 500;
                   Engine.addMutualEnemy(protag, master);
                   if (!w.formerCaptorIds) w.formerCaptorIds = [];
@@ -20473,6 +20833,7 @@ window.XianApp = window.XianApp || {};
         w.cauldronMasterId = null;
         w.cauldronVigilance = 0;
         w.cauldronNextEscapeDay = 0;
+        this.resetCaptivitySearchState(w);
         this.addMutualEnemy(protag, master);
         if (!w.formerCaptorIds) w.formerCaptorIds = [];
         if (w.formerCaptorIds.indexOf(master.id) === -1) w.formerCaptorIds.push(master.id);
@@ -20502,6 +20863,7 @@ window.XianApp = window.XianApp || {};
           w.cauldronMasterId = null;
           w.cauldronVigilance = 0;
           w.cauldronNextEscapeDay = 0;
+          this.resetCaptivitySearchState(w);
           this.addMutualEnemy(protag, master);
           if (!w.formerCaptorIds) w.formerCaptorIds = [];
           if (w.formerCaptorIds.indexOf(master.id) === -1) w.formerCaptorIds.push(master.id);
@@ -22631,6 +22993,7 @@ window.XianApp = window.XianApp || {};
           personIds: [0, npc.id]
         });
         app.Audio.chime();
+        Engine.grantGuardianCharm(npc, "恩重尊師", w);
         Engine.checkAchievements();
         Engine.emit("toast", "拜師成功！" + npc.name + " 已正式收你為入室弟子！");
       };
@@ -25924,6 +26287,7 @@ window.XianApp = window.XianApp || {};
       if (win) {
         w.cauldronMasterId = null;
         w.cauldronVigilance = 0;
+        this.resetCaptivitySearchState(w);
         master.atk = Math.max(1, Math.round(master.atk * 0.35));
         sp.love = clamp(sp.love + 10, 0, 100);
         this.setAction("journey");
@@ -29593,8 +29957,8 @@ window.XianApp = window.XianApp || {};
             });
             return;
           }
-          // Proactive remote gift delivery (ONLY when NPC is NOT currently residing/staying in Cave Abode, with 60-day per-NPC cooldown!)
-          if (!isAtAbodeNow && curDayNow >= (adm.lastProactiveGiftDay || -999) + 60) {
+          // Proactive remote gift delivery (ONLY when protagonist is free & NPC is NOT currently residing/staying in Cave Abode, with 60-day per-NPC cooldown!)
+          if (!this.isProtagRestricted(w) && !isAtAbodeNow && curDayNow >= (adm.lastProactiveGiftDay || -999) + 60) {
             var giftRoll = randInt(0, 2);
             var giftTxt = "";
             if (giftRoll === 0) {
@@ -29623,7 +29987,8 @@ window.XianApp = window.XianApp || {};
 
       // 10. Signature Drama Arcs (Amnesia / Stand-in Romance / Demon Raid / Harem / Neglected Lover)
       if (r < 0.91) {
-        var canAmnesiaA = !protag.fly && !w.inImmortalRealm && !this.isNpcAbducted(a) && !a.isCauldron &&
+        var canAmnesiaA = !protag.fly && !w.inImmortalRealm && !this.isProtagRestricted(w) && !this.isNpcAbducted(a) && !a.isCauldron &&
+          this.getSectRank(a) !== 11 &&
           !this.isBloodKin(protag, a) && !this.isMarriedToOther(a) && !a.blessedMarriage &&
           (a.enemyIds || []).indexOf(0) === -1 && (protag.enemyIds || []).indexOf(a.id) === -1 &&
           curDayAuto >= (a.resentmentUntilDay || 0);
@@ -29660,9 +30025,10 @@ window.XianApp = window.XianApp || {};
             }
           }
         }
-      } else if (r < 0.95 && !protag.fly && !w.inImmortalRealm && protag.partnerId !== null && !this.isProtagRestricted(w) && !this.isLatePregnant(protag) && !this.isPostpartum(protag)) {
+      } else if (r < 0.95 && !protag.fly && !w.inImmortalRealm && !this.getDestinyConfig(w).pureLoveOnly && protag.partnerId !== null && !this.isProtagRestricted(w) && !this.isLatePregnant(protag) && !this.isPostpartum(protag)) {
         var demonLovers = this.getStarredPersons().filter(function (x) {
           return x.fami === 20 && x.id !== protag.partnerId && x.live && !x.fly && x.love >= 65 && x.lust >= 75 &&
+            this.getSectRank(x) !== 11 &&
             !this.isMarriedToOther(x) && !x.blessedMarriage && !this.isNpcAbducted(x) && !x.isCauldron && !this.isBloodKin(protag, x);
         }.bind(this));
         var curPartner = this.getPerson(protag.partnerId);
@@ -29711,7 +30077,8 @@ window.XianApp = window.XianApp || {};
                     if (ppNight) {
                       Engine.adjustLove(pA, 5); Engine.adjustLove(pB, 5);
                       protag.exp = Math.min(Engine.getMaxExp(protag), protag.exp + Math.round(Engine.getMaxExp(protag) * 0.08));
-                      Engine.addLog("【後宮溫情】因尚在產後靜養期，" + app.pLink(protag) + "笑著將" + app.pLink(pA) + "與" + app.pLink(pB) + "一併留於寢殿共品靈湯談笑至深夜，醋意盡消！", {
+                      var ppNightKind = (protag.postpartumKind === "miscarriage" || pA.postpartumKind === "miscarriage" || pB.postpartumKind === "miscarriage") ? "小產" : "產後";
+                      Engine.addLog("【後宮溫情】因尚在" + ppNightKind + "靜養期，" + app.pLink(protag) + "笑著將" + app.pLink(pA) + "與" + app.pLink(pB) + "一併留於寢殿共品靈湯談笑至深夜，醋意盡消！", {
                         aboutProtag: true, highlight: "pink", personIds: [0, pA.id, pB.id]
                       });
                     } else if (Engine.runHaremDirectGroupIntimacy) {
@@ -29757,10 +30124,12 @@ window.XianApp = window.XianApp || {};
           return;
         }
         var totalDaysNow = this.getTotalDays(w);
-        // Exclude married Dao Partner (partnerId === 0), Consorts, permanent Abode residents, blood kin, abducted, cauldrons & resentful NPCs!
-        var neglected = this.getStarredPersons().filter(function (x) {
+        var isPureNeglect = !!(this.getDestinyConfig(w).pureLoveOnly && protag.partnerId !== null);
+        // Exclude married Dao Partner (partnerId === 0), Consorts, permanent Abode residents, Rank 11 ancestors, amnesia, blood kin, abducted, cauldrons, resentful & pure-love third parties!
+        var neglected = isPureNeglect ? [] : this.getStarredPersons().filter(function (x) {
           return x.live && !x.fly && x.age >= 16 && x.love >= 65 && (totalDaysNow - (x.lastContactDay || 0)) >= 45 &&
             x.partnerId !== 0 && !x.isConsortOfProtag && !this.isAbodePermanentResident(x, w) &&
+            this.getSectRank(x) !== 11 && !x.amnesia &&
             !x.specialType && !this.isBloodKin(protag, x) && !this.isMarriedToOther(x) && !x.blessedMarriage &&
             !this.isNpcAbducted(x) && !x.isCauldron &&
             totalDaysNow >= (x.neglectCooldownDay || 0) && totalDaysNow >= (x.resentmentUntilDay || 0);
@@ -29817,8 +30186,10 @@ window.XianApp = window.XianApp || {};
           });
           return;
         }
-        var starred = (!protag.fly && !w.inImmortalRealm) ? this.getStarredPersons().filter(function (x) {
+        var starred = (!protag.fly && !w.inImmortalRealm && !this.isProtagRestricted(w)) ? this.getStarredPersons().filter(function (x) {
           return x.live && !x.fly && x.love >= 40 && !this.isMarriedToOther(x) && !x.blessedMarriage &&
+            this.getSectRank(x) !== 11 && !x.amnesia &&
+            (!isPureNeglect || x.partnerId === 0) &&
             !this.isBloodKin(protag, x) && !this.isNpcAbducted(x) && !x.isCauldron &&
             !this.isAbodePermanentResident(x, w) && !this.isAbodeGuest(x, w) &&
             (x.enemyIds || []).indexOf(0) === -1 && (protag.enemyIds || []).indexOf(x.id) === -1 &&
@@ -40264,6 +40635,12 @@ window.XianApp = window.XianApp || {};
           return true;
         });
       }
+      if (parsed.captivitySearchStage === undefined) parsed.captivitySearchStage = 0;
+      if (parsed.captivitySearchSummary === undefined) parsed.captivitySearchSummary = "";
+      if (parsed.captivitySearchAttempts === undefined) parsed.captivitySearchAttempts = 0;
+      if (parsed.imprisonedDays === undefined) parsed.imprisonedDays = 0;
+      if (parsed.guardianCharm === undefined) parsed.guardianCharm = null;
+      if (parsed.lastKinVisitHealDay === undefined) parsed.lastKinVisitHealDay = -999;
       this.syncCustomSectRegistry(parsed);
       return parsed;
     },
