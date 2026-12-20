@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0d131a" />
   <title>修煉手札 · 仙族傳承（全男古風離線版）</title>
   <link rel="manifest" href="manifest.json" />
-  <link rel="stylesheet" href="css/style.css?v=1.09" />
+  <link rel="stylesheet" href="css/style.css?v=1.10" />
 </head>
 <body>
   <!-- Subtle ambient backdrop & gentle falling petals canvas -->
@@ -17,7 +17,7 @@
   <div id="screen-start" class="screen active">
     <div class="start-shell">
       <div class="start-header">
-        <div class="brand-crest">仙途手札 · 家族傳承全男修仙養成離線版 v1.09</div>
+        <div class="brand-crest">仙途手札 · 家族傳承全男修仙養成離線版 v1.10</div>
         <h1>修煉手札 · 仙族傳承</h1>
         <p class="start-sub">全男修仙世家養成 · 主角飛升後永列先祖並由孩子接棒續寫千秋 · 厚塗古風立繪離線暢玩</p>
       </div>
@@ -139,7 +139,7 @@
       <div class="topbar-left">
         <div class="topbar-status-row">
           <span class="game-title desktop-only">仙族手札</span>
-          <span class="pill-muted topbar-ver" style="font-size:11px;opacity:0.85;" title="當前已載入版本（若低於最新可至設定點強制更新版本）">v1.09</span>
+          <span class="pill-muted topbar-ver" style="font-size:11px;opacity:0.85;" title="當前已載入版本（若低於最新可至設定點強制更新版本）">v1.10</span>
           <button type="button" id="hud-clan-badge" class="era-pill hud-clan-pill" title="點擊開啟家族傳承殿堂">徐氏仙族 · 第 1 代</button>
           <span id="hud-reincarnation" class="pill-muted desktop-only">第 1 世</span>
           <div class="date-box">
@@ -165,7 +165,7 @@
 
       <div class="topbar-right">
         <button type="button" id="hud-bt-alert" class="btn-bt-alert hidden" title="靈氣已圓滿，點擊立刻突破！">靈氣圓滿 · 可突破</button>
-        <div class="resource-chip" title="修真界通用貨幣，可在道具坊市購買丹藥與法寶">
+        <div class="resource-chip res-clickable" id="hud-money-chip" title="修真界通用貨幣，點擊開啟道具與坊市購買丹藥與法寶">
           <span class="res-label">靈石</span>
           <strong id="hud-money">400</strong>
         </div>
@@ -173,8 +173,11 @@
           <span class="res-label">陽氣</span>
           <strong id="hud-yang">3</strong>
         </div>
-        <button type="button" id="btn-mob-top-slips" class="btn-nav nav-social mobile-only has-dot" title="開啟紅塵傳訊玉簡">玉簡<span id="mob-top-slip-badge" class="nav-count-badge hidden">0</span></button>
-        <button type="button" id="btn-mob-top-hub" class="btn-nav nav-core mobile-only has-dot" title="開啟全功能分類目錄">總覽<span id="mob-top-hub-dot" class="nav-dot hidden"></span></button>
+        <div class="mob-top-actions mobile-only">
+          <button type="button" id="btn-mob-top-items" class="btn-nav nav-core" title="開啟儲物袋、丹藥法寶與坊市交易">道具</button>
+          <button type="button" id="btn-mob-top-slips" class="btn-nav nav-social has-dot" title="開啟紅塵傳訊玉簡">玉簡<span id="mob-top-slip-badge" class="nav-count-badge hidden">0</span></button>
+          <button type="button" id="btn-mob-top-hub" class="btn-nav nav-sys has-dot" title="開啟全功能分類目錄">總覽<span id="mob-top-hub-dot" class="nav-dot hidden"></span></button>
+        </div>
         <nav class="sys-nav" aria-label="主要功能選單">
           <span class="nav-group">
             <button type="button" id="nav-clan" class="btn-nav nav-core btn-nav-clan has-dot" title="仙族品階、飛升先祖殿、世代族譜、立嗣培養與鎮族至寶">家族<span id="dot-clan" class="nav-dot hidden"></span></button>
@@ -254,9 +257,11 @@
         <!-- Mobile Quick Action Strip (Always Reachable Without Scrolling on Phones) -->
         <div id="mobile-quick-bar" class="mobile-quick-bar">
           <button type="button" id="btn-mob-breakthrough" class="btn btn-gold btn-sm hidden">靈氣圓滿 · 立刻突破</button>
-          <button type="button" id="btn-mob-clan" class="btn-act btn-act-highlight">家族傳承</button>
-          <button type="button" id="btn-mob-explore" class="btn-act">探索推進</button>
+          <button type="button" id="btn-mob-items" class="btn-act btn-act-highlight">道具坊市</button>
+          <button type="button" id="btn-mob-abode" class="btn-act has-dot">洞府大殿<span id="mob-abode-dot" class="nav-dot hidden"></span></button>
+          <button type="button" id="btn-mob-exp" class="btn-act">秘境歷練</button>
           <button type="button" id="btn-mob-sect" class="btn-act has-dot">宗門堂署<span id="mob-q-sect-dot" class="nav-dot hidden"></span></button>
+          <button type="button" id="btn-mob-explore" class="btn-act">探索推進</button>
           <button type="button" id="btn-mob-slips" class="btn-act has-dot">紅塵玉簡<span id="mob-q-slip-badge" class="nav-count-badge hidden">0</span></button>
         </div>
 
@@ -555,7 +560,7 @@
   <script src="js/audio.js?v=1.08"></script>
   <script src="js/events.js?v=1.08"></script>
   <script src="js/engine.js?v=1.08"></script>
-  <script src="js/ui.js?v=1.09"></script>
+  <script src="js/ui.js?v=1.10"></script>
   <script>
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.protocol === "http:")) {
       window.addEventListener("load", function () {

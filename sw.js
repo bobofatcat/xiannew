@@ -1,17 +1,17 @@
-/* Offline PWA Service Worker for Xianxia Cultivation Sim (v1.09 - Responsive Topbar & Time Controls + Full Offline Cache) */
-var CACHE_NAME = "xian-sim-v1.09-cache";
+/* Offline PWA Service Worker for Xianxia Cultivation Sim (v1.10 - Mobile Topbar Items & Quick Bar + Full Offline Cache) */
+var CACHE_NAME = "xian-sim-v1.10-cache";
 var CORE_ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./css/style.css?v=1.09",
+  "./css/style.css?v=1.10",
   "./js/names.js?v=1.08",
   "./js/data.js?v=1.08",
   "./js/portraits.js?v=1.08",
   "./js/audio.js?v=1.08",
   "./js/events.js?v=1.08",
   "./js/engine.js?v=1.08",
-  "./js/ui.js?v=1.09",
+  "./js/ui.js?v=1.10",
   "./assets/scenes/cg_alliance_realm.jpg",
   "./assets/scenes/cg_ambush_scheme.jpg",
   "./assets/scenes/cg_ancient_skeleton.jpg",
