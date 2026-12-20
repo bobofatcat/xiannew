@@ -1511,7 +1511,7 @@ window.XianApp = window.XianApp || {};
 
     var statusBanner =
       '<div class="hub-status-strip">' +
-        '<div><strong class="accent-gold">修煉手札 · 仙族傳承 v101 · 第 ' + (w.generation || 1) + ' 代</strong> · ' + escHtml(E.getDateStr(w)) + '</div>' +
+        '<div><strong class="accent-gold">修煉手札 · 仙族傳承 v102 · 第 ' + (w.generation || 1) + ' 代</strong> · ' + escHtml(E.getDateStr(w)) + '</div>' +
         '<div class="muted" style="margin-top:4px;">天象：<strong>' + escHtml(era.name) + '</strong> ｜ 天命：<strong>' + escHtml(dCfg.name) + '</strong> ｜ 丹毒 <strong class="' + (toxNow >= 40 ? "accent-red" : "") + '">' + toxNow + '</strong> · 心魔 <strong class="' + (hdNow >= 55 ? "accent-red" : "") + '">' + hdNow + '</strong> · 通緝 <strong class="' + (wantNow >= 40 ? "accent-red" : "") + '">' + wantNow + '</strong></div>' +
       "</div>";
 
@@ -7792,7 +7792,7 @@ window.XianApp = window.XianApp || {};
       "</div>" +
 
       '<div class="profile-section" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">' +
-        '<span class="muted">當前第 ' + w.reincarnation + ' 世 · 第 ' + (w.generation || 1) + ' 代 · 全離線單機版 <strong class="accent-gold">v101</strong></span>' +
+        '<span class="muted">當前第 ' + w.reincarnation + ' 世 · 第 ' + (w.generation || 1) + ' 代 · 全離線單機版 <strong class="accent-gold">v102</strong></span>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
           '<button type="button" class="btn btn-outline btn-sm" id="cfg-force-update" title="清除瀏覽器舊離線快取並重載最新版（完整保留全部存檔）">強制更新版本（清快取·留存檔）</button>' +
           '<button type="button" class="btn btn-outline" id="cfg-back-title">返回標題</button>' +
@@ -9390,6 +9390,7 @@ window.XianApp = window.XianApp || {};
 
       var immDualBtn = ev.target.closest("[data-immortal-dual]");
       if (immDualBtn) {
+        if (!E.world || !E.world.protagonist || !E.world.protagonist.live || E.world.gameEnded) return;
         var idPid = parseInt(immDualBtn.getAttribute("data-immortal-dual"), 10);
         var idTarget = E.getPerson(idPid);
         if (!idTarget || (E.isBloodKin && E.isBloodKin(E.world.protagonist, idTarget)) || E.isMarriedToOther(idTarget) || idTarget.blessedMarriage || (idTarget.enemyIds && idTarget.enemyIds.indexOf(0) !== -1)) {
@@ -10110,6 +10111,7 @@ window.XianApp = window.XianApp || {};
         return;
       }
       if (ev.target.id === "btn-export-bio") {
+        if (!E.world || !E.world.protagonist) return;
         var bioTxt = E.buildBiographyText ? E.buildBiographyText(E.world) : "";
         if (bioTxt) {
           downloadTextFile("浮生仙途傳記_" + (E.world.protagonist.name || "主角") + "_第" + E.world.year + "年.txt", bioTxt);
