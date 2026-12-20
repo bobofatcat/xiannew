@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0d131a" />
   <title>修煉手札 · 仙族傳承（全男古風離線版）</title>
   <link rel="manifest" href="manifest.json" />
-  <link rel="stylesheet" href="css/style.css?v=1.10" />
+  <link rel="stylesheet" href="css/style.css?v=1.12" />
 </head>
 <body>
   <!-- Subtle ambient backdrop & gentle falling petals canvas -->
@@ -17,7 +17,7 @@
   <div id="screen-start" class="screen active">
     <div class="start-shell">
       <div class="start-header">
-        <div class="brand-crest">仙途手札 · 家族傳承全男修仙養成離線版 v1.10</div>
+        <div class="brand-crest">仙途手札 · 家族傳承全男修仙養成離線版 v1.12</div>
         <h1>修煉手札 · 仙族傳承</h1>
         <p class="start-sub">全男修仙世家養成 · 主角飛升後永列先祖並由孩子接棒續寫千秋 · 厚塗古風立繪離線暢玩</p>
       </div>
@@ -26,7 +26,7 @@
         <!-- Left: Portrait selector -->
         <div class="start-portrait-col">
           <div class="portrait-stage">
-            <img id="start-preview-img" src="assets/portraits/protag_1.jpg?v=1.08" alt="主角容貌預覽" />
+            <img id="start-preview-img" src="assets/portraits/protag_1.jpg?v=1.12" alt="主角容貌預覽" />
             <div class="portrait-frame-corner tl"></div>
             <div class="portrait-frame-corner tr"></div>
             <div class="portrait-frame-corner bl"></div>
@@ -139,7 +139,7 @@
       <div class="topbar-left">
         <div class="topbar-status-row">
           <span class="game-title desktop-only">仙族手札</span>
-          <span class="pill-muted topbar-ver" style="font-size:11px;opacity:0.85;" title="當前已載入版本（若低於最新可至設定點強制更新版本）">v1.10</span>
+          <span class="pill-muted topbar-ver" style="font-size:11px;opacity:0.85;" title="當前已載入版本（若低於最新可至設定點強制更新版本）">v1.12</span>
           <button type="button" id="hud-clan-badge" class="era-pill hud-clan-pill" title="點擊開啟家族傳承殿堂">徐氏仙族 · 第 1 代</button>
           <span id="hud-reincarnation" class="pill-muted desktop-only">第 1 世</span>
           <div class="date-box">
@@ -211,7 +211,7 @@
       <section id="panel-left" class="panel panel-left mobile-active">
         <div class="protag-header" id="protag-profile-trigger" title="點擊查看自身詳細資訊與裝備">
           <div class="protag-avatar-wrap">
-            <img id="hud-protag-img" src="assets/portraits/protag_1.jpg?v=1.08" alt="主角頭像" />
+            <img id="hud-protag-img" src="assets/portraits/protag_1.jpg?v=1.12" alt="主角頭像" />
           </div>
           <div class="protag-meta">
             <div class="name-line">
@@ -324,6 +324,7 @@
               <div id="hud-lvupd-wrap" class="hidden">渡劫死亡 <strong id="hud-lvupd" class="accent-red">0%</strong></div>
             </div>
             <div class="bt-btns">
+              <button type="button" id="btn-temper-foundation" class="btn-xs hidden" title="靈氣圓滿時壓境打磨道基（每重境界可凝練一次：突破 +6%、渡劫致死 -4%、道心 +4、心魔 -5，不耗靈石）">打磨道基</button>
               <button type="button" id="btn-yang-lvup" class="btn-xs" title="消耗1點陽氣提升5%突破機率">+陽氣5%</button>
               <button type="button" id="btn-breakthrough" class="btn btn-gold btn-sm" disabled>突破</button>
             </div>
@@ -553,14 +554,14 @@
   <!-- Toast Stack -->
   <div id="toast-container" class="toast-container"></div>
 
-  <!-- Classic script loading (100% file:// offline compatible, zero CORS errors; cache-busted via ?v=1.08!) -->
-  <script src="js/names.js?v=1.08"></script>
-  <script src="js/data.js?v=1.08"></script>
-  <script src="js/portraits.js?v=1.08"></script>
-  <script src="js/audio.js?v=1.08"></script>
-  <script src="js/events.js?v=1.08"></script>
-  <script src="js/engine.js?v=1.08"></script>
-  <script src="js/ui.js?v=1.10"></script>
+  <!-- Classic script loading (100% file:// offline compatible, zero CORS errors; cache-busted via ?v=1.12!) -->
+  <script src="js/names.js?v=1.12"></script>
+  <script src="js/data.js?v=1.12"></script>
+  <script src="js/portraits.js?v=1.12"></script>
+  <script src="js/audio.js?v=1.12"></script>
+  <script src="js/events.js?v=1.12"></script>
+  <script src="js/engine.js?v=1.12"></script>
+  <script src="js/ui.js?v=1.12"></script>
   <script>
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.protocol === "http:")) {
       window.addEventListener("load", function () {

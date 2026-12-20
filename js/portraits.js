@@ -1,17 +1,17 @@
-/* Portrait registry for Xianxia Cultivation Sim (279 active portraits across all 12 factions, protagonist & dynasty stages):
+/* Portrait registry for Xianxia Cultivation Sim (291 active portraits across all 12 factions, protagonist & dynasty stages):
  * 4 exclusive Hehuan protagonist portraits + 4 Custom Sect Founding Sovereign protagonist portraits +
  * 10 exclusive protagonist-child portraits + 20 heterochromia bloodline child portraits +
- * 8 toddler + 8 young kid + 12 teen youth + 170 formal sect faces (10x17) + 17 rogue faces + 3 custom sect faces +
+ * 8 toddler + 8 young kid + 12 teen youth + 170 formal sect faces (10x17) + 17 rogue faces + 15 custom sect faces +
  * 3 special spirits + 8 Immortal Sovereign + 6 Grand Ancestor + 6 Fated Prodigy portraits. */
 window.XianApp = window.XianApp || {};
 
 (function (app) {
   "use strict";
 
-  var PV = "?v=1.08";
+  var PV = "?v=1.12";
 
   app.SECT_PORTRAIT_COUNT = 17;
-  app.CUSTOM_SECT_PORTRAIT_COUNT = 3;
+  app.CUSTOM_SECT_PORTRAIT_COUNT = 15;
   app.ROGUE_PORTRAIT_COUNT = 17;
   app.PROTAG_EXCLUSIVE_COUNT = 4;
   app.PROTAG_CHILD_COUNT = 10;
@@ -284,7 +284,7 @@ window.XianApp = window.XianApp || {};
     app.PORTRAIT_MAP["prodigy_" + pr] = app.PRODIGY_PORTRAITS[pr - 1].src;
   }
 
-  // Dedicated portrait sets for all 10 formal sects (17 each = 170) + Custom Immortal Sect (fami=100, 3 currently on disk)
+  // Dedicated portrait sets for all 10 formal sects (17 each = 170) + Custom Immortal Sect (fami=100, 15 on disk)
   var SECT_FILE_SETS = {};
   var FORMAL_SECT_IDS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 20];
   for (var fsi = 0; fsi < FORMAL_SECT_IDS.length; fsi++) {

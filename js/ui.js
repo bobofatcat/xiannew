@@ -1032,6 +1032,13 @@ window.XianApp = window.XianApp || {};
     var yangCost = E.getYangLvupCost ? E.getYangLvupCost(p) : 1;
     var yLvBtn = $("btn-yang-lvup");
     if (yLvBtn) yLvBtn.textContent = "+陽氣5% (耗" + yangCost + ")";
+    var tmpBtn = $("btn-temper-foundation");
+    if (tmpBtn) {
+      var rKeyNow = p.levelL + "_" + p.levelS;
+      var canTemperNow = !w.gameEnded && p.live && !p.fly && !w.inImmortalRealm && p.levelL < 9 &&
+        (p.exp || 0) >= maxExp && w.lastTemperedRealmKey !== rKeyNow && !E.isProtagRestricted(w);
+      tmpBtn.classList.toggle("hidden", !canTemperNow);
+    }
 
     // Lifespan & Atk
     var maxAge = E.getMaxAge(p);
@@ -1538,7 +1545,7 @@ window.XianApp = window.XianApp || {};
 
     var statusBanner =
       '<div class="hub-status-strip">' +
-        '<div><strong class="accent-gold">修煉手札 · 仙族傳承 v1.10 · 第 ' + (w.generation || 1) + ' 代</strong> · ' + escHtml(E.getDateStr(w)) + '</div>' +
+        '<div><strong class="accent-gold">修煉手札 · 仙族傳承 v1.12 · 第 ' + (w.generation || 1) + ' 代</strong> · ' + escHtml(E.getDateStr(w)) + '</div>' +
         '<div class="muted" style="margin-top:4px;">天象：<strong>' + escHtml(era.name) + '</strong> ｜ 天命：<strong>' + escHtml(dCfg.name) + '</strong> ｜ 丹毒 <strong class="' + (toxNow >= 40 ? "accent-red" : "") + '">' + toxNow + '</strong> · 心魔 <strong class="' + (hdNow >= 55 ? "accent-red" : "") + '">' + hdNow + '</strong> · 通緝 <strong class="' + (wantNow >= 40 ? "accent-red" : "") + '">' + wantNow + '</strong></div>' +
       "</div>";
 
@@ -1697,6 +1704,20 @@ window.XianApp = window.XianApp || {};
             : '') +
         '</div>' +
 
+        (function () {
+          var gb = E.getClanGuardianBeastInfo ? E.getClanGuardianBeastInfo(w) : null;
+          if (!gb || !gb.active) {
+            return '<div class="stat-card" style="margin-bottom:12px;border-left:3px solid #63B3ED;">' +
+              '<div class="stat-row"><strong style="color:#63B3ED;">護族鎮脈瑞獸</strong><span class="pill-muted">尚未派遣出陣</span></div>' +
+              '<div class="muted" style="font-size:12px;margin-top:4px;">於「洞府 → 靈獸馴養園」契領並派遣靈獸出陣後，最強瑞獸將自動鎮守仙族祖脈，庇佑全體血脈子孫修煉加速、降低渡劫致死風險，並於歲末巡山獻上靈草與族運！</div>' +
+            '</div>';
+          }
+          return '<div class="stat-card" style="margin-bottom:12px;border-left:3px solid #63B3ED;">' +
+            '<div class="stat-row"><strong style="color:#63B3ED;">護族鎮脈瑞獸 · ' + escHtml(gb.name) + '（Lv.' + gb.lv + (gb.bloodlineLv > 0 ? (' · ' + escHtml(gb.atavismTitle) + ' Lv.' + gb.bloodlineLv) : '') + '）</strong><span class="abode-lv-badge">鎮脈生效中</span></div>' +
+            '<div style="font-size:12px;color:#90CDF4;margin-top:5px;">全體血脈子孫修煉速度 <strong>+' + gb.childExpPct + '%</strong> · 子孫渡劫致死率 <strong>-' + gb.childDeathSub + '%</strong> · 歲末巡山獻靈草並增族運 <strong>+' + gb.annualPrestige + '</strong></div>' +
+          '</div>';
+        })() +
+
         '<div class="stat-card" style="border-left:3px solid #68D391;">' +
           '<div class="stat-row"><strong style="color:#68D391;">家族傳承核心規則</strong><span class="abode-lv-badge">飛升即續脈</span></div>' +
           '<div class="muted" style="font-size:12.5px;line-height:1.75;margin-top:5px;">' +
@@ -1822,7 +1843,15 @@ window.XianApp = window.XianApp || {};
           }).join("") + '</div>'
         : '<div class="empty-state">膝下尚無在世子嗣。與心儀道侶親密雙修誕育愛子後，即可在此冊立少主並施以家族培養！</div>';
 
+      var curHalfBless = w.year * 2 + (w.month >= 7 ? 1 : 0);
+      var canBlessClan = w.lastClanBlessHalfYear !== curHalfBless && !w.inImmortalRealm && !w.protagonist.fly;
+      var totalLivingKin = (sum.livingChildren.length || 0) + (sum.grandchildren.filter(function (g) { return g.live && !g.fly; }).length || 0);
       bodyHtml =
+        '<div class="stat-card" style="margin-bottom:12px;border-left:3px solid #68D391;">' +
+          '<div class="stat-row"><strong style="color:#68D391;">澤被族裔 · 全族賜丹護脈（每半年一次）</strong><span class="muted">在世凡塵族裔：' + totalLivingKin + ' 人</span></div>' +
+          '<div class="muted" style="font-size:12px;margin-top:4px;margin-bottom:8px;">大開家族丹閣，一鍵療癒全體負傷血脈子孫（含孫輩）、全員靈氣 +12%、突破率 +5%、好感 +5，並當場助靈氣圓滿者破境（族運 +30）。</div>' +
+          '<button type="button" id="btn-clan-bless-all" class="btn btn-gold btn-xs"' + ((!canBlessClan || totalLivingKin === 0 || w.money < 300) ? " disabled" : "") + '>' + (canBlessClan ? '一鍵開啟家族丹閣澤被全族 (300石)' : '本半年已開啟家族丹閣，下個半年再續') + '</button>' +
+        '</div>' +
         '<div class="stat-card" style="margin-bottom:12px;border-left:3px solid var(--gold-bright);">' +
           '<div class="stat-row"><strong class="accent-gold">少主冊立與每季親傳培養</strong><span class="muted">' + (canTrainQ ? '本季可對一位愛子親傳培養' : '本季已完成親傳培養，下季再續') + '</span></div>' +
           '<div class="muted" style="font-size:12px;margin-top:4px;">冊立的「家族少主」享每日修煉速度 +25% 專屬庇佑，並在家主飛升時優先列於首選繼承位。每季可擇一愛子傳授心法、家族洗髓或賜寶護道！</div>' +
@@ -7868,7 +7897,7 @@ window.XianApp = window.XianApp || {};
       "</div>" +
 
       '<div class="profile-section" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">' +
-        '<span class="muted">當前第 ' + w.reincarnation + ' 世 · 第 ' + (w.generation || 1) + ' 代 · 全離線單機版 <strong class="accent-gold">v1.10</strong></span>' +
+        '<span class="muted">當前第 ' + w.reincarnation + ' 世 · 第 ' + (w.generation || 1) + ' 代 · 全離線單機版 <strong class="accent-gold">v1.12</strong></span>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
           '<button type="button" class="btn btn-outline btn-sm" id="cfg-force-update" title="清除瀏覽器舊離線快取並重載最新版（完整保留全部存檔）">強制更新版本（清快取·留存檔）</button>' +
           '<button type="button" class="btn btn-outline" id="cfg-back-title">返回標題</button>' +
@@ -8311,7 +8340,6 @@ window.XianApp = window.XianApp || {};
     if ($("nav-clan")) $("nav-clan").addEventListener("click", function () { app.Audio.click(); openClanModal(); });
     if ($("hud-clan-badge")) $("hud-clan-badge").addEventListener("click", function () { app.Audio.click(); openClanModal(); });
     if ($("btn-open-clan-card")) $("btn-open-clan-card").addEventListener("click", function () { app.Audio.click(); openClanModal(); });
-    if ($("btn-mob-clan")) $("btn-mob-clan").addEventListener("click", function () { app.Audio.click(); openClanModal(); });
     if ($("nav-expedition")) $("nav-expedition").addEventListener("click", function () { app.Audio.click(); openExpeditionModal(); });
     if ($("nav-sect-tasks")) $("nav-sect-tasks").addEventListener("click", function () { app.Audio.click(); openSectTasksModal(); });
     if ($("btn-protag-prenatal")) $("btn-protag-prenatal").addEventListener("click", function () { E.carePregnant(0); });
@@ -8504,7 +8532,6 @@ window.XianApp = window.XianApp || {};
     if ($("btn-mob-items")) $("btn-mob-items").addEventListener("click", function () { app.Audio.click(); openItemsModal(); });
     if ($("btn-mob-abode")) $("btn-mob-abode").addEventListener("click", function () { app.Audio.click(); openAbodeModal(); });
     if ($("btn-mob-explore")) $("btn-mob-explore").addEventListener("click", function () { app.Audio.click(); E.manualExploreBoost(); });
-    if ($("btn-mob-journey")) $("btn-mob-journey").addEventListener("click", function () { app.Audio.click(); E.setAction("journey"); });
     if ($("btn-mob-sect")) $("btn-mob-sect").addEventListener("click", function () { app.Audio.click(); openSectTasksModal(); });
     if ($("btn-mob-exp")) $("btn-mob-exp").addEventListener("click", function () { app.Audio.click(); openExpeditionModal(); });
     if ($("btn-mob-slips")) $("btn-mob-slips").addEventListener("click", function () { app.Audio.click(); openJadeSlipsModal(); });
@@ -8534,6 +8561,7 @@ window.XianApp = window.XianApp || {};
     // Left panel interactions
     $("protag-profile-trigger").addEventListener("click", function () { app.Audio.click(); openPersonModal(0); });
     $("btn-breakthrough").addEventListener("click", triggerProtagBreakthrough);
+    if ($("btn-temper-foundation")) $("btn-temper-foundation").addEventListener("click", function () { app.Audio.click(); if (E.temperBottleneckFoundation) E.temperBottleneckFoundation(); });
     $("btn-yang-lvup").addEventListener("click", function () { E.useYang("lvup"); });
     $("btn-yang-age").addEventListener("click", function () { E.useYang("age"); });
     $("btn-quick-heal").addEventListener("click", function () { E.useItemSelf("dan", 0); });
@@ -9870,6 +9898,10 @@ window.XianApp = window.XianApp || {};
       if (trainChildBtn) {
         var tcParts = trainChildBtn.getAttribute("data-clan-train").split(":");
         if (E.trainClanChild && E.trainClanChild(parseInt(tcParts[0], 10), tcParts[1])) openClanModal();
+        return;
+      }
+      if (ev.target.id === "btn-clan-bless-all") {
+        if (E.blessClanDescendants && E.blessClanDescendants()) openClanModal();
         return;
       }
       if (ev.target.id === "btn-clan-inscribe") {
