@@ -1388,7 +1388,7 @@ window.XianApp = window.XianApp || {};
 
     var statusBanner =
       '<div class="hub-status-strip">' +
-        '<div><strong class="accent-gold">修煉手札 v89 · 第 ' + (w.reincarnation || 1) + ' 世</strong> · ' + escHtml(E.getDateStr(w)) + '</div>' +
+        '<div><strong class="accent-gold">修煉手札 v90 · 第 ' + (w.reincarnation || 1) + ' 世</strong> · ' + escHtml(E.getDateStr(w)) + '</div>' +
         '<div class="muted" style="margin-top:4px;">天象：<strong>' + escHtml(era.name) + '</strong> ｜ 天命：<strong>' + escHtml(dCfg.name) + '</strong> ｜ 丹毒 <strong class="' + (toxNow >= 40 ? "accent-red" : "") + '">' + toxNow + '</strong> · 心魔 <strong class="' + (hdNow >= 55 ? "accent-red" : "") + '">' + hdNow + '</strong> · 通緝 <strong class="' + (wantNow >= 40 ? "accent-red" : "") + '">' + wantNow + '</strong></div>' +
       "</div>";
 
@@ -3604,6 +3604,7 @@ window.XianApp = window.XianApp || {};
           return '<div class="tower-card' + cls + '">' +
             '<div>' +
               '<div class="stat-row"><strong class="accent-gold">' + escHtml(fl.name) + '</strong><span class="abode-lv-badge">' + (isCleared ? "已首通" : (isUnlocked ? "可挑戰" : "未解鎖")) + "</span></div>" +
+              (fl.traitName ? '<div style="margin-top:4px;font-size:12px;color:#fbd38d;"><strong>層主詞條【' + escHtml(fl.traitName) + '】：</strong>' + escHtml(fl.traitDesc || "") + "</div>" : "") +
               '<div class="item-card-desc" style="margin-top:5px;">' + escHtml(fl.desc) + "</div>" +
               '<div class="muted" style="margin-top:6px;">守關境界：' + app.REALMS[fl.realmL].name + '期 · 首通賞：' + fl.money + '靈石 ＋ 器魂石×' + fl.dust + ' ＋ <span style="color:' + grObj.color + '">' + grObj.name + "法寶</span></div>" +
             "</div>" +
@@ -4763,6 +4764,9 @@ window.XianApp = window.XianApp || {};
           '<div class="stat-row"><span>九轉丹爐 <strong>Lv.' + fLv2 + '</strong> · 丹師品階 <strong class="accent-gold">' + escHtml(alcSt.rankName) + '</strong>（已煉 ' + alcSt.totalCrafted + ' 枚）</span>' +
           '<span>雙丹率 <strong class="accent-pink">' + Math.round(alcSt.doubleChance * 100) + '%</strong> · 靈石 <strong class="accent-gold">' + app.formatNum(w.money) + '</strong> · 器魂石 <strong class="accent-jade">' + (w.spiritDust || 0) + "</strong></span></div>" +
           '<div class="muted" style="margin-top:4px;">' + (synNotes.length ? ("當前加持：" + synNotes.join(" · ")) : "升級丹爐、收服天地異火、交好藥王谷、培養丹道弟子或領悟《百草回春聖典》可大幅提高成丹率與雙丹奇蹟！") + "</div>" +
+          ((w.abode && (w.abode.primordialHerbCharges || 0) > 0)
+            ? '<div style="margin-top:6px;padding:5px 9px;border-radius:6px;background:rgba(104,211,145,0.14);border:1px solid rgba(104,211,145,0.45);font-size:12.5px;color:#9ae6b4;"><strong>先天靈田藥引就緒 ×' + w.abode.primordialHerbCharges + '/6：</strong>下一爐煉丹／合歡秘藥將自動消耗 1 份，成丹率 +12%、雙丹率 +22%、五色丹雷極品率 +18%！</div>'
+            : '<div class="muted" style="margin-top:4px;font-size:12px;">提示：親手採收「靈藥仙田」靈種（非出售）可凝結「先天靈田藥引」，大幅提高煉丹雙丹與五色丹雷機率！</div>') +
         "</div>" + flamePanelHtml +
         '<div class="item-grid">' + app.ALCHEMY_RECIPES.map(function (rec) {
           var dan = app.DANS[rec.danId];
@@ -6997,6 +7001,9 @@ window.XianApp = window.XianApp || {};
     var counterGuideHtml = !d.finished
       ? '<div class="duel-counter-banner">' +
           '<div><strong class="accent-gold">招式相剋：</strong>凌厲劍訣 剋 合歡擾心 剋 護體靈陣 剋 凌厲劍訣</div>' +
+          (d.context === "tower" && d.towerTraitName
+            ? '<div style="margin-top:4px;color:#fbd38d;"><strong>試煉塔層主詞條【' + escHtml(d.towerTraitName) + '】：</strong>' + escHtml(d.towerTraitDesc || "") + "</div>"
+            : "") +
           '<div><span class="muted">我方戰力優勢佔比：</span><strong class="' + (atkRatioPct >= 50 ? "accent-jade" : "accent-red") + '">' + atkRatioPct + '%</strong>' +
             (topArtNameD ? ' · <span class="accent-gold">絕學底牌：' + escHtml(topArtNameD) + "</span>" : "") +
           "</div></div>"
@@ -7285,7 +7292,7 @@ window.XianApp = window.XianApp || {};
       "</div>" +
 
       '<div class="profile-section" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">' +
-        '<span class="muted">當前第 ' + w.reincarnation + ' 世 · 全離線單機版 <strong class="accent-gold">v89</strong></span>' +
+        '<span class="muted">當前第 ' + w.reincarnation + ' 世 · 全離線單機版 <strong class="accent-gold">v90</strong></span>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
           '<button type="button" class="btn btn-outline btn-sm" id="cfg-force-update" title="清除瀏覽器舊離線快取並重載最新版（完整保留全部存檔）">強制更新版本（清快取·留存檔）</button>' +
           '<button type="button" class="btn btn-outline" id="cfg-back-title">返回標題</button>' +
@@ -7445,7 +7452,7 @@ window.XianApp = window.XianApp || {};
         var reloadFresh = function () {
           try {
             var base = window.location.href.split("#")[0].split("?")[0];
-            window.location.replace(base + "?v=89&t=" + Date.now());
+            window.location.replace(base + "?v=90&t=" + Date.now());
           } catch (e) {
             window.location.reload();
           }

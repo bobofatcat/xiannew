@@ -2513,15 +2513,15 @@ window.XianApp = window.XianApp || {};
 
   // Nine-Heavens Trial Tower (9 replayable floors matching realms 0..8, real defeat penalties!)
   app.TRIAL_TOWER_FLOORS = [
-    { floor: 1, name: "第一重 · 練氣問劍台", realmL: 0, atkScale: 0.95, dust: 3,  money: 300,  equipGrade: 2, desc: "初階守關劍影，適合剛入門之修士檢驗武力。" },
-    { floor: 2, name: "第二重 · 築基青蓮閣", realmL: 1, atkScale: 1.00, dust: 5,  money: 600,  equipGrade: 3, desc: "築基期守關仙修，攻勢穩健靈陣森嚴。" },
-    { floor: 3, name: "第三重 · 金丹赤焰殿", realmL: 2, atkScale: 1.05, dust: 7,  money: 1100, equipGrade: 4, desc: "金丹期丹火強敵，考驗法寶精煉與破招節奏。" },
-    { floor: 4, name: "第四重 · 元嬰星河陣", realmL: 3, atkScale: 1.10, dust: 10, money: 2000, equipGrade: 5, desc: "元嬰星宿傀儡，擅長以靈陣反震強攻。" },
-    { floor: 5, name: "第五重 · 出竅幽冥淵", realmL: 4, atkScale: 1.15, dust: 14, money: 3400, equipGrade: 5, desc: "出竅魔影重重，敗退將遭重創與靈氣震盪。" },
-    { floor: 6, name: "第六重 · 分神白蓮堂", realmL: 5, atkScale: 1.20, dust: 18, money: 5500, equipGrade: 6, desc: "分神金身佛修鎮守，防禦驚人不容輕敵。" },
-    { floor: 7, name: "第七重 · 合體萬劍墟", realmL: 6, atkScale: 1.25, dust: 24, money: 8500, equipGrade: 6, desc: "合體古劍尊殘念，每一劍皆具裂山之威。" },
-    { floor: 8, name: "第八重 · 渡劫雷雲巔", realmL: 7, atkScale: 1.30, dust: 32, money: 13000,equipGrade: 7, desc: "渡劫大能幻象坐鎮，首通即賜天階絕世仙寶。" },
-    { floor: 9, name: "第九重 · 大乘太虛闕", realmL: 8, atkScale: 1.35, dust: 45, money: 22000,equipGrade: 7, desc: "九州之巔終極試煉，唯有登峰造極者方可破關！" }
+    { floor: 1, name: "第一重 · 練氣問劍台", realmL: 0, atkScale: 0.95, dust: 3,  money: 300,  equipGrade: 2, trait: "sword_edge",    traitName: "劍鋒試手", traitDesc: "敵攻 +10%；以「護體靈陣」或「金剛護體符」卸力時受到傷害減半", desc: "初階守關劍影，適合剛入門之修士檢驗武力。" },
+    { floor: 2, name: "第二重 · 築基青蓮閣", realmL: 1, atkScale: 1.00, dust: 5,  money: 600,  equipGrade: 3, trait: "lotus_regen",   traitName: "青蓮生機", traitDesc: "敵每回合回血 7%；使用「凌厲劍訣」或「破甲天雷符」可斷其生機並增傷 20%", desc: "築基期守關仙修，攻勢穩健靈陣森嚴。" },
+    { floor: 3, name: "第三重 · 金丹赤焰殿", realmL: 2, atkScale: 1.05, dust: 7,  money: 1100, equipGrade: 4, trait: "flame_burn",    traitName: "丹火灼脈", traitDesc: "敵攻附帶 12% 丹火灼燒；「護體靈陣」「金剛符」或「御靈神獸」可消火減傷", desc: "金丹期丹火強敵，考驗法寶精煉與破招節奏。" },
+    { floor: 4, name: "第四重 · 元嬰星河陣", realmL: 3, atkScale: 1.10, dust: 10, money: 2000, equipGrade: 5, trait: "star_reflect",  traitName: "星河反震", traitDesc: "正面劍訣硬撼將遭反震 18%；以「合歡擾心」或「定魂縛神符」破陣免反震並增傷 22%", desc: "元嬰星宿傀儡，擅長以靈陣反震強攻。" },
+    { floor: 5, name: "第五重 · 出竅幽冥淵", realmL: 4, atkScale: 1.15, dust: 14, money: 3400, equipGrade: 5, trait: "demon_leech",   traitName: "魔影噬血", traitDesc: "敵造成傷害的 25% 轉為回血；「破甲天雷符」「道侶合擊」或「絕學」可淨化斷血並增傷 25%", desc: "出竅魔影重重，敗退將遭重創與靈氣震盪。" },
+    { floor: 6, name: "第六重 · 分神白蓮堂", realmL: 5, atkScale: 1.20, dust: 18, money: 5500, equipGrade: 6, trait: "vajra_body",    traitName: "金身護體", traitDesc: "常規招式減傷 20%；「破甲天雷符」「本命法寶爆發」或「專屬絕學」可碎金身增傷 35%", desc: "分神金身佛修鎮守，防禦驚人不容輕敵。" },
+    { floor: 7, name: "第七重 · 合體萬劍墟", realmL: 6, atkScale: 1.25, dust: 24, money: 8500, equipGrade: 6, trait: "myriad_swords", traitName: "萬劍破甲", traitDesc: "敵劍威 +22%；施展「護體靈陣」或「金剛護體符」可反彈 30% 劍威並重創劍墟", desc: "合體古劍尊殘念，每一劍皆具裂山之威。" },
+    { floor: 8, name: "第八重 · 渡劫雷雲巔", realmL: 7, atkScale: 1.30, dust: 32, money: 13000,equipGrade: 7, trait: "thunder_domain",traitName: "九霄劫雷", traitDesc: "雷域壓境敵攻 +20%；已修「雷劫淬體」或鑄成「本命神劍」者可引雷反噬 +25% 傷害", desc: "渡劫大能幻象坐鎮，首通即賜天階絕世仙寶。" },
+    { floor: 9, name: "第九重 · 大乘太虛闕", realmL: 8, atkScale: 1.35, dust: 45, money: 22000,equipGrade: 7, trait: "taixu_domain",  traitName: "太虛歸一", traitDesc: "減傷 15% 且每回合回血 6%；完美招式剋制、破甲符、道侶合擊或神獸神通可破域增傷 25%", desc: "九州之巔終極試煉，唯有登峰造極者方可破關！" }
   ];
 
   // Cave Abode Mountain-Gate Visitor Encounters (mixed opportunities & real traps/raids)
