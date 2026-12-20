@@ -908,7 +908,7 @@ window.XianApp = window.XianApp || {};
     }
   };
 
-  function getSectBedroomFlavor(topPerson, bottomPerson, isForced, protagForcedTop) {
+  function getSectBedroomFlavor(topPerson, bottomPerson, isForced, protagForcedTop, effBotLewd) {
     var res = { foreplayBit: "", rhythmBit: "", tags: [], aftermathNotes: [] };
     if (!topPerson || !bottomPerson) return res;
     var tFami = topPerson.fami;
@@ -917,10 +917,18 @@ window.XianApp = window.XianApp || {};
     var bProf = SECT_BEDROOM_PROFILES[bFami];
     var picked = [];
     var partnerSide = topPerson.isProtagonist ? "bot" : (bottomPerson.isProtagonist ? "top" : "both");
+    var unwillingBot = !!(isForced && !protagForcedTop && (effBotLewd || 0) < 70);
     var fmtS = function (str) {
       return String(str || "").replace(/\{T\}/g, topPerson.name).replace(/\{B\}/g, bottomPerson.name);
     };
-    if (partnerSide === "bot" || partnerSide === "both") {
+    if (unwillingBot) {
+      // Under non-consensual low/mid-lewdness coercion, emphasize the dominant captor's sect style instead of voluntary bottom seduction!
+      if (tProf) {
+        res.foreplayBit += fmtS(tProf.top);
+        res.tags.push(tProf.tag);
+        picked.push(topPerson.name + "（" + tProf.tag + "）");
+      }
+    } else if (partnerSide === "bot" || partnerSide === "both") {
       if (bProf && !(isForced && !protagForcedTop && bFami === 100)) {
         res.rhythmBit += fmtS(bProf.bot);
         res.tags.push(bProf.tag);
@@ -947,7 +955,7 @@ window.XianApp = window.XianApp || {};
     return res;
   }
 
-  // v40/v83: Build bespoke sensual sensory prose for Carnal Elixirs, Engraved Carnal Marks, Developed Erogenous Zones (4 progressive tiers!) & Double Climax
+  // v40/v83/v84: Build bespoke sensual sensory prose for Carnal Elixirs, Engraved Carnal Marks, Developed Erogenous Zones (4 progressive tiers, coercive-aware!) & Double Climax
   function getCarnalSensoryAddons(topPerson, bottomPerson, opts) {
     opts = opts || {};
     var out = { foreplayBit: "", rhythmBit: "", climaxBit: "", tags: [], aftermathNotes: [] };
@@ -976,48 +984,64 @@ window.XianApp = window.XianApp || {};
     var foreZones = [];
     var rhythmZones = [];
     var activeBonusNotes = [];
+    var effLewdCs = opts.effBotLewd !== undefined ? Math.floor(opts.effBotLewd) : Math.floor((bottomPerson && bottomPerson.lewdness) || 0);
+    var unwillingSens = !!(opts.isForcedCaptive && !opts.protagForcedTop && effLewdCs < 70);
 
     if (ezB && ezB.earNeck >= 15) {
       if (ezB.earNeck >= 90) {
-        foreZones.push("早被調教至「聽息動情」極境的耳骨與鎖骨才剛挨近滾燙吐息，" + bottomPerson.name + "便渾身像觸電般驟然發軟、眼波迷離地輕顫嗚咽，光是聽著耳畔低沉喘息便已雙腿發抖險些失神。");
+        foreZones.push(unwillingSens
+          ? ("早已被開發至「聽息動情」極境的耳骨與鎖骨才剛挨近滾燙吐息，" + bottomPerson.name + "縱然咬牙抗拒，身軀卻仍像觸電般背叛意志驟然發軟、羞憤地洩出一聲壓抑嗚咽。")
+          : ("早被調教至「聽息動情」極境的耳骨與鎖骨才剛挨近滾燙吐息，" + bottomPerson.name + "便渾身像觸電般驟然發軟、眼波迷離地輕顫嗚咽，光是聽著耳畔低沉喘息便已雙腿發抖險些失神。"));
         out.tags.push("聽息動情");
         activeBonusNotes.push(bottomPerson.name + "耳骨鎖骨 " + ezB.earNeck + "（好感+2/艷名+2）");
       } else if (ezB.earNeck >= 60) {
-        foreZones.push("耳骨與鎖骨處已被開發得格外敏感，滾燙唇舌才輕咬一下耳垂低語，便惹得" + bottomPerson.name + "腰腿一軟、喉間洩出止不住的羞軟細喘。");
+        foreZones.push(unwillingSens
+          ? ("耳骨與鎖骨早已極度敏銳，滾燙唇舌強行啃咬耳垂之際，惹得" + bottomPerson.name + "氣息一亂、難堪地僵住肩背壓下喉間顫音。")
+          : ("耳骨與鎖骨處已被開發得格外敏感，滾燙唇舌才輕咬一下耳垂低語，便惹得" + bottomPerson.name + "腰腿一軟、喉間洩出止不住的羞軟細喘。"));
         out.tags.push("敏感耳頸");
         activeBonusNotes.push(bottomPerson.name + "耳骨鎖骨 " + ezB.earNeck + "（好感+1/艷名+1）");
       } else if (ezB.earNeck >= 30) {
-        foreZones.push("經過數次溫存開發，" + bottomPerson.name + "泛紅的耳根與鎖骨早已記住這股灼熱吐息，輕輕一吻便激起一串細密雞皮與低喘。");
+        foreZones.push("經過數次開發，" + bottomPerson.name + "泛紅的耳根與鎖骨格外怕熱，才遭灼熱吐息掃過便激起一串細密戰慄。");
         activeBonusNotes.push(bottomPerson.name + "耳骨鎖骨 " + ezB.earNeck + "（艷名+1）");
       }
     }
 
     if (ezB && ezB.chest >= 15) {
       if (ezB.chest >= 90) {
-        foreZones.push("已開發成「雪胸靈乳」的紅腫茱萸敏感得不可思議，" + topPerson.name + "粗糲指腹才隔著熱汗反覆一捻一扯，" + bottomPerson.name + "便驟然挺高雪白胸膛哭喘連連，酥麻快感竟直接從胸口竄至小腹、逼得身下幽穴跟著大股湧出晶瑩春水！");
+        foreZones.push(unwillingSens
+          ? ("已開發成「雪胸靈乳」的紅腫茱萸過於敏銳，" + topPerson.name + "粗糲指腹才隔著熱汗反覆捻扯，便逼得" + bottomPerson.name + "羞憤弓起胸膛悶哼發抖，酥麻感不受控地自胸口竄向小腹！")
+          : ("已開發成「雪胸靈乳」的紅腫茱萸敏感得不可思議，" + topPerson.name + "粗糲指腹才隔著熱汗反覆一捻一扯，" + bottomPerson.name + "便驟然挺高雪白胸膛哭喘連連，酥麻快感竟直接從胸口竄至小腹、逼得身下幽穴跟著大股湧出晶瑩春水！"));
         out.tags.push("雪胸靈乳");
         activeBonusNotes.push(bottomPerson.name + "胸前茱萸 " + ezB.chest + "（好感+2）");
       } else if (ezB.chest >= 60) {
-        foreZones.push("胸前高度敏化的紅腫茱萸僅被掌心輕揉唇舌吮咬，便激得" + bottomPerson.name + "眼眶泛淚失聲驚叫，胸口挺得高高迎合、下身也跟著濕熱發癢。");
+        foreZones.push(unwillingSens
+          ? ("胸前高度敏化的紅腫茱萸遭大掌肆意揉捏吮咬，逼得" + bottomPerson.name + "眼眶泛紅、渾身發燙卻怎麼也止不住身軀本能的劇顫。")
+          : ("胸前高度敏化的紅腫茱萸僅被掌心輕揉唇舌吮咬，便激得" + bottomPerson.name + "眼眶泛淚失聲驚叫，胸口挺得高高迎合、下身也跟著濕熱發癢。"));
         out.tags.push("敏感胸點");
         activeBonusNotes.push(bottomPerson.name + "胸前茱萸 " + ezB.chest + "（好感+1）");
       } else if (ezB.chest >= 30) {
-        foreZones.push("已漸漸開發敏化的胸前紅點剛被含住吮吸便迅速腫硬發燙，" + bottomPerson.name + "呼吸陡重、不自覺微挺胸膛低哼。");
+        foreZones.push("已漸漸敏化的胸前紅點一遭吮咬便迅速腫硬發燙，" + bottomPerson.name + "呼吸陡重、不自覺繃緊胸膛低哼。");
         activeBonusNotes.push(bottomPerson.name + "胸前茱萸 " + ezB.chest + "（好感+1）");
       }
     }
 
     if (ezB && ezB.rear >= 15) {
       if (ezB.rear >= 90) {
-        rhythmZones.push(bottomPerson.name + "早經無數次雙修深度調教成「極樂名器」的幽穴深處彷彿生出無數靈巧滾燙的軟舌，根本不須多加擴張便自發濕亮微張主動吞含！甫一插入，層層極致敏化的內壁便精準記住" + topPerson.name + "形狀般瘋狂自主絞緊吸吮、春水不斷自紅腫穴口汩汩淌下，直把每次深頂化作滅頂快潮與澎湃靈氣！");
+        rhythmZones.push(unwillingSens
+          ? (bottomPerson.name + "早經深度開發成「極樂名器」的幽穴竟在此刻背叛了主人的憤恨與抗拒，才一遭滾燙粗碩強勢闖入，層層過於敏銳的軟肉便不受控地自發發熱湧水、緊密吸附絞纏上去，教他眼眶通紅、滿心屈辱卻連半點抗力都使不出！")
+          : (bottomPerson.name + "早經無數次雙修深度調教成「極樂名器」的幽穴深處彷彿生出無數靈巧滾燙的軟舌，根本不須多加擴張便自發濕亮微張主動吞含！甫一插入，層層極致敏化的內壁便精準記住" + topPerson.name + "形狀般瘋狂自主絞緊吸吮、春水不斷自紅腫穴口汩汩淌下，直把每次深頂化作滅頂快潮與澎湃靈氣！"));
         out.tags.push("極樂名器");
         activeBonusNotes.push(bottomPerson.name + "幽穴花心 " + ezB.rear + "（雙修+15%/默契+3）");
       } else if (ezB.rear >= 60) {
-        rhythmZones.push("歷經反覆開拓而格外敏感濕軟的後穴早已食髓知味，剛被抵入便自動泛熱發軟、湧出大量滑液主動吞咬包裹，每一次深頂抽送都激得" + bottomPerson.name + "腰腹劇顫、羞恥地低喘「被你調教得一碰就濕軟成這樣……哈啊！」");
+        rhythmZones.push(unwillingSens
+          ? ("歷經開發而過於敏銳的後穴竟在強行貫穿下不受控地湧出滑熱濕液、陣陣痙攣收緊，雖滿腔憤恨抗拒，每一次深頂仍激得" + bottomPerson.name + "腰腹劇顫、羞憤咬唇壓抑著破碎喘息，眼角沁出屈辱水光。")
+          : ("歷經反覆開拓而格外敏感濕軟的後穴早已食髓知味，剛被抵入便自動泛熱發軟、湧出大量滑液主動吞咬包裹，每一次深頂抽送都激得" + bottomPerson.name + "腰腹劇顫、羞恥地低喘「被你調教得一碰就濕軟成這樣……哈啊！」"));
         out.tags.push("敏感幽穴");
         activeBonusNotes.push(bottomPerson.name + "幽穴花心 " + ezB.rear + "（雙修+8%/默契+2）");
       } else if (ezB.rear >= 30) {
-        rhythmZones.push("經過前期數番雙修開發，" + bottomPerson.name + "原本緊澀的後穴已漸敏初綻，在玉露與體熱滋潤下很快變得軟熱貼合、順從地絞住滾燙器物吸收靈氣。");
+        rhythmZones.push(unwillingSens
+          ? ("經過過往開發的幽穴早已沒了初時的生澀抗阻，遭粗暴撐開後很快在熱汗與滑液中軟化吸纏，教" + bottomPerson.name + "羞惱交加卻無力阻止精氣外流。")
+          : ("經過前期數番雙修開發，" + bottomPerson.name + "原本緊澀的後穴已漸敏初綻，在玉露與體熱滋潤下很快變得軟熱貼合、順從地絞住滾燙器物吸收靈氣。"));
         out.tags.push("幽穴初綻");
         activeBonusNotes.push(bottomPerson.name + "幽穴花心 " + ezB.rear + "（雙修+4%/默契+1）");
       }
@@ -1025,11 +1049,15 @@ window.XianApp = window.XianApp || {};
 
     if (ezB && ezB.waist >= 30) {
       if (ezB.waist >= 90) {
-        rhythmZones.push("修成「折腰媚骨」的纖韌腰眼與雪白臀肉一遭大掌扣緊便本能塌腰高翹、柔順貼合每一個刁鑽深頂角度，連劇烈顛簸時也充滿妖嬈韻律。");
+        rhythmZones.push(unwillingSens
+          ? ("修成「折腰媚骨」的纖韌腰眼一遭大掌死死扣住，即便咬牙掙扎仍被按得腰肢軟折、毫無防備地承受每一個刁鑽深頂角度。")
+          : ("修成「折腰媚骨」的纖韌腰眼與雪白臀肉一遭大掌扣緊便本能塌腰高翹、柔順貼合每一個刁鑽深頂角度，連劇烈顛簸時也充滿妖嬈韻律。"));
         out.tags.push("折腰媚骨");
         activeBonusNotes.push(bottomPerson.name + "腰眼臀肉 " + ezB.waist + "（多人+12%/獨佔+3）");
       } else if (ezB.waist >= 60) {
-        rhythmZones.push("敏感的腰眼與臀肉被滾燙掌心重揉握緊便令" + bottomPerson.name + "脊骨發軟、不自覺主動搖腰迎合每一次撞擊。");
+        rhythmZones.push(unwillingSens
+          ? ("敏感的腰眼與臀肉被滾燙掌心重捏扣緊，逼得" + bottomPerson.name + "脊骨一陣痠軟發顫，連掙扎的力道都驟然洩去大半。")
+          : ("敏感的腰眼與臀肉被滾燙掌心重揉握緊便令" + bottomPerson.name + "脊骨發軟、不自覺主動搖腰迎合每一次撞擊。"));
         activeBonusNotes.push(bottomPerson.name + "腰眼臀肉 " + ezB.waist + "（多人+6%/獨佔+1）");
       } else {
         activeBonusNotes.push(bottomPerson.name + "腰眼臀肉 " + ezB.waist + "（多人+3%）");
@@ -1165,8 +1193,12 @@ window.XianApp = window.XianApp || {};
     var daoAddon2P = getDaoMilestoneSensualAddon(world, topName, botName, isForcedCaptive, !!protagIn2P);
     var originFlavor = (protagIn2P && protagIn2P.originId && app.getOriginIntimateFlavor)
       ? app.getOriginIntimateFlavor(protagIn2P.originId, protagIn2P.id === topPerson.id) : null;
-    var carnalAddons = getCarnalSensoryAddons(topPerson, bottomPerson, opts);
-    var sectBedFlavor = getSectBedroomFlavor(topPerson, bottomPerson, isForcedCaptive, protagForcedTop);
+    var carnalAddons = getCarnalSensoryAddons(topPerson, bottomPerson, Object.assign({}, opts, {
+      isForcedCaptive: isForcedCaptive,
+      protagForcedTop: protagForcedTop,
+      effBotLewd: effBotLewd
+    }));
+    var sectBedFlavor = getSectBedroomFlavor(topPerson, bottomPerson, isForcedCaptive, protagForcedTop, effBotLewd);
 
     // Movement 1: Evocative Atmosphere (~135 chars)
     var envPool = [
@@ -1834,8 +1866,12 @@ window.XianApp = window.XianApp || {};
     var protagIsTopNp = tops.some(function (t) { return t.isProtagonist; });
     var gOriginFlavor = (protag && protag.originId && app.getOriginIntimateFlavor)
       ? app.getOriginIntimateFlavor(protag.originId, protagIsTopNp) : null;
-    var gCarnalAddons = getCarnalSensoryAddons(leadTop, leadBot, opts);
-    var gSectBedFlavor = getSectBedroomFlavor(leadTop, leadBot, isForcedNp, protagForcedTopNp);
+    var gCarnalAddons = getCarnalSensoryAddons(leadTop, leadBot, Object.assign({}, opts, {
+      isForcedCaptive: isForcedNp,
+      protagForcedTop: protagForcedTopNp,
+      effBotLewd: effBotLewdNp
+    }));
+    var gSectBedFlavor = getSectBedroomFlavor(leadTop, leadBot, isForcedNp, protagForcedTopNp, effBotLewdNp);
     var protagInNp = tops.concat(bottoms).some(function (x) { return x && x.isProtagonist; });
     var gDaoAddon = getDaoMilestoneSensualAddon(world, topNames, botNames, isForcedNp, protagInNp);
 

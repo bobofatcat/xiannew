@@ -590,9 +590,11 @@ window.XianApp = window.XianApp || {};
       speedBtns[i].classList.toggle("active", sp === w.config.speed);
     }
 
-    // Breakthrough-ready pulse alert & navigation notification red dots
+    // Breakthrough-ready pulse alert & navigation notification red dots (do not pulse ready if major-realm mandatory trial is still incomplete!)
     var p = w.protagonist;
-    var canBt = p.live && !p.fly && p.exp >= E.getMaxExp(p);
+    var isMajorTop = (p.levelL === 0 && p.levelS >= 9) || (p.levelL > 0 && p.levelS >= 3);
+    var trialBlockedTop = !!(isMajorTop && E.getRealmQuestStatus && !E.getRealmQuestStatus(p.levelL).allDone);
+    var canBt = p.live && !p.fly && p.exp >= E.getMaxExp(p) && !trialBlockedTop;
     var btAlert = $("hud-bt-alert");
     if (btAlert) btAlert.classList.toggle("hidden", !canBt);
     var mobBt = $("btn-mob-breakthrough");
@@ -736,11 +738,11 @@ window.XianApp = window.XianApp || {};
         var vicU = E.getPerson(rItemU.victimId);
         var capU = E.getPerson(rItemU.captorId);
         if (!vicU || !capU) continue;
-        urgSigParts.push("res:" + rItemU.id + ":" + rItemU.daysLeft);
+        urgSigParts.push("res:" + rItemU.id + ":" + rItemU.daysLeft + ":" + Math.round(capU.atk) + ":" + Math.round(p.atk));
         urgParts.push(
           '<div class="mobile-urgent-row">' +
-            '<span><strong class="accent-red">【限時營救 · 餘 ' + rItemU.daysLeft + ' 日】</strong>' + escHtml(vicU.name) + ' 遭 ' + escHtml(capU.name) + ' 擄走！</span>' +
-            '<button type="button" class="btn btn-danger btn-xs" data-attempt-rescue="' + rItemU.id + '">立刻營救</button>' +
+            '<span><strong class="accent-red">【限時營救 · 餘 ' + rItemU.daysLeft + ' 日】</strong>' + escHtml(vicU.name) + ' 遭 ' + escHtml(capU.name) + '（' + escHtml(app.getRealmText(capU.levelL, capU.levelS)) + ' · 武力 ' + app.formatNum(capU.atk) + ' vs 我 ' + app.formatNum(p.atk) + '）擄走！</span>' +
+            '<button type="button" class="btn btn-danger btn-xs" data-attempt-rescue="' + rItemU.id + '">營救對策</button>' +
           "</div>"
         );
       }
@@ -835,7 +837,10 @@ window.XianApp = window.XianApp || {};
     if (ppBox) {
       if (p.postpartumDays && p.postpartumDays > 0) {
         ppBox.classList.remove("hidden");
+        var isMiscProtag = p.postpartumKind === "miscarriage";
+        if ($("protag-pp-title")) $("protag-pp-title").textContent = isMiscProtag ? "小產靜養保護期" : "產後靜養保護期";
         $("protag-pp-days").textContent = "尚餘 " + p.postpartumDays + " 日";
+        if ($("btn-protag-postpartum")) $("btn-protag-postpartum").textContent = isMiscProtag ? "小產溫補調理" : "溫補調理";
       } else {
         ppBox.classList.add("hidden");
       }
@@ -865,11 +870,20 @@ window.XianApp = window.XianApp || {};
     }
 
     var btBtn = $("btn-breakthrough");
+    var isMajor = (p.levelL === 0 && p.levelS >= 9) || (p.levelL > 0 && p.levelS >= 3);
+    var rqBtCheck = (isMajor && E.getRealmQuestStatus) ? E.getRealmQuestStatus(p.levelL) : { allDone: true, tasks: [] };
+    var blockedByTrial = !!(isMajor && !rqBtCheck.allDone);
     var canBt = p.live && !p.fly && p.exp >= maxExp;
     btBtn.disabled = !canBt;
-    btBtn.classList.toggle("btn-bt-ready", canBt);
-    var isMajor = (p.levelL === 0 && p.levelS >= 9) || (p.levelL > 0 && p.levelS >= 3);
-    btBtn.textContent = p.levelL === 8 && isMajor ? "飛升" : (p.levelL >= 6 && isMajor ? "渡劫" : "突破");
+    btBtn.classList.toggle("btn-bt-ready", canBt && !blockedByTrial);
+    if (canBt && blockedByTrial) {
+      var firstTodoBt = rqBtCheck.tasks.find(function (t) { return !t.done; });
+      btBtn.textContent = "試煉未完";
+      btBtn.title = "須先完成下方「大境必做」破境試煉方可破關" + (firstTodoBt && firstTodoBt.progressText ? ("（目前：" + firstTodoBt.progressText + "）") : "");
+    } else {
+      btBtn.textContent = p.levelL === 8 && isMajor ? "飛升" : (p.levelL >= 6 && isMajor ? "渡劫" : "突破");
+      btBtn.title = "";
+    }
 
     var yangCost = E.getYangLvupCost ? E.getYangLvupCost(p) : 1;
     var yLvBtn = $("btn-yang-lvup");
@@ -1102,7 +1116,7 @@ window.XianApp = window.XianApp || {};
                   '<span class="p-link" data-pid="' + vic.id + '">' + escHtml(vic.name) + '</span> 遭 <span class="p-link" data-pid="' + cap.id + '">' + escHtml(cap.name) + "</span> 擄走！</div>" +
                 '<div class="muted" style="margin-top:3px;">' + escHtml(r.reason) + " · 敵武力 " + app.formatNum(cap.atk) + " vs 我 " + app.formatNum(protag.atk) + "（敗北將負傷甚至反遭生擒）</div>" +
               "</div>" +
-              '<button type="button" class="btn btn-danger btn-sm" data-attempt-rescue="' + r.id + '">千里破陣營救</button>' +
+              '<button type="button" class="btn btn-danger btn-sm" data-attempt-rescue="' + r.id + '">營救對策 / 破陣</button>' +
             "</div>";
           }).join("");
         } else {
@@ -1748,6 +1762,7 @@ window.XianApp = window.XianApp || {};
         var isProtagDisciple = p.live && !p.fly && !isAbd && !p.isCauldron && p.masterId === 0;
         var atkLabel = isWantedDemon ? ("誅魔領賞 (" + p.wantedBounty + "靈石)") : (isFoeOfProtag ? "血仇襲擊" : "襲擊奪寶");
         var ppWaitLeft = (p.postpartumDays > 0 && p.lastPostpartumCareDay) ? Math.max(0, (p.lastPostpartumCareDay + 5) - curDaysTotal) : 0;
+        var ppKindLbl = p.postpartumKind === "miscarriage" ? "小產" : "產後";
         var statusActHtml = "";
         if (p.live && !p.fly && w.inImmortalRealm) {
           statusActHtml = '<span class="mini-pill" style="border-color:rgba(148,163,184,0.45);color:#cbd5e1;">尚留凡間九州 · 仙凡隔界（可赴太虛仙域破界召引有緣摯愛／真靈飛升）</span>' +
@@ -1766,7 +1781,7 @@ window.XianApp = window.XianApp || {};
             (p.age >= 16 && !isAbd && !isBloodKinP ? '<button type="button" class="btn btn-pink" data-npc-act="intimate" data-nid="' + p.id + '">親密雙修 / 多人共修</button>' : "") +
             ((E.isProtagPrenatalEligible ? E.isProtagPrenatalEligible(p, w) : (p.pregnant && !isAbd)) ? '<button type="button" class="btn btn-pink" data-npc-act="prenatal" data-nid="' + p.id + '">撫腹安胎</button><button type="button" class="btn btn-outline" data-prenatal-story="' + p.id + '">溫情伴孕小傳</button>' : "") +
             (p.isFatedProdigy && !isAbd && !p.isCauldron ? '<button type="button" class="btn btn-gold" data-prodigy-act="' + p.id + ':befriend">天驕論道</button><button type="button" class="btn btn-danger" data-prodigy-act="' + p.id + ':snatch">截胡氣運機緣</button>' : "") +
-            ((E.isProtagPostpartumEligible ? E.isProtagPostpartumEligible(p, w) : (p.postpartumDays > 0 && !isAbd)) ? '<button type="button" class="btn btn-secondary" data-npc-act="postpartum" data-nid="' + p.id + '"' + (ppWaitLeft > 0 ? " disabled" : "") + '>' + (ppWaitLeft > 0 ? ("產後溫補（冷卻 " + ppWaitLeft + " 日）") : "產後溫補照料") + "</button>" : "") +
+            ((E.isProtagPostpartumEligible ? E.isProtagPostpartumEligible(p, w) : (p.postpartumDays > 0 && !isAbd)) ? '<button type="button" class="btn btn-secondary" data-npc-act="postpartum" data-nid="' + p.id + '"' + (ppWaitLeft > 0 ? " disabled" : "") + '>' + (ppWaitLeft > 0 ? (ppKindLbl + "溫補（冷卻 " + ppWaitLeft + " 日）") : (ppKindLbl + "溫補照料")) + "</button>" : "") +
             (canPropose ? '<button type="button" class="btn btn-gold" data-propose-npc="' + p.id + '">' + (p.isConsortOfProtag ? "扶正為正室道侶" : "主動求婚結契") + "</button>" : "") +
             (p.partnerId === 0 && w.protagonist.partnerId === p.id && w.weddingCeremonyDoneForId !== p.id ? '<button type="button" class="btn btn-pink" data-wedding-ceremony="' + p.id + '">籌辦本命道侶合籍大典</button>' : "") +
             (canConsort ? '<button type="button" class="btn btn-secondary" data-bestow-consort="' + p.id + '">冊封側君道伴</button>' : "") +
@@ -1787,7 +1802,7 @@ window.XianApp = window.XianApp || {};
             (w.inImmortalRealm && p.age >= 16 && !isFoeOfProtag ? '<button type="button" class="btn btn-outline" data-npc-act="spar" data-nid="' + p.id + '">仙域切磋</button>' : "") +
             (canImmRecDual ? '<button type="button" class="btn btn-pink" data-npc-act="intimate" data-nid="' + p.id + '">仙域重逢雙修</button>' : "") +
             (w.inImmortalRealm && (E.isProtagPrenatalEligible ? E.isProtagPrenatalEligible(p, w) : !!p.pregnant) ? '<button type="button" class="btn btn-pink" data-npc-act="prenatal" data-nid="' + p.id + '">撫腹安胎</button>' : "") +
-            (w.inImmortalRealm && (E.isProtagPostpartumEligible ? E.isProtagPostpartumEligible(p, w) : (p.postpartumDays > 0)) ? '<button type="button" class="btn btn-secondary" data-npc-act="postpartum" data-nid="' + p.id + '"' + (ppWaitLeft > 0 ? " disabled" : "") + '>' + (ppWaitLeft > 0 ? ("產後溫補（冷卻 " + ppWaitLeft + " 日）") : "產後溫補照料") + "</button>" : "");
+            (w.inImmortalRealm && (E.isProtagPostpartumEligible ? E.isProtagPostpartumEligible(p, w) : (p.postpartumDays > 0)) ? '<button type="button" class="btn btn-secondary" data-npc-act="postpartum" data-nid="' + p.id + '"' + (ppWaitLeft > 0 ? " disabled" : "") + '>' + (ppWaitLeft > 0 ? (ppKindLbl + "溫補（冷卻 " + ppWaitLeft + " 日）") : (ppKindLbl + "溫補照料")) + "</button>" : "");
         } else {
           statusActHtml =
             '<button type="button" class="btn btn-gold" data-revive="' + p.id + '">九轉還魂丹復活 (持' + w.dans[12] + ")</button>";
@@ -1963,8 +1978,9 @@ window.XianApp = window.XianApp || {};
       "</div>";
     }
 
+    var ppBannerKind = p.postpartumKind === "miscarriage" ? "小產靜養保護期" : "產後靜養保護期";
     var ppBanner = (p.postpartumDays && p.postpartumDays > 0)
-      ? '<div class="preg-banner" style="margin-top:8px;border-color:rgba(104,211,145,0.6);background:rgba(104,211,145,0.12);"><strong class="accent-jade">產後靜養保護期（尚餘 ' + p.postpartumDays + ' 日）</strong> · 期間暫緩雙修與激烈衝突</div>'
+      ? '<div class="preg-banner" style="margin-top:8px;border-color:rgba(104,211,145,0.6);background:rgba(104,211,145,0.12);"><strong class="accent-jade">' + ppBannerKind + '（尚餘 ' + p.postpartumDays + ' 日）</strong> · 期間暫緩雙修與激烈衝突</div>'
       : "";
     var injuryBanner = (p.meridianInjuryDays && p.meridianInjuryDays > 0)
       ? '<div class="hostile-banner" style="margin-top:8px;"><strong>【經脈暗傷（尚餘 ' + p.meridianInjuryDays + ' 日）】</strong>每日修煉靈氣減半，可服用「還春丹」立刻根治！</div>'
@@ -2886,11 +2902,11 @@ window.XianApp = window.XianApp || {};
       return;
     }
     if (E.isPostpartum && E.isPostpartum(protag)) {
-      showToast("你正處於產後靜養保護期（尚餘 " + protag.postpartumDays + " 日），暫不可進行親密雙修！");
+      showToast("你正處於" + (protag.postpartumKind === "miscarriage" ? "小產" : "產後") + "靜養保護期（尚餘 " + protag.postpartumDays + " 日），暫不可進行親密雙修！");
       return;
     }
     if (E.isPostpartum && E.isPostpartum(npc)) {
-      showToast(npc.name + " 正處於產後靜養保護期（尚餘 " + npc.postpartumDays + " 日），暫不可進行親密雙修！");
+      showToast(npc.name + " 正處於" + (npc.postpartumKind === "miscarriage" ? "小產" : "產後") + "靜養保護期（尚餘 " + npc.postpartumDays + " 日），暫不可進行親密雙修！");
       return;
     }
     if (w.config) {
@@ -7717,17 +7733,64 @@ window.XianApp = window.XianApp || {};
         return;
       }
 
-      // 0b. Urgent NPC Rescue Mission trigger & Long-Term Captive Rescue & Realm Quest Reward Claim
+      // 0b. Urgent NPC Rescue Mission trigger (v84: open 3-strategy tactical choice modal with win-rate preview!) & Long-Term Captive Rescue & Realm Quest Reward Claim
       var rescBtn = ev.target.closest("[data-attempt-rescue]");
       if (rescBtn) {
         isPointerDown = false;
         if (pointerResetTimer) { clearTimeout(pointerResetTimer); pointerResetTimer = null; }
         lastRescueSig = null;
         lastUrgentSig = null;
-        E.attemptRescueNpc(parseInt(rescBtn.getAttribute("data-attempt-rescue"), 10));
-        renderTopbar();
-        renderLeftPanel();
-        renderCenterPanel();
+        var rIdClick = parseInt(rescBtn.getAttribute("data-attempt-rescue"), 10);
+        var wResc = E.world;
+        if (wResc && E.pruneStaleRescues) E.pruneStaleRescues(wResc);
+        var mResc = wResc && (wResc.activeRescues || []).find(function (r) { return r.id === rIdClick; });
+        var vResc = mResc ? E.getPerson(mResc.victimId) : null;
+        var cResc = mResc ? E.getPerson(mResc.captorId) : null;
+        if (!mResc || !vResc || !cResc) {
+          E.attemptRescueNpc(rIdClick);
+          renderTopbar(); renderLeftPanel(); renderCenterPanel();
+          return;
+        }
+        var pResc = wResc.protagonist;
+        var estWinPct = Math.round(Math.min(0.92, Math.max(0.12, 0.25 + (pResc.atk / Math.max(1, cResc.atk)) * 0.48)) * 100);
+        var vSectR = (app.SECTS[vResc.fami] && app.SECTS[vResc.fami].name) || "原宗";
+        var helpedSect = (vResc.sectRescueBoost || 0) >= 0.30;
+        var helpedEsc = (vResc.escapeBoost || 0) >= 0.32;
+        E.queueModal({
+          type: "choices",
+          bypassCooldown: true,
+          title: "限時營救對策 · 營救「" + vResc.name + "」（餘 " + mResc.daysLeft + " 日）",
+          body: "「" + vResc.name + "」因「" + mResc.reason + "」落入「" + cResc.name + "」（" + app.getRealmText(cResc.levelL, cResc.levelS) + " · 敵武力 " + app.formatNum(cResc.atk) + " vs 你 " + app.formatNum(pResc.atk) + "）密室囚禁！\n若敵我戰力懸殊，可先飛訊其原宗長老施壓或暗渡破禁秘符策應，既大幅提升獲救率，亦可免除對方誤會你見死不救！請抉擇營救之策：",
+          choices: [
+            {
+              label: "【親身殺入敵巢破陣營救】（預估勝率 " + estWinPct + "%）",
+              desc: "勝出即刻救回（好感 +28、奪獲戰利靈石、清譽 +18）；敗北將受重傷且有 35% 機率反遭生擒",
+              act: "direct"
+            },
+            {
+              label: helpedSect ? "【已通報「" + vSectR + "」長老協同施壓（靜候強援）】" : "【免費飛訊「" + vSectR + "」長老協同施壓營救】",
+              desc: "免費 · 原宗破陣救出率 +30% · 好感 +6 · 清譽 +5 · 標記已施援（不再怨恨見死不救）",
+              act: "sectPressure"
+            },
+            {
+              label: helpedEsc ? "【已暗渡破禁秘符助其尋隙突圍】" : "【耗 300 靈石暗渡破禁秘符助其自逃】",
+              desc: "消耗 300 靈石（目前持有 " + app.formatNum(wResc.money) + "）· 自行逃脫率 +32% · 好感 +8 · 標記已施援",
+              act: "smuggleEscape"
+            },
+            {
+              label: "【暫緩出擊 · 先整頓實力稍後再議】",
+              desc: "保留剩餘 " + mResc.daysLeft + " 日期限，先煉丹修煉或備齊靈石",
+              act: "cancel"
+            }
+          ],
+          onChoice: function (ch) {
+            if (!ch || ch.act === "cancel") return;
+            if (ch.act === "direct") E.attemptRescueNpc(rIdClick);
+            else if (ch.act === "sectPressure") E.assistRescueMission(rIdClick, "sectPressure");
+            else if (ch.act === "smuggleEscape") E.assistRescueMission(rIdClick, "smuggleEscape");
+            renderTopbar(); renderLeftPanel(); renderCenterPanel();
+          }
+        });
         return;
       }
       var rescCapBtn = ev.target.closest("[data-rescue-captive]");
