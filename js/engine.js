@@ -6730,7 +6730,7 @@ window.XianApp = window.XianApp || {};
       }
       var otherParentIdM = (child.parents || []).find(function (pid) { return pid !== 0; });
       var coParentM = otherParentIdM !== undefined ? this.getPerson(otherParentIdM) : null;
-      if (coParentM && coParentM.live) {
+      if (coParentM && coParentM.live && !this.isEnemyOrCaptorFather(coParentM.id, w)) {
         coParentM.love = clamp(coParentM.love + 6, 0, 100);
         w.haremHarmony = clamp((w.haremHarmony || 50) + 4, 0, 100);
       }
@@ -8113,9 +8113,9 @@ window.XianApp = window.XianApp || {};
           altCost: 200, contrib: 135, gold: 340, expPct: 0.05, penaltyContrib: 75, reqAtkRatio: 0.85
         },
         3: {
-          title: "長老院強制密令 · 核心真傳跨州護舟清妖",
-          body: "長老院急傳金符：魔道餘孽與大妖近日頻擾宗門外海商道，特命身為「" + myTitle + "」的你領隊護衛本宗跨州飛舟並清剿盤踞峽谷的妖患，以彰核心真傳戰力！",
-          actMain: "御劍出征護舟斬妖，以戰立威",
+          title: "長老院強制密令 · 核心真傳跨州護舟清患",
+          body: "長老院急傳金符：" + (protag.fami === 20 ? "正道巡哨與叛魔勢力近日頻擾本域外海航道" : "劫修惡徒與大妖近日頻擾宗門外海商道") + "，特命身為「" + myTitle + "」的你領隊護衛本宗跨州飛舟並清剿盤踞峽谷的強敵，以彰核心真傳戰力！",
+          actMain: "御劍出征護舟斬敵，以戰立威",
           actAlt: "調撥 320 靈石佈設萬里傳訊保舟法陣協防",
           altCost: 320, contrib: 190, gold: 480, expPct: 0.06, penaltyContrib: 95, reqAtkRatio: 0.90
         },
@@ -8179,6 +8179,12 @@ window.XianApp = window.XianApp || {};
       var cfg = dutiesByRank[curRank] || dutiesByRank[2];
       var benchmarkAtk = Math.max(100, Math.round(this.getMaxAtk(protag, w) * cfg.reqAtkRatio));
       var winProb = clamp(Math.round((protag.atk / Math.max(1, benchmarkAtk)) * 82), 38, 98);
+      var isDemonSectD = (protag.fami === 20);
+      var isSectLeaderD = (curRank === 10);
+      var repKeyD = isDemonSectD ? "demonic" : "righteous";
+      var repLabelD = isDemonSectD ? "魔威" : "清譽";
+      var canAffordAltD = w.money >= cfg.altCost;
+      var refuseAuthorityTxt = isSectLeaderD ? "長老院與諸峰非議" : "執法堂記過申誡";
 
       this.queueModal({
         type: "choices",
@@ -8186,21 +8192,23 @@ window.XianApp = window.XianApp || {};
         bannerKey: "sect_hall",
         bannerTag: "宗門強制法旨 · " + myTitle,
         title: cfg.title,
-        body: cfg.body + "\n\n（依當前戰力估算，親自全力履職圓滿勝算約 " + winProb + "%；若無故推諉拒絕法旨，將遭執法堂記過處分。）",
+        body: cfg.body + "\n\n（依當前戰力估算，親自全力履職圓滿勝算約 " + winProb + "%；若無故推諉拒絕，將引來" + refuseAuthorityTxt + "並扣減宗門貢獻與聲望。）",
         choices: [
           {
             label: "【領旨全力履職】" + cfg.actMain,
-            desc: "勝算 " + winProb + "% · 圓滿獲貢獻 +" + cfg.contrib + "、靈石 +" + cfg.gold + "、修為感悟、道心 +2、清譽 +4（計入宗門公務次數）",
+            desc: "勝算 " + winProb + "% · 圓滿獲貢獻 +" + cfg.contrib + "、靈石 +" + cfg.gold + "、修為感悟、道心 +2、" + repLabelD + " +4（計入本宗公務次數）",
             act: "execute"
           },
           {
-            label: "【靈石籌備穩妥辦差】" + cfg.actAlt,
-            desc: "需 " + cfg.altCost + " 靈石 · 100% 穩妥過關無受傷風險 · 貢獻 +" + Math.round(cfg.contrib * 0.78) + "、靈石結算 +" + Math.round(cfg.gold * 0.55) + "（計入宗門公務次數）",
+            label: "【靈石籌備穩妥辦差】" + cfg.actAlt + (canAffordAltD ? "" : ("（靈石不足，尚缺 " + (cfg.altCost - w.money) + "）")),
+            desc: canAffordAltD
+              ? ("需 " + cfg.altCost + " 靈石 · 100% 穩妥過關無受傷風險 · 貢獻 +" + Math.round(cfg.contrib * 0.78) + "、靈石結算 +" + Math.round(cfg.gold * 0.55) + "（計入本宗公務次數）")
+              : ("目前僅持 " + app.formatNum(w.money) + " 靈石（需 " + cfg.altCost + " 靈石），強選將致籌款不足延誤公務並被扣貢獻！"),
             act: "delegate"
           },
           {
-            label: "【託詞閉關推託 · 拒絕本次宗門法旨】",
-            desc: "違抗強制職責 · 執法堂申誡扣貢獻 -" + cfg.penaltyContrib + "、清譽 -6、道心 -3（並留失職紀錄）",
+            label: isSectLeaderD ? "【擱置軍機 · 託詞閉關暫緩政務】" : "【託詞閉關推託 · 拒絕本次宗門法旨】",
+            desc: (isSectLeaderD ? "宗務延宕致長老院非議 · 扣貢獻 -" : "違抗強制職責 · 執法堂申誡扣貢獻 -") + cfg.penaltyContrib + "、" + repLabelD + " -6、道心 -3（並留失職紀錄）",
             act: "refuse"
           }
         ],
@@ -8214,11 +8222,11 @@ window.XianApp = window.XianApp || {};
               var addE = Math.round(Engine.getMaxExp(protag) * cfg.expPct);
               protag.exp = Math.min(Engine.getMaxExp(protag), protag.exp + addE);
               Engine.adjustDaoWill(2);
-              Engine.addReputation("righteous", 4);
+              Engine.addReputation(repKeyD, 4);
               w.sectDutyCompletedCount = (w.sectDutyCompletedCount || 0) + 1;
               if (w.stats) w.stats.sectTaskCount = (w.stats.sectTaskCount || 0) + 1;
-              w.curSectTaskCount = (w.curSectTaskCount || 0) + 1;
-              Engine.addLog("【強制法旨圓滿 · " + myTitle + "】你領旨親力完成「" + cfg.title + "」，獲宗門嘉獎貢獻 +" + cfg.contrib + "、靈石 +" + cfg.gold + "、靈氣 +" + app.formatNum(addE) + "！", {
+              w.curSectTasksDone = (w.curSectTasksDone || 0) + 1;
+              Engine.addLog("【強制法旨圓滿 · " + myTitle + "】你領旨親力完成「" + cfg.title + "」，獲宗門嘉獎貢獻 +" + cfg.contrib + "、靈石 +" + cfg.gold + "、靈氣 +" + app.formatNum(addE) + "、" + repLabelD + " +4！", {
                 aboutProtag: true, highlight: "gold", personIds: [0]
               });
               app.Audio.chime();
@@ -8232,7 +8240,7 @@ window.XianApp = window.XianApp || {};
               protag.meridianInjuryDays = Math.max(protag.meridianInjuryDays || 0, 6);
               w.sectDutyCompletedCount = (w.sectDutyCompletedCount || 0) + 1;
               if (w.stats) w.stats.sectTaskCount = (w.stats.sectTaskCount || 0) + 1;
-              w.curSectTaskCount = (w.curSectTaskCount || 0) + 1;
+              w.curSectTasksDone = (w.curSectTasksDone || 0) + 1;
               Engine.addLog("【強制法旨險勝 · 負傷完差】你執行「" + cfg.title + "」時遇勁敵阻撓，雖浴血負傷（暗傷 6 日）仍咬牙完成職責，獲貢獻 +" + halfC + "、靈石 +" + halfG + "。", {
                 aboutProtag: true, highlight: "danger", personIds: [0]
               });
@@ -8244,7 +8252,7 @@ window.XianApp = window.XianApp || {};
               // Insufficient spirit stones falls back to half-hearted penalty
               w.sectContribution = Math.max(0, (w.sectContribution || 0) - Math.round(cfg.penaltyContrib * 0.5));
               w.sectDutyNeglectCount = (w.sectDutyNeglectCount || 0) + 1;
-              Engine.addLog("【法旨籌款不足】你欲以靈石打點卻囊中羞澀（需 " + cfg.altCost + " 靈石），致公務延誤遭執法堂略扣貢獻 -" + Math.round(cfg.penaltyContrib * 0.5) + "。", {
+              Engine.addLog("【法旨籌款不足】你欲以靈石籌備卻囊中羞澀（需 " + cfg.altCost + " 靈石），致公務延誤引發" + refuseAuthorityTxt + "（扣貢獻 -" + Math.round(cfg.penaltyContrib * 0.5) + "）。", {
                 aboutProtag: true, highlight: "danger", personIds: [0]
               });
               Engine.emit("toast", "靈石不足致公務延誤，遭扣少許貢獻！");
@@ -8254,10 +8262,10 @@ window.XianApp = window.XianApp || {};
               var delG = Math.round(cfg.gold * 0.55);
               w.sectContribution = (w.sectContribution || 0) + delC;
               w.money += delG;
-              Engine.addReputation("righteous", 2);
+              Engine.addReputation(repKeyD, 2);
               w.sectDutyCompletedCount = (w.sectDutyCompletedCount || 0) + 1;
               if (w.stats) w.stats.sectTaskCount = (w.stats.sectTaskCount || 0) + 1;
-              w.curSectTaskCount = (w.curSectTaskCount || 0) + 1;
+              w.curSectTasksDone = (w.curSectTasksDone || 0) + 1;
               Engine.addLog("【穩妥辦結法旨】你耗資 " + cfg.altCost + " 靈石周全籌備並穩妥完成「" + cfg.title + "」，獲貢獻 +" + delC + "、結算補貼 +" + delG + " 靈石！", {
                 aboutProtag: true, highlight: "gold", personIds: [0]
               });
@@ -8266,14 +8274,16 @@ window.XianApp = window.XianApp || {};
             }
           } else {
             w.sectContribution = Math.max(0, (w.sectContribution || 0) - cfg.penaltyContrib);
-            Engine.addReputation("righteous", -6);
+            Engine.addReputation(repKeyD, -6);
             Engine.adjustDaoWill(-3);
             w.sectDutyNeglectCount = (w.sectDutyNeglectCount || 0) + 1;
-            Engine.addLog("【違抗宗門法旨 · 執法堂申誡】你託詞閉關推諉「" + cfg.title + "」，遭執法堂記過申誡：扣除宗門貢獻 -" + cfg.penaltyContrib + "、清譽 -6、道心 -3！", {
-              aboutProtag: true, highlight: "danger", personIds: [0]
-            });
+            Engine.addLog(
+              (isSectLeaderD ? "【掌門擱置軍機 · 諸峰非議】你託詞閉關暫緩處理「" : "【違抗宗門法旨 · 執法堂申誡】你託詞閉關推諉「") +
+              cfg.title + "」，引來" + refuseAuthorityTxt + "：扣除宗門貢獻 -" + cfg.penaltyContrib + "、" + repLabelD + " -6、道心 -3！",
+              { aboutProtag: true, highlight: "danger", personIds: [0] }
+            );
             app.Audio.alert();
-            Engine.emit("toast", "推託宗門強制法旨！遭執法堂扣貢獻 -" + cfg.penaltyContrib + "！");
+            Engine.emit("toast", (isSectLeaderD ? "擱置宗門軍機引諸峰非議！" : "推託宗門強制法旨！") + "扣貢獻 -" + cfg.penaltyContrib + "！");
           }
           Engine.checkAchievements();
           Engine.emit("tick", w);
@@ -12242,24 +12252,80 @@ window.XianApp = window.XianApp || {};
 
       var pureLoveVerdict = this.getDestinyConfig(w).pureLoveOnly;
       if (!pureLoveVerdict && npc.age >= 16 && !this.isBloodKin(protag, npc)) {
-        if (!this.isPostpartum(npc)) {
+        if (!this.isPostpartum(npc) && !this.isPostpartum(protag)) {
           verdictChoices.push({
             label: "合歡秘術 · 封禁靈力強採元陽",
-            desc: "以合歡鎖靈術制住敗敵汲取大量靈氣與陽氣（若尚未失元陽則全額採得），大幅激起對方獨佔執念",
+            desc: "以合歡鎖靈術制住敗敵並現場強行採補（觸發長篇親密敘事、完整破處／元陽／懷孕與淫蕩結算），大幅激起對方獨佔執念",
             onPick: function () {
               npc.atk = Math.max(1, Math.round(npc.atk * 0.25));
-              var yGain = !npc.lostYang ? Engine.extractYuanYang(protag, npc) : 0;
+              var vEval = Engine.evaluatePairRoles(protag, npc, true);
+              var posV = (protag.role === "shou" && npc.role === "gong")
+                ? { top: npc, bottom: protag }
+                : (protag.role === "gong" || npc.role === "shou" ? { top: protag, bottom: npc } : (vEval.forcedTopId === npc.id ? { top: npc, bottom: protag } : { top: protag, bottom: npc }));
+              var isFirstV = !npc.lostYang;
+              var botHadYangV = !posV.bottom.lostYang;
+              var botLewdBV = Math.floor(posV.bottom.lewdness || 0);
+              var wasPregV = !!posV.bottom.pregnant;
+              var blockedTeaV = !wasPregV && posV.bottom.contraceptiveBuff > 0;
+              var effRateV = Engine.getEffectivePregnancyRate(posV.top, posV.bottom, w);
+              var yGain = isFirstV ? Engine.extractYuanYang(protag, npc) : 0;
+              protag.lostYang = true;
+              npc.lostYang = true;
               w.yang += 1;
+              var brokeV = Engine.breakRearVirginity(posV.top, posV.bottom, true);
+              if (brokeV && posV.top.isProtagonist) yGain += 2;
+              var pregV = Engine.checkCreampiePregnancy(posV.top, posV.bottom, true, true);
+              var lGainPV = Engine.gainLewdness(protag, 6);
+              var lGainNV = Engine.gainLewdness(npc, 8);
               var drainExp = Math.round(Engine.getMaxExp(protag) * 0.14);
               protag.exp = Math.min(Engine.getMaxExp(protag), protag.exp + drainExp);
               npc.lust = clamp(npc.lust + 25, 0, 100);
               npc.love = Math.max(0, npc.love - 12);
               if (npc.lust < 80) Engine.addMutualEnemy(protag, npc);
+              if (w.stats) {
+                w.stats.dualCount = (w.stats.dualCount || 0) + 1;
+                if (brokeV) w.stats.brokeAnyRear = true;
+              }
+              var optV = Engine.resolveIntimateOptions({ style: "dominant", artifactId: "random", venue: "dungeon" }, w);
+              var zUpV = Engine.developErogenousZones(posV.top, posV.bottom, { style: optV.style, artifactObj: optV.artObj, creampie: true, isGroup: false });
+              var sceneV = app.buildIntimateScene(w, posV.top, posV.bottom, true, pregV, yGain + 1, drainExp, isFirstV, {
+                brokeRearVirgin: brokeV,
+                hadUnbrokenYang: botHadYangV,
+                lewdBefore: botLewdBV,
+                lewdGainTop: posV.top.isProtagonist ? lGainPV : lGainNV,
+                lewdGainBot: posV.bottom.isProtagonist ? lGainPV : lGainNV,
+                wasAlreadyPregnant: wasPregV,
+                blockedByTea: blockedTeaV,
+                effectiveRate: effRateV,
+                style: optV.style,
+                styleWasRandom: optV.styleWasRandom,
+                artifactId: optV.effectiveArtifactId,
+                artWasRandom: optV.artWasRandom,
+                zoneUpdates: zUpV,
+                lengthMode: (w.config && w.config.intimateLength) || "long",
+                venue: "dungeon",
+                contextTag: "cauldron_extract",
+                isTrueLover: false
+              });
+              sceneV.bannerKey = "demon";
               Engine.addLog(
-                "【合歡鎖靈 · 強採元陽】" + pn + "以合歡秘術鎮壓敗陣的" + nn + "，自其丹田強行汲取靈氣 +" + app.formatNum(drainExp) + " 與陽氣 +" + (yGain + 1) +
+                "【合歡鎖靈 · 強採元陽】" + pn + "以合歡秘術鎮壓敗陣的" + nn + "就地強行採補，汲取靈氣 +" + app.formatNum(drainExp) + " 與陽氣 +" + (yGain + 1) +
+                (brokeV ? ("，並破開" + app.pLink(posV.bottom) + "後穴處男膜") : "") +
+                (pregV ? ("，且" + app.pLink(posV.bottom) + "竟在內射中意外受孕") : "") +
                 (preNotes.length ? "（" + preNotes.join("；") + "）" : "") + "；" + nn + "羞憤難當卻眼尾潮紅，對你的執念驟然暴漲（獨佔欲 +25）！",
-                { aboutProtag: true, highlight: "pink", personIds: [0, npc.id] }
+                { aboutProtag: true, highlight: pregV ? "pregnant" : "pink", personIds: [0, npc.id] }
               );
+              Engine.addMemory({
+                type: brokeV ? "firstRear" : (pregV ? "pregnant" : "intimate"),
+                title: "勝者強採 · " + sceneV.title,
+                subtitle: "合歡鎖靈強採 " + npc.name,
+                paragraphs: sceneV.paragraphs,
+                results: sceneV.results,
+                tags: sceneV.tags || [],
+                bannerKey: "demon",
+                personIds: [0, npc.id]
+              });
+              Engine.emit("openIntimateStory", { partnerId: npc.id, scene: sceneV });
             }
           });
         }
@@ -15005,7 +15071,8 @@ window.XianApp = window.XianApp || {};
           w.equips.push(lootEq);
           w.dans[dIdxC] = (w.dans[dIdxC] || 0) + 2;
           var eldersFoe = Engine.getAllPersons().filter(function (x) {
-            return !x.isProtagonist && x.live && !x.fly && x.fami === oldSectIdC && (x.job || 0) >= 1 && !Engine.isBloodKin(protag, x);
+            return !x.isProtagonist && x.live && !x.fly && x.fami === oldSectIdC && (x.job || 0) >= 1 &&
+              Engine.getSectRank(x) !== 11 && x.partnerId !== 0 && !x.isConsortOfProtag && !Engine.isBloodKin(protag, x);
           }).slice(0, 4);
           for (var ei = 0; ei < eldersFoe.length; ei++) {
             eldersFoe[ei].love = 0;
@@ -18220,8 +18287,16 @@ window.XianApp = window.XianApp || {};
 
       var cfg = app.CHILD_MILESTONES[ageStage];
       var otherParentId = (child.parents || []).find(function (pid) { return pid !== 0; });
-      var otherParent = otherParentId !== undefined ? this.getPerson(otherParentId) : null;
-      var parentName = otherParent ? otherParent.name : "道侶";
+      var rawOtherParent = otherParentId !== undefined ? this.getPerson(otherParentId) : null;
+      var otherParentIsEnemy = !!(otherParentId !== undefined && this.isEnemyOrCaptorFather(otherParentId, w));
+      var otherParent = otherParentIsEnemy ? null : rawOtherParent;
+      if (otherParentIsEnemy) {
+        // Never cast a sworn enemy/former captor as warm co-parent in child milestones; use current spouse if any
+        otherParent = this.getAllPersons().find(function (x) {
+          return !x.isProtagonist && x.live && !x.fly && x.partnerId === 0;
+        }) || null;
+      }
+      var parentName = otherParent ? otherParent.name : (otherParentIsEnemy ? "洞府親友" : "道侶");
       var fmt = function (s) {
         return String(s || "").replace(/\{CHILD\}/g, child.name).replace(/\{PARENT\}/g, parentName);
       };
@@ -20245,6 +20320,7 @@ window.XianApp = window.XianApp || {};
           lewdGainTop: posS.top.isProtagonist ? lGainPS : lGainMS,
           lewdGainBot: posS.bottom.isProtagonist ? lGainPS : lGainMS,
           isImprisoned: true,
+          protagForcedTop: !!sedCapRole.protagForcedTop,
           wasAlreadyPregnant: wasPregS,
           blockedByTea: blockedTeaS,
           effectiveRate: effRateS,
@@ -20454,9 +20530,8 @@ window.XianApp = window.XianApp || {};
       };
 
       var executeForcedSubmit = function (extraInjuryNote) {
-        var pos = (foe.role === "shou" && protag.role === "gong")
-          ? { top: protag, bottom: foe }
-          : (protag.role === "shou" ? { top: foe, bottom: protag } : (Math.random() < 0.5 ? { top: foe, bottom: protag } : { top: protag, bottom: foe }));
+        var fsRole = Engine.resolveCaptiveExtractionRoles(foe, protag);
+        var pos = { top: fsRole.top, bottom: fsRole.bottom };
         var isFirst = !foe.lostYang;
         var botHadYangF = !pos.bottom.lostYang;
         var botLewdBeforeF = Math.floor(pos.bottom.lewdness || 0);
@@ -20495,6 +20570,7 @@ window.XianApp = window.XianApp || {};
           lengthMode: (w.config && w.config.intimateLength) || "long",
           lewdGainTop: pos.top.isProtagonist ? lGainFsP : lGainFsF,
           lewdGainBot: pos.bottom.isProtagonist ? lGainFsP : lGainFsF,
+          protagForcedTop: !!fsRole.protagForcedTop,
           isLovePoisonRescue: true,
           contextTag: "forced_sacrifice",
           poisonVictimId: foe.id,
@@ -21477,6 +21553,7 @@ window.XianApp = window.XianApp || {};
         if (startRankT === 8) w.elderBranch = "guest_elder";
         w.sectContribution = Math.floor((w.sectContribution || 0) * 0.2);
         w.curSectTasksDone = 0;
+        w.lastMandatoryDutyHalf = -1;
       }
       protag.locFami = this.getHomeLocFami(w);
       if (w.sectTradeRoutes && w.sectTradeRoutes.length) {
@@ -25023,9 +25100,9 @@ window.XianApp = window.XianApp || {};
 
         v.abductedDays = (v.abductedDays || 0) + 1;
 
-        // Every 6 days in captivity: captor forcibly extracts the abducted NPC (respect 30-day postpartum rest!)
+        // Every 6 days in captivity: captor forcibly extracts the abducted NPC (respect 30-day postpartum rest & captor role!)
         if (v.abductedDays % 6 === 0 && !this.isPostpartum(v)) {
-          var posAb = (c.role === "shou" && v.role === "gong") ? { top: v, bottom: c } : { top: c, bottom: v };
+          var posAb = (c.role === "shou" || (c.role === "hu" && v.role === "gong")) ? { top: v, bottom: c } : { top: c, bottom: v };
           c.lostYang = true;
           v.lostYang = true;
           var brokeAb = this.breakRearVirginity(posAb.top, posAb.bottom, true);
@@ -25036,7 +25113,8 @@ window.XianApp = window.XianApp || {};
           if (v.known || v.starred) {
             this.addLog(
               "【遭擄密室採補】受困第 " + v.abductedDays + " 日，" + app.pLink(v) + "在" + app.pLink(c) + "密室中遭強行採補精元" +
-              (brokeAb ? "，後穴處男膜慘遭強破" : "") + (pregAb ? "，更不幸在內射中懷上敵修骨肉！" : "，氣息愈發萎靡！"),
+              (brokeAb ? ("，" + app.pLink(posAb.bottom) + "後穴處男膜遭破開") : "") +
+              (pregAb ? ("，更致" + app.pLink(posAb.bottom) + "在內射中意外懷孕！") : "，氣息愈發萎靡！"),
               { aboutProtag: v.starred, highlight: pregAb ? "pregnant" : "danger", personIds: [v.id, c.id] }
             );
           }
@@ -25238,20 +25316,25 @@ window.XianApp = window.XianApp || {};
         victim.protagHelpedRescue = false;
         victim.love = clamp(victim.love + 28, 0, 100);
         victim.lust = clamp(victim.lust + 12, 0, 100);
-        if (!this.isMarriedToOther(victim) && !this.isAbodePermanentResident(victim, w)) {
+        var stayAtAbodeR = !this.isMarriedToOther(victim) && !victim.blessedMarriage && !this.isAbodePermanentResident(victim, w);
+        var isPermResR = this.isAbodePermanentResident(victim, w);
+        if (stayAtAbodeR) {
           var rescueDay = this.getTotalDays(w);
           victim.guestUntilDay = Math.max(victim.guestUntilDay || 0, rescueDay + 20);
           victim.guestVisitCooldownDay = Math.max(victim.guestVisitCooldownDay || 0, rescueDay + 110);
           victim.locFami = this.getHomeLocFami(w);
+        } else if (!isPermResR) {
+          victim.locFami = victim.fami;
         }
         victim.resentmentUntilDay = 0;
-        this.resolveAbductionSlips(victim.id, "【營救大捷 · 已結案】你已成功殺入敵巢力挫" + captor.name + "，將" + victim.name + "安全救回洞府！");
+        var escortNote = stayAtAbodeR ? "並護送回洞府小住二十日" : (isPermResR ? "並安然接回洞府照料" : "並護送平安返回原宗與道侶團聚");
+        this.resolveAbductionSlips(victim.id, "【營救大捷 · 已結案】你已成功殺入敵巢力挫" + captor.name + "，將" + victim.name + "安全救出！");
         captor.atk = Math.max(1, Math.round(captor.atk * 0.35));
         var lootG = 450 * (captor.levelL + 1);
         w.money += lootG;
         if (w.stats) w.stats.rescueWinCount = (w.stats.rescueWinCount || 0) + 1;
         this.addReputation("righteous", 18);
-        this.addLog("【千里破陣救美】" + app.pLink(protag) + "殺入" + app.pLink(captor) + "老巢力克強敵，成功將" + app.pLink(victim) + "完好救出並護送回洞府小住二十日（好感 +28、戰利靈石 +" + lootG + "）！", {
+        this.addLog("【千里破陣營救】" + app.pLink(protag) + "殺入" + app.pLink(captor) + "老巢力克強敵，成功將" + app.pLink(victim) + "完好救出" + escortNote + "（好感 +28、戰利靈石 +" + lootG + "）！", {
           aboutProtag: true, highlight: "pink", personIds: [0, victim.id, captor.id]
         });
         this.addMemory({
@@ -25259,7 +25342,7 @@ window.XianApp = window.XianApp || {};
           title: "破陣營救 · 救出" + victim.name,
           subtitle: "千里奔襲力挫" + captor.name,
           paragraphs: ["你孤身闖入" + captor.name + "設下的重重禁陣，浴血震斷鎖鏈將驚魂未定的" + victim.name + "緊緊擁入懷中。" + victim.name + "眼眶微紅地握緊你的衣袖，感激與深情徹底刻入心底。"],
-          results: ["成功救出 " + victim.name + "（好感 +28、留駐洞府 20 日）", "奪獲戰利靈石 +" + lootG + " · 清譽 +18"],
+          results: ["成功救出 " + victim.name + "（好感 +28" + (stayAtAbodeR ? "、小住洞府 20 日" : "") + "）", "奪獲戰利靈石 +" + lootG + " · 清譽 +18"],
           personIds: [0, victim.id, captor.id]
         });
         this.checkAchievements();
@@ -25270,15 +25353,15 @@ window.XianApp = window.XianApp || {};
       } else {
         protag.atk = Math.max(1, Math.round(protag.atk * 0.45));
         protag.meridianInjuryDays = Math.max(protag.meridianInjuryDays || 0, 18);
-        // Victim remains strictly captive & suffers retaliatory extraction by captor (respect postpartum rest!)
+        // Victim remains strictly captive & suffers retaliatory extraction by captor (respect postpartum rest & captor role!)
         victim.abductedBy = captor.id;
         victim.guestUntilDay = 0;
         var brokeRet = false;
         var pregRet = false;
+        var posRet = (captor.role === "shou" || (captor.role === "hu" && victim.role === "gong")) ? { top: victim, bottom: captor } : { top: captor, bottom: victim };
         if (!this.isPostpartum(victim)) {
           victim.lostYang = true;
           captor.lostYang = true;
-          var posRet = (captor.role === "shou" && victim.role === "gong") ? { top: victim, bottom: captor } : { top: captor, bottom: victim };
           brokeRet = this.breakRearVirginity(posRet.top, posRet.bottom, true);
           pregRet = this.checkCreampiePregnancy(posRet.top, posRet.bottom, true, true);
           victim.exp1 = Math.max(0, victim.exp1 - Math.round(this.getMaxExp1(victim) * 0.30));
@@ -25288,7 +25371,7 @@ window.XianApp = window.XianApp || {};
         if (Math.random() < 0.35 && !protag.fly) {
           this.captureProtagAsCauldron(captor, "強闖敵巢營救 " + victim.name + " 慘敗反遭生擒");
         } else {
-          this.addLog("【營救折戟 · 密室加刑】" + app.pLink(protag) + "強闖" + app.pLink(captor) + "密室不敵重傷突圍（經脈暗傷 18 日）；怒極的" + app.pLink(captor) + "反手回到密室對" + app.pLink(victim) + "強行報復採補" + (brokeRet ? "並強破其後穴處男膜" : "") + (pregRet ? "，更致其意外懷孕！" : "，其仍深陷囚籠！"), {
+          this.addLog("【營救折戟 · 密室加刑】" + app.pLink(protag) + "強闖" + app.pLink(captor) + "密室不敵重傷突圍（經脈暗傷 18 日）；怒極的" + app.pLink(captor) + "反手回到密室對" + app.pLink(victim) + "強行報復採補" + (brokeRet ? ("，並破開" + app.pLink(posRet.bottom) + "後穴處男膜") : "") + (pregRet ? ("，更致" + app.pLink(posRet.bottom) + "意外懷孕！") : "，其仍深陷囚籠！"), {
             aboutProtag: true, highlight: pregRet ? "pregnant" : "danger", personIds: [0, victim.id, captor.id]
           });
           app.Audio.alert();
@@ -30739,7 +30822,7 @@ window.XianApp = window.XianApp || {};
         choices: [
           {
             label: "花廳設宴 · 闔家共飲靈釀敘天倫",
-            desc: "收下孝敬禮、後院和諧 +8、心魔 -4、與愛子夫婦好感大漲",
+            desc: "收下孝敬禮、後院和諧 +8、心魔 -4、與愛子及其道侶好感大漲",
             onPick: function () {
               applyGift();
               w.haremHarmony = clamp((w.haremHarmony || 50) + 3, 0, 100);
@@ -30763,18 +30846,18 @@ window.XianApp = window.XianApp || {};
             desc: "收下孝敬禮，並助愛子與其道侶雙雙修為大漲、突破 +5%",
             onPick: function () {
               applyGift();
-              child.exp = (child.exp || 0) + Math.round(Engine.getMaxExp(child) * 0.30);
+              child.exp = Math.min(Engine.getMaxExp(child), (child.exp || 0) + Math.round(Engine.getMaxExp(child) * 0.30));
               child.lvupBonus = (child.lvupBonus || 0) + 5;
-              spouse.exp = (spouse.exp || 0) + Math.round(Engine.getMaxExp(spouse) * 0.25);
+              spouse.exp = Math.min(Engine.getMaxExp(spouse), (spouse.exp || 0) + Math.round(Engine.getMaxExp(spouse) * 0.25));
               spouse.lvupBonus = (spouse.lvupBonus || 0) + 5;
-              Engine.addLog("【歸寧傳道 · 指點迷津】" + app.pLink(protag) + "笑納" + app.pLink(child) + "夫婦孝敬（靈石 +" + giftGold + extraTxt + "），隨即於演武台親自點撥二人功法關竅，助其修為齊飛！", {
+              Engine.addLog("【歸寧傳道 · 指點迷津】" + app.pLink(protag) + "笑納" + app.pLink(child) + "與道侶" + app.pLink(spouse) + "孝敬（靈石 +" + giftGold + extraTxt + "），隨即於演武台親自點撥二人功法關竅，助其修為齊飛！", {
                 aboutProtag: true, highlight: "gold", personIds: [0, child.id, spouse.id]
               });
               Engine.emit("tick", w);
             }
           },
           {
-            label: "回贈靈石祝福 · 願小夫妻早添孫輩",
+            label: "回贈靈石祝福 · 願愛子與道侶早添孫輩",
             desc: "將孝敬禮翻倍補貼小輩（自掏 200 靈石），大幅提升其恩愛與添丁機緣",
             onPick: function () {
               applyGift();
@@ -30783,6 +30866,8 @@ window.XianApp = window.XianApp || {};
               Engine.adjustLove(spouse, 6);
               var posH = Engine.resolveTopBottom(child, spouse);
               if (Math.random() < 0.45 && posH.bottom && !posH.bottom.pregnant && !Engine.isPostpartum(posH.bottom)) {
+                Engine.consummateNpcMarriage(child, spouse);
+                Engine.breakRearVirginity(posH.top, posH.bottom, true);
                 Engine.checkCreampiePregnancy(posH.top, posH.bottom, true, false);
               }
               Engine.addLog("【長輩賜福 · 枝繁葉茂】" + app.pLink(protag) + "收下" + app.pLink(child) + "與" + app.pLink(spouse) + "孝敬後又另贈紅封 200 靈石囑咐早開枝散葉，二人紅著耳尖拜謝離去！", {
