@@ -2152,6 +2152,7 @@ window.XianApp = window.XianApp || {};
                 });
               } else {
                 protag.atk = Math.max(1, Math.round(protag.atk * 0.85));
+                if (protag.pregnant) Engine.checkPrenatalRisk(protag, "膺品殘玉爆裂震傷氣血", { severe: false });
                 Engine.addLog("【打眼吃虧】" + pn + "買回的殘玉竟是黑攤主以劣質雷紋偽造的假貨，啟動時爆出靈霧震傷了氣血！", {
                   aboutProtag: true, highlight: "danger", personIds: [0]
                 });
@@ -2463,6 +2464,7 @@ window.XianApp = window.XianApp || {};
                 });
               } else {
                 protag.atk = Math.max(1, Math.round(protag.atk * 0.82));
+                if (protag.pregnant) Engine.checkPrenatalRisk(protag, "截獲化形靈藥遭山谷罡風震傷", { severe: false });
                 w.herbs[4] = (w.herbs[4] || 0) + 2;
                 Engine.addLog("【罡風擦傷】靈藥引動山谷罡風破陣逃遁，" + pn + "雖被氣浪震傷，仍拾得其遺落的「" + app.HERBS[4].name + "」×2。", {
                   aboutProtag: true, highlight: "danger", personIds: [0]
@@ -2556,6 +2558,7 @@ window.XianApp = window.XianApp || {};
             desc: "損耗少許氣血 · 對方極致感動（好感 +32 · 清譽 +12）",
             onPick: function () {
               protag.atk = Math.max(1, Math.round(protag.atk * 0.84));
+              if (protag.pregnant) Engine.checkPrenatalRisk(protag, "燃燒精血強破寒冰陣眼動了胎氣", { severe: false });
               Engine.addReputation("righteous", 12);
               var lg49b = 0;
               if (comp49) {
@@ -2618,6 +2621,7 @@ window.XianApp = window.XianApp || {};
             desc: "魔道捷徑：突破率 +7% · 陽氣 +3 · 魔威 +18（損氣血且心魔 +14）",
             onPick: function () {
               protag.atk = Math.max(1, Math.round(protag.atk * 0.85));
+              if (protag.pregnant) Engine.checkPrenatalRisk(protag, "以精血與魔尊殘念締約震動胎氣", { severe: false });
               protag.lvupBonus = (protag.lvupBonus || 0) + 7;
               w.yang += 3;
               Engine.addReputation("demonic", 18);
@@ -2818,6 +2822,7 @@ window.XianApp = window.XianApp || {};
               } else {
                 addExpPct(protag, 0.08);
                 protag.meridianInjuryDays = Math.max(protag.meridianInjuryDays || 0, 10);
+                if (protag.pregnant) Engine.checkPrenatalRisk(protag, "參悟古劍碑第九重劍痕遭劍氣反噬震傷", { severe: false });
                 Engine.addLog("【劍意反噬】第九重劍痕過於凌厲，" + pn + "雖得 8% 修為感悟卻也遭劍氣震傷經脈（暗傷 10 日）。", {
                   aboutProtag: true, highlight: "danger", personIds: [0]
                 });
@@ -3365,6 +3370,7 @@ window.XianApp = window.XianApp || {};
               addExpPct(protag, 0.25);
               protag.lvupBonus = (protag.lvupBonus || 0) + 8;
               protag.atk = Math.max(1, Math.round(protag.atk * 0.85));
+              if (protag.pregnant) Engine.checkPrenatalRisk(protag, "強行銘刻太古天書遭雷威震傷", { severe: false });
               Engine.addReputation("righteous", 8);
               Engine.addLog("【銘刻天書】" + pn + "頂著雷威將整頁太古道紋烙印神魂，境界豁然開朗（修為暴漲 25%、突破率 +8%）！", {
                 aboutProtag: true, highlight: "gold", personIds: [0]

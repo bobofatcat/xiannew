@@ -4909,6 +4909,770 @@ window.XianApp = window.XianApp || {};
     100: ["金", "木", "水", "火", "土", "冰", "風", "雷"]
   };
 
+  // v1.16: Hereditary Kyushu Clan Business Shops (九州家族字號靈舖產業 · 世代傳承)
+  app.CLAN_SHOPS = [
+    {
+      id: "pillPavilion",
+      name: "字號丹藥閣",
+      color: "#68D391",
+      costs: [
+        { money: 900,  dust: 0, minRealm: 1 },
+        { money: 2200, dust: 3, minRealm: 2 },
+        { money: 4500, dust: 6, minRealm: 3 }
+      ],
+      passiveDesc: "每階永久提升本族煉丹雙出機率 +3%",
+      dividendDesc: "每半年結算：靈石 +320×階、適階靈草 +階（Lv.2 加贈還春丹、Lv.3 加贈適階破境丹）"
+    },
+    {
+      id: "artifactHall",
+      name: "字號百寶器坊",
+      color: "#F6AD55",
+      costs: [
+        { money: 1000, dust: 0, minRealm: 1 },
+        { money: 2400, dust: 3, minRealm: 2 },
+        { money: 4800, dust: 6, minRealm: 3 }
+      ],
+      passiveDesc: "每階永久提升洞府鑄器通靈生紋機率 +3%",
+      dividendDesc: "每半年結算：靈石 +380×階、器魂石 +(1+階)（Lv.2 以上加贈隨機鑄劍靈材 ×1）"
+    },
+    {
+      id: "intelTeahouse",
+      name: "字號靈茶情報樓",
+      color: "#63B3ED",
+      costs: [
+        { money: 850,  dust: 0, minRealm: 1 },
+        { money: 2000, dust: 2, minRealm: 2 },
+        { money: 4200, dust: 5, minRealm: 3 }
+      ],
+      passiveDesc: "廣結九州人脈並於半年分紅消弭通緝惡名、增進宗門善緣",
+      dividendDesc: "每半年結算：靈石 +260×階、族運 +25×階、通緝 -6×階、隨機宗門好感提升（Lv.3 有 50% 獲藏寶殘圖 ×1）"
+    }
+  ];
+
+  // v1.17: Abode Immortal Wine Cellar Recipes (洞府仙釀酒窖 · 零丹毒修仙靈酒)
+  app.IMMORTAL_WINES = [
+    {
+      id: "baihua",
+      name: "百花靈釀",
+      color: "#FBB6CE",
+      minRealm: 0,
+      herbId: 0,
+      herbQty: 2,
+      costMoney: 120,
+      desc: "零丹毒清心仙釀：自飲心魔 -12 · 道心 +4 · 滌淨丹毒 -15 · 靈氣 +6%；贈予同道亦大增好感。"
+    },
+    {
+      id: "monkey",
+      name: "猴兒神酒",
+      color: "#F6AD55",
+      minRealm: 1,
+      herbId: 2,
+      herbQty: 2,
+      costMoney: 280,
+      desc: "傳說靈猴百果秘釀：零丹毒！自飲靈氣 +14% · 突破率 +5% · 療癒 35% 傷勢並癒 8 日以下暗傷。"
+    },
+    {
+      id: "taibai",
+      name: "太白劍仙釀",
+      color: "#90CDF4",
+      minRealm: 2,
+      herbId: 4,
+      herbQty: 2,
+      costMoney: 520,
+      desc: "劍修至愛烈酒：零丹毒！自飲道心 +8 · 心魔 -15 · 突破率 +8% · 器魂石 +2，並大增本命劍靈進度／好感。"
+    },
+    {
+      id: "hehuan",
+      name: "合歡醉春釀",
+      color: "#E07A9A",
+      minRealm: 1,
+      herbId: 1,
+      herbQty: 2,
+      costMoney: 240,
+      desc: "紅塵秘釀：自飲陽氣 +1 · 艷名 +6 · 靈氣 +8%；與傾慕同道對酌共飲更可大幅升溫情意並添族運 +10！"
+    }
+  ];
+
+  // v1.19: Kyushu Origin Stone Gambling Pavilion Tiers (九州神源賭石坊 · 觀氣切石)
+  app.ORIGIN_STONES = [
+    {
+      id: "common",
+      name: "凡品青源石",
+      color: "#68D391",
+      costMoney: 220,
+      minRealm: 0,
+      baseWinRate: 0.56,
+      desc: "坊市常見青皮原石：漲石可得中階靈草／鑄劍靈材／適階破境丹或宙～宇階法寶；切垮回收廢玉 80 靈石。"
+    },
+    {
+      id: "earth",
+      name: "地品紫紋源石",
+      color: "#B794F4",
+      costMoney: 680,
+      minRealm: 1,
+      baseWinRate: 0.50,
+      desc: "太古礦脈紫紋奇石（需築基）：漲石可得黃～玄階通靈古紋法寶、洗髓丹或器魂石 ×4；切垮回收 180 靈石與器魂石 ×1。"
+    },
+    {
+      id: "ancient",
+      name: "太古神源奇石",
+      color: "#F6E05E",
+      costMoney: 1800,
+      minRealm: 2,
+      baseWinRate: 0.44,
+      desc: "上古聖賢封存神源（需金丹）：漲石可得地～天階通靈套裝古寶、萬年神源液（壽元+15/靈氣+15%）、上古秘鑰，更有奇蹟機率切出沉睡神源中的絕世古修美男結緣！"
+    }
+  ];
+
+  // v1.20: Personal Daoist Title Proclamation Paths (本命道號敕封 · 九州尊名光環)
+  app.DAO_TITLE_PATHS = [
+    {
+      id: "sword_sovereign",
+      name: "劍威鎮世 · 劍尊真君",
+      color: "#90CDF4",
+      presets: ["青蓮劍君", "太白劍尊", "九霄真君", "孤鴻劍仙"],
+      tier1: { atkPct: 6, lvupAdd: 2 },
+      tier2: { atkPct: 12, lvupAdd: 5 },
+      desc: "以無上殺伐劍威聞名九州：一階總武力 +6%、破境 +2%；二階敕封總武力 +12%、破境 +5%。"
+    },
+    {
+      id: "alchemy_sage",
+      name: "丹道濟世 · 丹聖藥尊",
+      color: "#68D391",
+      presets: ["紫霄丹尊", "百草聖手", "玄壺真人", "長春藥聖"],
+      tier1: { expPct: 7, toxDecayAdd: 0.35 },
+      tier2: { expPct: 14, toxDecayAdd: 0.85 },
+      desc: "以丹道長生濟世揚名：一階修煉 +7%、每日加速化毒；二階敕封修煉 +14%、化毒效能翻倍。"
+    },
+    {
+      id: "patriarch_legacy",
+      name: "仙族長青 · 老祖族尊",
+      color: "#F6DF87",
+      presets: ["太虛老祖", "長生族尊", "玉京家主", "玄黃宗祖"],
+      tier1: { heirExpPct: 14, lifespanAdd: 18 },
+      tier2: { heirExpPct: 28, lifespanAdd: 40 },
+      desc: "專注開枝散葉與家族綿延：一階壽元 +18 年、族裔修煉 +14%；二階敕封壽元 +40 年、族裔修煉 +28%。"
+    },
+    {
+      id: "crimson_allure",
+      name: "紅塵絕色 · 仙君魅尊",
+      color: "#FBB6CE",
+      presets: ["紅塵仙君", "傾城道尊", "合歡聖君", "浮生魅仙"],
+      tier1: { dualPct: 14, expPct: 4 },
+      tier2: { dualPct: 28, expPct: 8 },
+      desc: "傾城風華與紅塵情緣並舉：一階雙修效率 +14%、修煉 +4%；二階敕封雙修效率 +28%、修煉 +8%。"
+    }
+  ];
+
+  // v1.20: Cave Abode Spirit Puppet Workshop Blueprints (洞府機關靈傀坊 · 傀儡之道世代鎮府)
+  app.PUPPET_BLUEPRINTS = [
+    {
+      id: "bronze_miner",
+      name: "青銅尋礦傀儡",
+      color: "#F6AD55",
+      minRealm: 1,
+      minForgeLv: 1,
+      costMoney: 500,
+      oreId: 1,
+      oreQty: 2,
+      costDust: 1,
+      atkPct: 3,
+      expPct: 0,
+      deathSub: 0,
+      patrolGold: 220,
+      patrolOreMaxIdx: 2,
+      desc: "靈巧採礦機關傀儡（世代傳承）：強化護身戰力，每季巡礦穩定帶回靈石與基礎鑄劍靈材。"
+    },
+    {
+      id: "iron_sword_guard",
+      name: "玄鐵劍衛戰傀",
+      color: "#90CDF4",
+      minRealm: 2,
+      minForgeLv: 2,
+      costMoney: 1300,
+      oreId: 2,
+      oreQty: 2,
+      costDust: 3,
+      atkPct: 6,
+      expPct: 0,
+      deathSub: 2,
+      patrolGold: 420,
+      patrolOreMaxIdx: 4,
+      desc: "百煉玄鐵鍛造之護道戰傀（世代傳承）：大幅提升全族戰力並助抗渡劫天雷，巡山繳獲豐厚靈石。"
+    },
+    {
+      id: "core_spirit_automaton",
+      name: "聚靈金丹機傀",
+      color: "#68D391",
+      minRealm: 3,
+      minForgeLv: 3,
+      costMoney: 2600,
+      oreId: 5,
+      oreQty: 2,
+      costDust: 5,
+      atkPct: 5,
+      expPct: 6,
+      deathSub: 1,
+      patrolGold: 720,
+      patrolOreMaxIdx: 5,
+      desc: "內嵌聚靈陣核的金丹機傀（世代傳承）：常駐加速每日吐納修煉，每季巡礦額外採回高階靈草與器魂石。"
+    },
+    {
+      id: "nascent_xie_sovereign",
+      name: "太古元嬰神傀",
+      color: "#F6E05E",
+      minRealm: 4,
+      minForgeLv: 4,
+      costMoney: 5200,
+      oreId: 6,
+      oreQty: 2,
+      costDust: 8,
+      atkPct: 10,
+      expPct: 8,
+      deathSub: 3,
+      patrolGold: 1350,
+      patrolOreMaxIdx: 7,
+      desc: "仿太古傀儡道聖手煉製之元嬰神傀（世代傳承）：海量戰力、修煉與護劫威能，每季遠征更有機會掘出上古秘鑰！"
+    }
+  ];
+
+  // v1.21: Hereditary Clan Spirit Ship Tiers & Overseas Island Voyages (海外星舟遠航 · 仙島探秘商隊)
+  app.CLAN_SHIP_TIERS = [
+    { lv: 1, name: "青雲靈舟",     color: "#68D391", minRealm: 1, costMoney: 800,  oreId: 0, oreQty: 2, costDust: 2, atkPct: 0, expPct: 0, prestige: 35, desc: "初階跨海靈舟（世代傳承）：解鎖「蓬萊仙島採藥航線」。" },
+    { lv: 2, name: "飛雲破浪戰舟", color: "#90CDF4", minRealm: 2, costMoney: 2200, oreId: 3, oreQty: 2, costDust: 4, atkPct: 4, expPct: 0, prestige: 55, desc: "中階海戰靈舟（世代傳承）：全族武力 +4%，解鎖「亂星海域獵妖尋寶航線」。" },
+    { lv: 3, name: "九霄星海仙舟", color: "#F6E05E", minRealm: 3, costMoney: 5200, oreId: 4, oreQty: 2, costDust: 8, atkPct: 9, expPct: 6, prestige: 90, desc: "頂級跨海仙舟（世代傳承）：全族武力 +9% · 修煉 +6%，解鎖「歸墟古海太古仙藏航線」。" }
+  ];
+
+  app.OVERSEAS_VOYAGES = [
+    {
+      id: "penglai_isle",
+      name: "蓬萊仙島 · 靈藥雲芝航線",
+      color: "#68D391",
+      minShipLv: 1,
+      costMoney: 250,
+      baseGold: 520,
+      prestige: 18,
+      desc: "渡海採擷海外蓬萊珍草：收穫豐厚靈石、適階靈草 ×3、隨機靈丹／仙釀，並有機率覓得海外長生露延壽 +5 年！"
+    },
+    {
+      id: "star_sea_hunt",
+      name: "亂星海域 · 妖丹奇珍航線",
+      color: "#90CDF4",
+      minShipLv: 2,
+      costMoney: 550,
+      baseGold: 1180,
+      prestige: 30,
+      desc: "深入亂星外海獵殺海妖古獸：收穫巨額靈石、稀缺靈礦 ×2、器魂石 +3~5 與破境靈丹，更有機會奪得通靈古寶！"
+    },
+    {
+      id: "guixu_abyss",
+      name: "歸墟古海 · 太古仙藏航線",
+      color: "#F6E05E",
+      minShipLv: 3,
+      costMoney: 1100,
+      baseGold: 2450,
+      prestige: 48,
+      desc: "直探海眼歸墟上古沉船遺址：必得高階通靈法寶、器魂石 +6 與上古秘鑰／殘圖，更有奇緣救起流落仙島的俊美古修結緣！"
+    }
+  ];
+
+  // v1.21: Nascent Soul Primordial Dharma Avatars (元嬰法相 · 天地法相凝聚與鎮世威壓)
+  app.DHARMA_AVATARS = [
+    {
+      id: "lotus_sword",
+      name: "青蓮劍尊法相",
+      color: "#90CDF4",
+      desc: "背後湧現萬丈青蓮劍光法相，專精絕世攻伐與策略鬥法終極爆發！",
+      levels: [
+        { lv: 1, title: "初成劍相", atkPct: 8,  lvupAdd: 0, expPct: 0,  deathSub: 0, lifespanAdd: 0,  dualPct: 0,  heirExpPct: 0,  duelBurst: 0.14 },
+        { lv: 2, title: "金身劍尊", atkPct: 16, lvupAdd: 3, expPct: 0,  deathSub: 0, lifespanAdd: 0,  dualPct: 0,  heirExpPct: 0,  duelBurst: 0.26 },
+        { lv: 3, title: "不朽青蓮", atkPct: 26, lvupAdd: 6, expPct: 0,  deathSub: 0, lifespanAdd: 0,  dualPct: 0,  heirExpPct: 0,  duelBurst: 0.40 }
+      ]
+    },
+    {
+      id: "celestial_dragon",
+      name: "九霄真龍法相",
+      color: "#F6DF87",
+      desc: "太古蒼龍盤踞周天，兼顧霸道武威、長生壽元與抗衡九霄天劫之護體龍威！",
+      levels: [
+        { lv: 1, title: "初成龍相", atkPct: 6,  lvupAdd: 0, expPct: 0,  deathSub: 3,  lifespanAdd: 20, dualPct: 0,  heirExpPct: 0,  duelBurst: 0.10 },
+        { lv: 2, title: "金身龍君", atkPct: 12, lvupAdd: 0, expPct: 0,  deathSub: 6,  lifespanAdd: 45, dualPct: 0,  heirExpPct: 0,  duelBurst: 0.20 },
+        { lv: 3, title: "萬古龍皇", atkPct: 20, lvupAdd: 0, expPct: 0,  deathSub: 10, lifespanAdd: 80, dualPct: 0,  heirExpPct: 0,  duelBurst: 0.30 }
+      ]
+    },
+    {
+      id: "crimson_lotus",
+      name: "紅塵業蓮法相",
+      color: "#FBB6CE",
+      desc: "十二品紅塵業蓮盛放虛空，令雙修共鳴、吐納修煉與魅惑威壓同步臻至化境！",
+      levels: [
+        { lv: 1, title: "初成蓮相", atkPct: 4,  lvupAdd: 0, expPct: 6,  deathSub: 0, lifespanAdd: 0,  dualPct: 15, heirExpPct: 0,  duelBurst: 0.08 },
+        { lv: 2, title: "金身紅蓮", atkPct: 9,  lvupAdd: 0, expPct: 12, deathSub: 0, lifespanAdd: 0,  dualPct: 30, heirExpPct: 0,  duelBurst: 0.16 },
+        { lv: 3, title: "不朽業蓮", atkPct: 16, lvupAdd: 0, expPct: 20, deathSub: 0, lifespanAdd: 0,  dualPct: 48, heirExpPct: 0,  duelBurst: 0.26 }
+      ]
+    },
+    {
+      id: "primordial_longevity",
+      name: "太上長生法相",
+      color: "#68D391",
+      desc: "太上道光垂蔭家族全脈，大幅加速家主與歷代血脈後輩修行並穩固破境道果！",
+      levels: [
+        { lv: 1, title: "初成道相", atkPct: 0,  lvupAdd: 3,  expPct: 9,  deathSub: 0, lifespanAdd: 0,  dualPct: 0,  heirExpPct: 10, duelBurst: 0.08 },
+        { lv: 2, title: "金身道祖", atkPct: 0,  lvupAdd: 6,  expPct: 18, deathSub: 0, lifespanAdd: 0,  dualPct: 0,  heirExpPct: 20, duelBurst: 0.15 },
+        { lv: 3, title: "太上長青", atkPct: 0,  lvupAdd: 10, expPct: 28, deathSub: 0, lifespanAdd: 0,  dualPct: 0,  heirExpPct: 32, duelBurst: 0.24 }
+      ]
+    }
+  ];
+
+  // v1.22: Hereditary Clan Sacred Spirit Trees (本命靈植 · 家族主峰鎮族神木世代栽養)
+  app.CLAN_SPIRIT_TREES = [
+    {
+      id: "enlightenment_tea",
+      name: "太古悟道茶樹",
+      color: "#68D391",
+      desc: "傳說中落葉生道的太古神茶：常駐加速全族修煉與破境，歲末摘採悟道仙葉助家主與血脈後輩共參大道！",
+      levels: [
+        { lv: 1, title: "初萌靈苗", expPct: 3,  lvupAdd: 1, atkPct: 0,  deathSub: 0, lifespanAdd: 0,  dualPct: 0,  twinAdd: 0 },
+        { lv: 2, title: "翠蓋靈樹", expPct: 6,  lvupAdd: 2, atkPct: 0,  deathSub: 0, lifespanAdd: 0,  dualPct: 0,  twinAdd: 0 },
+        { lv: 3, title: "千載古茶", expPct: 10, lvupAdd: 4, atkPct: 0,  deathSub: 0, lifespanAdd: 0,  dualPct: 0,  twinAdd: 0 },
+        { lv: 4, title: "太古悟道", expPct: 15, lvupAdd: 6, atkPct: 0,  deathSub: 0, lifespanAdd: 0,  dualPct: 0,  twinAdd: 0 }
+      ]
+    },
+    {
+      id: "world_jianmu",
+      name: "通天建木神樹",
+      color: "#90CDF4",
+      desc: "貫通天地的太古建木枝枒：常駐淬煉全族戰力與渡劫生機，每年採集建木神髓獲器魂石、高階靈礦並療癒全族暗傷！",
+      levels: [
+        { lv: 1, title: "建木新芽", expPct: 0, lvupAdd: 0, atkPct: 3,  deathSub: 1, lifespanAdd: 0, dualPct: 0, twinAdd: 0 },
+        { lv: 2, title: "靈木擎天", expPct: 0, lvupAdd: 0, atkPct: 6,  deathSub: 2, lifespanAdd: 0, dualPct: 0, twinAdd: 0 },
+        { lv: 3, title: "通天古木", expPct: 0, lvupAdd: 0, atkPct: 10, deathSub: 4, lifespanAdd: 0, dualPct: 0, twinAdd: 0 },
+        { lv: 4, title: "太古建木", expPct: 0, lvupAdd: 0, atkPct: 15, deathSub: 6, lifespanAdd: 0, dualPct: 0, twinAdd: 0 }
+      ]
+    },
+    {
+      id: "immortal_peach_tree",
+      name: "九霄蟠桃神樹",
+      color: "#F6DF87",
+      desc: "瑤池仙種移栽家族靈峰：常駐大幅延長家主與直系血脈壽元，每年採摘靈桃共延全族壽元並滌淨丹毒！",
+      levels: [
+        { lv: 1, title: "蟠桃幼株", expPct: 2, lvupAdd: 0, atkPct: 0, deathSub: 0, lifespanAdd: 8,  dualPct: 0, twinAdd: 0 },
+        { lv: 2, title: "三千歲桃", expPct: 4, lvupAdd: 0, atkPct: 0, deathSub: 0, lifespanAdd: 18, dualPct: 0, twinAdd: 0 },
+        { lv: 3, title: "六千歲桃", expPct: 6, lvupAdd: 0, atkPct: 0, deathSub: 0, lifespanAdd: 32, dualPct: 0, twinAdd: 0 },
+        { lv: 4, title: "九千歲蟠桃", expPct: 9, lvupAdd: 0, atkPct: 0, deathSub: 0, lifespanAdd: 50, dualPct: 0, twinAdd: 0 }
+      ]
+    },
+    {
+      id: "crimson_osmanthus",
+      name: "紅塵合歡神木",
+      color: "#FBB6CE",
+      desc: "終年盛開桃霞香瓣的紅塵靈樹：常駐大增雙修效率與雙胞胎喜氣，每年採蜜得純粹陽氣並撫慰全體仙侶和睦！",
+      levels: [
+        { lv: 1, title: "合歡靈苗", expPct: 0, lvupAdd: 0, atkPct: 0, deathSub: 0, lifespanAdd: 0, dualPct: 8,  twinAdd: 0.02 },
+        { lv: 2, title: "桃霞靈木", expPct: 0, lvupAdd: 0, atkPct: 0, deathSub: 0, lifespanAdd: 0, dualPct: 16, twinAdd: 0.04 },
+        { lv: 3, title: "傾城花樹", expPct: 0, lvupAdd: 0, atkPct: 0, deathSub: 0, lifespanAdd: 0, dualPct: 26, twinAdd: 0.06 },
+        { lv: 4, title: "太古紅塵木", expPct: 0, lvupAdd: 0, atkPct: 0, deathSub: 0, lifespanAdd: 0, dualPct: 38, twinAdd: 0.08 }
+      ]
+    }
+  ];
+
+  // v1.22: Heavenly Merit Halo Tiers & Semi-Annual Merit Deeds (天道功德金輪 · 積善餘慶)
+  app.MERIT_HALO_TIERS = [
+    { tier: 0, minMerit: 0,   name: "凡塵初善",         color: "#A0AEC0", deathSub: 0,  lvupAdd: 0, expPct: 0,  lifespanAdd: 0,  atkPct: 0  },
+    { tier: 1, minMerit: 100, name: "功德微光",         color: "#68D391", deathSub: 2,  lvupAdd: 2, expPct: 0,  lifespanAdd: 0,  atkPct: 0  },
+    { tier: 2, minMerit: 250, name: "功德金環",         color: "#90CDF4", deathSub: 5,  lvupAdd: 4, expPct: 5,  lifespanAdd: 15, atkPct: 0  },
+    { tier: 3, minMerit: 500, name: "九品功德金輪",     color: "#F6DF87", deathSub: 8,  lvupAdd: 6, expPct: 10, lifespanAdd: 35, atkPct: 6  },
+    { tier: 4, minMerit: 850, name: "天道垂青 · 萬劫不侵", color: "#F6AD55", deathSub: 12, lvupAdd: 9, expPct: 15, lifespanAdd: 60, atkPct: 12 }
+  ];
+
+  app.MERIT_DEEDS = [
+    {
+      id: "spirit_rain",
+      name: "呼風施雨 · 澤被州郡",
+      color: "#90CDF4",
+      minRealm: 0,
+      costMoney: 350,
+      costHerbs: 0,
+      costDust: 0,
+      meritGain: 40,
+      prestige: 20,
+      desc: "開壇行雲布雨化解凡間大旱：家族功德 +40 · 清譽 +10 · 心魔 -10 · 道心 +4 · 族運 +20。"
+    },
+    {
+      id: "free_clinic",
+      name: "百草義診 · 散藥濟世",
+      color: "#68D391",
+      minRealm: 1,
+      costMoney: 250,
+      costHerbs: 2,
+      costDust: 0,
+      meritGain: 55,
+      prestige: 28,
+      desc: "捐出 2 株靈草於山下開館義診（需築基）：家族功德 +55 · 滌淨丹毒 -15 · 清譽 +12 · 通緝 -12 · 族運 +28。"
+    },
+    {
+      id: "seal_rift",
+      name: "鎮壓魔隙 · 淨化怨煞",
+      color: "#F6DF87",
+      minRealm: 2,
+      costMoney: 550,
+      costHerbs: 0,
+      costDust: 2,
+      meritGain: 85,
+      prestige: 42,
+      desc: "親赴九州邊境封印肆虐魔淵裂隙（需金丹）：家族功德 +85 · 破境 +3% · 道心 +6 · 清譽 +18 · 族運 +42。"
+    }
+  ];
+
+  // v1.23: Hereditary Kyushu Clan Mining & Herb Outposts (九州靈礦分舵 · 仙族資源據點爭奪)
+  app.CLAN_MINING_OUTPOSTS = [
+    {
+      id: "iron_vein",
+      name: "玄鐵古礦脈",
+      color: "#90CDF4",
+      minRealm: 1,
+      desc: "佔據九州北境靈金古礦，常駐淬煉全族兵鋒武力，每半年押送高階鑄器靈礦與器魂石回族！",
+      levels: [
+        { lv: 1, title: "初闢礦口", money: 700,  dust: 1, prestige: 25, atkPct: 2, expPct: 0, lvupAdd: 0, goldYield: 0,    prestigeYield: 0  },
+        { lv: 2, title: "玄金主巷", money: 1400, dust: 3, prestige: 40, atkPct: 4, expPct: 0, lvupAdd: 0, goldYield: 0,    prestigeYield: 0  },
+        { lv: 3, title: "太古神礦", money: 2600, dust: 6, prestige: 65, atkPct: 7, expPct: 0, lvupAdd: 0, goldYield: 0,    prestigeYield: 0  }
+      ]
+    },
+    {
+      id: "spirit_valley",
+      name: "靈霧百草谷",
+      color: "#68D391",
+      minRealm: 1,
+      desc: "圈禁霧靄繚繞的天然藥谷，常駐加速全族每日修煉，每半年採收大量珍稀靈草並滌除丹毒！",
+      levels: [
+        { lv: 1, title: "外谷靈圃", money: 650,  dust: 1, prestige: 25, atkPct: 0, expPct: 2, lvupAdd: 0, goldYield: 0,    prestigeYield: 0  },
+        { lv: 2, title: "幽霧藥田", money: 1300, dust: 3, prestige: 40, atkPct: 0, expPct: 5, lvupAdd: 0, goldYield: 0,    prestigeYield: 0  },
+        { lv: 3, title: "瑤池仙谷", money: 2400, dust: 6, prestige: 65, atkPct: 0, expPct: 8, lvupAdd: 0, goldYield: 0,    prestigeYield: 0  }
+      ]
+    },
+    {
+      id: "azure_mine",
+      name: "青晶靈石礦",
+      color: "#F6DF87",
+      minRealm: 2,
+      desc: "掌控上品青晶靈石富礦分舵，每半年源源不斷回繳巨額靈石稅銀與家族聲望！",
+      levels: [
+        { lv: 1, title: "青晶外脈", money: 1200, dust: 2, prestige: 35, atkPct: 0, expPct: 0, lvupAdd: 0, goldYield: 450,  prestigeYield: 15 },
+        { lv: 2, title: "上品晶窟", money: 2200, dust: 4, prestige: 55, atkPct: 0, expPct: 0, lvupAdd: 0, goldYield: 950,  prestigeYield: 28 },
+        { lv: 3, title: "仙晶龍脈", money: 3800, dust: 8, prestige: 85, atkPct: 0, expPct: 0, lvupAdd: 0, goldYield: 1700, prestigeYield: 45 }
+      ]
+    },
+    {
+      id: "astral_rift",
+      name: "星隕太古脈",
+      color: "#D6BCFA",
+      minRealm: 4,
+      desc: "鎮守天外星隕墜落的太古裂谷，常駐提升全族破境機率，每半年收穫頂級星礦、器魂石與純粹陽氣！",
+      levels: [
+        { lv: 1, title: "隕星哨塔", money: 2400, dust: 4,  prestige: 55,  atkPct: 0, expPct: 0, lvupAdd: 1, goldYield: 0, prestigeYield: 0 },
+        { lv: 2, title: "星髓秘井", money: 4200, dust: 7,  prestige: 80,  atkPct: 0, expPct: 0, lvupAdd: 3, goldYield: 0, prestigeYield: 0 },
+        { lv: 3, title: "太古星源", money: 6800, dust: 11, prestige: 120, atkPct: 0, expPct: 0, lvupAdd: 5, goldYield: 0, prestigeYield: 0 }
+      ]
+    }
+  ];
+
+  // v1.23: Hereditary Seven-Star Big Dipper Observatory Array (周天命星閣 · 仙族北斗七星點燈陣)
+  app.CLAN_STAR_ARRAY = [
+    { id: "tianshu",  order: 1, name: "天樞 · 貪狼破軍星", color: "#F6AD55", minRealm: 0, money: 400,  dust: 1,  yang: 0, prestige: 20, atkPct: 2, expPct: 0, lvupAdd: 0, deathSub: 0, lifespanAdd: 0,  dualPct: 0, desc: "北斗首星開陣：全族常駐武力 +2%" },
+    { id: "tianxuan", order: 2, name: "天璇 · 巨門納氣星", color: "#68D391", minRealm: 1, money: 800,  dust: 2,  yang: 0, prestige: 28, atkPct: 0, expPct: 3, lvupAdd: 0, deathSub: 0, lifespanAdd: 0,  dualPct: 0, desc: "引聚周天靈氣：全族常駐修煉 +3%" },
+    { id: "tianji",   order: 3, name: "天璣 · 祿存聚寶星", color: "#90CDF4", minRealm: 2, money: 1400, dust: 3,  yang: 0, prestige: 38, atkPct: 0, expPct: 0, lvupAdd: 2, deathSub: 0, lifespanAdd: 0,  dualPct: 0, desc: "啟迪道途機緣：全族常駐破境 +2%" },
+    { id: "tianquan", order: 4, name: "天權 · 文曲啟智星", color: "#FBB6CE", minRealm: 3, money: 2200, dust: 5,  yang: 1, prestige: 50, atkPct: 0, expPct: 0, lvupAdd: 0, deathSub: 0, lifespanAdd: 15, dualPct: 6, desc: "星輝駐顏延壽：全族壽元 +15 年 · 雙修 +6%" },
+    { id: "yuheng",   order: 5, name: "玉衡 · 廉貞辟劫星", color: "#F6DF87", minRealm: 4, money: 3400, dust: 7,  yang: 2, prestige: 68, atkPct: 3, expPct: 0, lvupAdd: 0, deathSub: 3, lifespanAdd: 0,  dualPct: 0, desc: "星芒鎮壓劫雲：全族渡劫致死 -3% · 武力 +3%" },
+    { id: "kaiyang",  order: 6, name: "開陽 · 武曲鎮族星", color: "#D6BCFA", minRealm: 5, money: 4800, dust: 9,  yang: 2, prestige: 88, atkPct: 0, expPct: 5, lvupAdd: 3, deathSub: 0, lifespanAdd: 0,  dualPct: 0, desc: "武曲星辰垂佑：全族修煉 +5% · 破境 +3%" },
+    { id: "yaoguang", order: 7, name: "搖光 · 破軍周天星", color: "#FBD38D", minRealm: 6, money: 6800, dust: 12, yang: 3, prestige: 130, atkPct: 0, expPct: 0, lvupAdd: 0, deathSub: 4, lifespanAdd: 35, dualPct: 0, desc: "七星連珠圓滿：全族渡劫 -4% · 壽元 +35 年，並額外激發周天共鳴（武力 +5% · 修煉 +5% · 破境 +3%）！" }
+  ];
+
+  // v1.24: Ascended Immortal Star Palace Construction (飛升仙域 · 太虛星宮仙府建設 · 世代垂佑仙凡兩界)
+  app.IMMORTAL_PALACE_BUILDINGS = [
+    {
+      id: "star_pool",
+      name: "九天仙靈池",
+      color: "#90CDF4",
+      desc: "匯聚太虛星海仙靈之氣：大幅強化上界戰力與雙修效率，並隔界滋養歷代下界血脈子孫修煉加速！",
+      levels: [
+        { lv: 1, title: "初引星泉", merit: 120, dust: 2, prestige: 35, immAtkPct: 8,  immDualPct: 10, monthlyMerit: 0,   heirExpPct: 5,  heirLvupAdd: 0, heirLifeAdd: 0,  heirDeathSub: 0, heirAtkPct: 0  },
+        { lv: 2, title: "瑤池仙液", merit: 260, dust: 4, prestige: 60, immAtkPct: 16, immDualPct: 20, monthlyMerit: 0,   heirExpPct: 10, heirLvupAdd: 0, heirLifeAdd: 0,  heirDeathSub: 0, heirAtkPct: 0  },
+        { lv: 3, title: "太虛天池", merit: 480, dust: 8, prestige: 95, immAtkPct: 26, immDualPct: 32, monthlyMerit: 0,   heirExpPct: 16, heirLvupAdd: 0, heirLifeAdd: 0,  heirDeathSub: 0, heirAtkPct: 0  }
+      ]
+    },
+    {
+      id: "decree_altar",
+      name: "跨界傳訊祭壇",
+      color: "#F6DF87",
+      desc: "鑄造連通仙凡的玄黃金壇：每月於太虛自動匯聚大量仙功，並永久提升全體後世族人破境機率與壽元！",
+      levels: [
+        { lv: 1, title: "金篆靈壇", merit: 150, dust: 2, prestige: 40,  immAtkPct: 0, immDualPct: 0, monthlyMerit: 35,  heirExpPct: 0, heirLvupAdd: 2, heirLifeAdd: 10, heirDeathSub: 0, heirAtkPct: 0 },
+        { lv: 2, title: "九霄神壇", merit: 320, dust: 5, prestige: 70,  immAtkPct: 0, immDualPct: 0, monthlyMerit: 75,  heirExpPct: 0, heirLvupAdd: 4, heirLifeAdd: 22, heirDeathSub: 0, heirAtkPct: 0 },
+        { lv: 3, title: "諸天法壇", merit: 560, dust: 9, prestige: 110, immAtkPct: 0, immDualPct: 0, monthlyMerit: 130, heirExpPct: 0, heirLvupAdd: 7, heirLifeAdd: 40, heirDeathSub: 0, heirAtkPct: 0 }
+      ]
+    },
+    {
+      id: "astral_gate",
+      name: "下界賜福星門",
+      color: "#D6BCFA",
+      desc: "於九重天鑄成跨界賜福星門：常駐強化後世全族武力與渡劫護道，並解鎖每年一次「降啟星門大賜福」！",
+      levels: [
+        { lv: 1, title: "星輝初開", merit: 180, dust: 3,  prestige: 45,  immAtkPct: 0, immDualPct: 0, monthlyMerit: 0, heirExpPct: 0, heirLvupAdd: 0, heirLifeAdd: 0, heirDeathSub: 2, heirAtkPct: 4  },
+        { lv: 2, title: "萬象天門", merit: 360, dust: 6,  prestige: 75,  immAtkPct: 0, immDualPct: 0, monthlyMerit: 0, heirExpPct: 0, heirLvupAdd: 0, heirLifeAdd: 0, heirDeathSub: 4, heirAtkPct: 9  },
+        { lv: 3, title: "鴻蒙仙門", merit: 640, dust: 10, prestige: 120, immAtkPct: 0, immDualPct: 0, monthlyMerit: 0, heirExpPct: 0, heirLvupAdd: 0, heirLifeAdd: 0, heirDeathSub: 7, heirAtkPct: 15 }
+      ]
+    }
+  ];
+
+  // v1.24: Nine-Heavens Alliance Conclave Glory Tiers & Tracks (九霄仙盟會典 · 跨宗盛會與「九州第一仙族」封號)
+  app.ALLIANCE_CONCLAVE_TIERS = [
+    { tier: 0, minGlory: 0,   name: "初入仙盟",     color: "#A0AEC0", atkPct: 0,  expPct: 0,  lvupAdd: 0, dualPct: 0  },
+    { tier: 1, minGlory: 100, name: "九州名門",     color: "#68D391", atkPct: 3,  expPct: 3,  lvupAdd: 1, dualPct: 4  },
+    { tier: 2, minGlory: 260, name: "仙盟上宗世家", color: "#90CDF4", atkPct: 7,  expPct: 7,  lvupAdd: 3, dualPct: 8  },
+    { tier: 3, minGlory: 500, name: "九州第一仙族", color: "#F6DF87", atkPct: 14, expPct: 14, lvupAdd: 6, dualPct: 15 }
+  ];
+
+  app.ALLIANCE_CONCLAVE_TRACKS = [
+    {
+      id: "sword_contest",
+      name: "萬宗論劍奪魁",
+      color: "#F6AD55",
+      costMoney: 500,
+      baseGlory: 75,
+      desc: "率族中精銳登會典劍台力戰十宗天驕：依戰力奪高額靈石、高階靈礦、道心 +6、破境 +4%、族運與豐厚會典盟譽！"
+    },
+    {
+      id: "treasure_exchange",
+      name: "仙盟秘寶易會",
+      color: "#68D391",
+      costMoney: 450,
+      baseGlory: 65,
+      desc: "於仙盟高閣與各宗長老以寶易寶：穩獲大量器魂石、高階靈草、滌淨丹毒 -15、靈石回報與族運盟譽！"
+    },
+    {
+      id: "diplomacy_gala",
+      name: "群仙聯誼結客",
+      color: "#FBB6CE",
+      costMoney: 400,
+      baseGlory: 70,
+      desc: "於玉京盛會廣宴跨宗英傑與客卿：結識至多 3 位九州高階同道（好感 +12）、清譽 +12、艷名 +10 與族運盟譽！"
+    }
+  ];
+
+  // v1.26: Hereditary Clan Ancient Secret Scrolls (上古秘卷殘頁閣 · 家族秘典拼合推演 · 世代共享)
+  app.CLAN_ANCIENT_SCROLLS = [
+    {
+      id: "taishang_dan",
+      name: "《太上丹經殘卷》",
+      color: "#68D391",
+      needFrag: 3,
+      costMoney: 600,
+      alcDouble: 10,
+      expPct: 5,
+      atkPct: 0,
+      lvupAdd: 0,
+      deathSub: 0,
+      lifespanAdd: 0,
+      desc: "拼合上古丹聖真傳：永久令全族煉丹雙成機率 +10%、全族每日修煉 +5%！"
+    },
+    {
+      id: "qingdi_garden",
+      name: "《青帝靈農策》",
+      color: "#4FD1C5",
+      needFrag: 3,
+      costMoney: 600,
+      alcDouble: 0,
+      expPct: 0,
+      atkPct: 0,
+      lvupAdd: 3,
+      deathSub: 0,
+      lifespanAdd: 25,
+      desc: "參悟青帝長生養脈秘訣：永久增全族壽元 +25 年、全族破境機率 +3%！"
+    },
+    {
+      id: "xuanming_sword",
+      name: "《玄冥劍氣訣》",
+      color: "#90CDF4",
+      needFrag: 4,
+      costMoney: 900,
+      alcDouble: 0,
+      expPct: 0,
+      atkPct: 8,
+      lvupAdd: 3,
+      deathSub: 0,
+      lifespanAdd: 0,
+      desc: "還原太古劍修無上心印：永久增全族兵鋒武力 +8%、全族破境機率 +3%！"
+    },
+    {
+      id: "taixu_heart",
+      name: "《太虛靜心錄》",
+      color: "#D6BCFA",
+      needFrag: 4,
+      costMoney: 900,
+      alcDouble: 0,
+      expPct: 6,
+      atkPct: 0,
+      lvupAdd: 0,
+      deathSub: 4,
+      lifespanAdd: 0,
+      desc: "凝聚太虛寧神護道心經：永久降全族渡劫致死 -4%、全族每日修煉 +6%！"
+    }
+  ];
+
+  // v1.26: Descendant Cross-Sect Exchange Academies (仙族子嗣跨宗遊學 · 永久遊學徽章可隨繼承帶入下代家主)
+  app.HEIR_ACADEMY_TRACKS = [
+    { id: "lingxiao_sword", name: "凌霄劍宗 · 劍冢觀劍", badge: "劍冢遊學", sectId: 1, color: "#90CDF4", costMoney: 650, atkPct: 10, expPct: 0,  lvupAdd: 3, deathSub: 0, lifespanAdd: 0,  dualPct: 0,  rewardKind: "ore",  desc: "永久獲「劍冢遊學」（武力 +10% · 破境 +3%）· 凌霄交好 +12 · 贈高階靈礦 ×1" },
+    { id: "yaowang_dan",    name: "藥王谷 · 百草試藥",   badge: "藥王遊學", sectId: 2, color: "#68D391", costMoney: 650, atkPct: 0,  expPct: 10, lvupAdd: 0, deathSub: 0, lifespanAdd: 25, dualPct: 0,  rewardKind: "herb", desc: "永久獲「藥王遊學」（修煉 +10% · 壽元 +25 年）· 藥王交好 +12 · 贈靈草 ×2" },
+    { id: "xingji_star",    name: "星機閣 · 觀星推演",   badge: "星機遊學", sectId: 5, color: "#F6DF87", costMoney: 650, atkPct: 0,  expPct: 0,  lvupAdd: 6, deathSub: 3, lifespanAdd: 0,  dualPct: 0,  rewardKind: "dust", desc: "永久獲「星機遊學」（破境 +6% · 護劫 -3%）· 星機交好 +12 · 贈器魂石 ×2" },
+    { id: "dazizai_zen",    name: "大自在寺 · 禪院降魔", badge: "禪院遊學", sectId: 6, color: "#FBD38D", costMoney: 650, atkPct: 0,  expPct: 0,  lvupAdd: 0, deathSub: 6, lifespanAdd: 20, dualPct: 0,  rewardKind: "pill", desc: "永久獲「禪院遊學」（護劫 -6% · 壽元 +20 年）· 佛門交好 +12 · 贈破境丹 ×1" },
+    { id: "wanyao_blood",   name: "萬妖山 · 妖血淬體",   badge: "萬妖遊學", sectId: 7, color: "#4FD1C5", costMoney: 650, atkPct: 12, expPct: 6,  lvupAdd: 0, deathSub: 0, lifespanAdd: 0,  dualPct: 0,  rewardKind: "dust", desc: "永久獲「萬妖遊學」（武力 +12% · 修煉 +6%）· 萬妖交好 +12 · 贈器魂石 ×2" },
+    { id: "hehuan_charm",   name: "合歡宗 · 紅塵煉心",   badge: "紅塵遊學", sectId: 0, color: "#FBB6CE", costMoney: 650, atkPct: 0,  expPct: 8,  lvupAdd: 0, deathSub: 0, lifespanAdd: 0,  dualPct: 18, rewardKind: "yang", desc: "永久獲「紅塵遊學」（雙修 +18% · 修煉 +8%）· 合歡交好 +12 · 贈純粹陽氣 ×1" }
+  ];
+
+  // v1.27: Hereditary Abode Specialized Wing Pavilions (洞府專精偏殿 · 至多擇建 2 座定調家族流派)
+  app.ABODE_WING_PAVILIONS = [
+    {
+      id: "sword_pool",
+      name: "聚靈劍池偏殿",
+      color: "#90CDF4",
+      desc: "劍道世家專精偏殿：以先天劍泉養兵淬鋒，世代常駐大幅增幅全族武力與破境機率！",
+      levels: [
+        { lv: 1, title: "初闢劍泉", money: 800,  dust: 2, prestige: 30, atkPct: 4,  expPct: 0,  lvupAdd: 1, deathSub: 0, lifespanAdd: 0,  dualPct: 0,  alcDouble: 0,  twinAdd: 0    },
+        { lv: 2, title: "萬劍歸池", money: 1800, dust: 4, prestige: 55, atkPct: 9,  expPct: 0,  lvupAdd: 3, deathSub: 0, lifespanAdd: 0,  dualPct: 0,  alcDouble: 0,  twinAdd: 0    },
+        { lv: 3, title: "太古劍潭", money: 3600, dust: 8, prestige: 90, atkPct: 16, expPct: 0,  lvupAdd: 5, deathSub: 0, lifespanAdd: 0,  dualPct: 0,  alcDouble: 0,  twinAdd: 0    }
+      ]
+    },
+    {
+      id: "alchemy_vault",
+      name: "丹器秘閣偏殿",
+      color: "#68D391",
+      desc: "丹道修真專精偏殿：引地脈靈火溫養百草爐鼎，世代常駐大幅增幅煉丹雙成率與全族修煉！",
+      levels: [
+        { lv: 1, title: "青火丹閣", money: 800,  dust: 2, prestige: 30, atkPct: 0, expPct: 4,  lvupAdd: 0, deathSub: 0, lifespanAdd: 0, dualPct: 0, alcDouble: 6,  twinAdd: 0 },
+        { lv: 2, title: "九鼎靈閣", money: 1800, dust: 4, prestige: 55, atkPct: 0, expPct: 9,  lvupAdd: 0, deathSub: 0, lifespanAdd: 0, dualPct: 0, alcDouble: 12, twinAdd: 0 },
+        { lv: 3, title: "太上丹殿", money: 3600, dust: 8, prestige: 90, atkPct: 0, expPct: 15, lvupAdd: 0, deathSub: 0, lifespanAdd: 0, dualPct: 0, alcDouble: 20, twinAdd: 0 }
+      ]
+    },
+    {
+      id: "blossom_hall",
+      name: "百花迎賓偏殿",
+      color: "#FBB6CE",
+      desc: "紅塵世家專精偏殿：桃霞秘廊香霧繚繞，世代常駐大幅增幅雙修效率與仙族雙胞胎喜氣！",
+      levels: [
+        { lv: 1, title: "紅霞花廳", money: 800,  dust: 2, prestige: 30, atkPct: 0, expPct: 0, lvupAdd: 0, deathSub: 0, lifespanAdd: 0, dualPct: 10, alcDouble: 0, twinAdd: 0.02 },
+        { lv: 2, title: "百花雲閣", money: 1800, dust: 4, prestige: 55, atkPct: 0, expPct: 0, lvupAdd: 0, deathSub: 0, lifespanAdd: 0, dualPct: 20, alcDouble: 0, twinAdd: 0.04 },
+        { lv: 3, title: "瑤華仙闕", money: 3600, dust: 8, prestige: 90, atkPct: 0, expPct: 0, lvupAdd: 0, deathSub: 0, lifespanAdd: 0, dualPct: 32, alcDouble: 0, twinAdd: 0.07 }
+      ]
+    },
+    {
+      id: "longevity_pavilion",
+      name: "紫府問心偏殿",
+      color: "#F6DF87",
+      desc: "長生護道專精偏殿：紫氣東來鎮壓天劫心魔，世代常駐大幅延長全族壽元並降低渡劫致死！",
+      levels: [
+        { lv: 1, title: "問心小亭", money: 800,  dust: 2, prestige: 30, atkPct: 0, expPct: 0, lvupAdd: 0, deathSub: 2, lifespanAdd: 15, dualPct: 0, alcDouble: 0, twinAdd: 0 },
+        { lv: 2, title: "紫府禪台", money: 1800, dust: 4, prestige: 55, atkPct: 0, expPct: 0, lvupAdd: 0, deathSub: 5, lifespanAdd: 35, dualPct: 0, alcDouble: 0, twinAdd: 0 },
+        { lv: 3, title: "長生紫霄殿", money: 3600, dust: 8, prestige: 90, atkPct: 0, expPct: 0, lvupAdd: 0, deathSub: 9, lifespanAdd: 65, dualPct: 0, alcDouble: 0, twinAdd: 0 }
+      ]
+    }
+  ];
+
+  // v1.27: Unified Dynasty Legacy Rating Grades (仙族千秋氣運總評與世代碑林)
+  app.CLAN_LEGACY_GRADES = [
+    { grade: 0, code: "C",   minScore: 0,    name: "人階初興", color: "#A0AEC0", atkPct: 0,  expPct: 0,  lvupAdd: 0, deathSub: 0 },
+    { grade: 1, code: "B",   minScore: 120,  name: "玄階望族", color: "#68D391", atkPct: 3,  expPct: 3,  lvupAdd: 1, deathSub: 1 },
+    { grade: 2, code: "A",   minScore: 280,  name: "地階世家", color: "#90CDF4", atkPct: 6,  expPct: 6,  lvupAdd: 2, deathSub: 2 },
+    { grade: 3, code: "S",   minScore: 500,  name: "天階仙門", color: "#D6BCFA", atkPct: 10, expPct: 10, lvupAdd: 4, deathSub: 4 },
+    { grade: 4, code: "SS",  minScore: 780,  name: "太虛神裔", color: "#F6DF87", atkPct: 15, expPct: 15, lvupAdd: 6, deathSub: 6 },
+    { grade: 5, code: "SSS", minScore: 1100, name: "鴻蒙道統", color: "#F6AD55", atkPct: 22, expPct: 22, lvupAdd: 9, deathSub: 9 }
+  ];
+
+  // v1.28 Optimization #1: Nine-Heavens Clan Deity Investiture Scroll & Incense Faith (九霄封神榜 · 仙族神位冊封與香火願力)
+  app.CLAN_DEITY_SEATS = [
+    {
+      id: "mountain_guard",
+      name: "護族山神 · 鎮脈神君",
+      color: "#68D391",
+      desc: "敕封先祖或功臣鎮守仙族祖脈：世代常駐全族渡劫致死 -4%、壽元 +25 年，並按月匯聚凡塵香火。",
+      atkPct: 0, expPct: 0, lvupAdd: 0, deathSub: 4, lifespanAdd: 25, alcDouble: 0, dualPct: 0, twinAdd: 0,
+      miracleName: "山神庇佑 · 固本清源",
+      miracleDesc: "耗 120 香火：立即治癒暗傷、清丹毒 -25、道心 +5，並令在世凡塵血脈後輩修為共進 +8%"
+    },
+    {
+      id: "sword_envoy",
+      name: "巡天劍君 · 蕩魔神將",
+      color: "#90CDF4",
+      desc: "敕封劍道英靈巡護九州山河：世代常駐全族總武力 +8%、破境率 +3%，並按月匯聚凡塵香火。",
+      atkPct: 8, expPct: 0, lvupAdd: 3, deathSub: 0, lifespanAdd: 0, alcDouble: 0, dualPct: 0, twinAdd: 0,
+      miracleName: "天劍降神 · 威震九州",
+      miracleDesc: "耗 120 香火：主角破境率 +6%、武力回滿，並賜軍資靈石、器魂石 +3 與族運 +40"
+    },
+    {
+      id: "pill_sovereign",
+      name: "丹元司命 · 百草星君",
+      color: "#F6DF87",
+      desc: "敕封丹藥先賢垂恩藥園丹爐：世代常駐全族修煉 +8%、煉丹雙成率 +8%，並按月匯聚凡塵香火。",
+      atkPct: 0, expPct: 8, lvupAdd: 0, deathSub: 0, lifespanAdd: 0, alcDouble: 8, dualPct: 0, twinAdd: 0,
+      miracleName: "丹霞垂露 · 靈藥天降",
+      miracleDesc: "耗 120 香火：天賜高階靈草 ×3、對應境界破境丹或延壽丹 ×1，並令主角靈氣 +10%"
+    },
+    {
+      id: "fate_arbiter",
+      name: "姻緣月使 · 紅鸞星君",
+      color: "#FBB6CE",
+      desc: "敕封情緣仙靈執掌紅線喜氣：世代常駐雙修效率 +14%、仙族雙胞胎機率 +4%，並按月匯聚凡塵香火。",
+      atkPct: 0, expPct: 0, lvupAdd: 0, deathSub: 0, lifespanAdd: 0, alcDouble: 0, dualPct: 14, twinAdd: 0.04,
+      miracleName: "紅鸞天賜 · 佳偶情深",
+      miracleDesc: "耗 120 香火：道侶／側君與高好感仙友集體好感 +8、清譽艷名 +10，並獲天賜雙胎福緣 +1"
+    }
+  ];
+
+  // v1.28 Optimization #2: Craftable Tribulation Substitute Dolls (先天替劫替身傀儡 · 渡劫保命仙偶)
+  app.SUBSTITUTE_DOLLS = [
+    {
+      id: "peachwood_doll",
+      tier: 1,
+      name: "桃木替劫傀儡",
+      color: "#68D391",
+      minRealm: 1,
+      money: 900,
+      dust: 3,
+      keepExpRatio: 0.60,
+      lvupReward: 0,
+      daoWillAdd: 3,
+      lifespanAdd: 0,
+      desc: "築基期可煉：渡劫遭致死天雷時自動碎身代劫保住一命，保留 60% 修為並免於隕落（可賜予血脈子嗣護身）！"
+    },
+    {
+      id: "jade_lotus_doll",
+      tier: 2,
+      name: "青蓮化劫金身",
+      color: "#90CDF4",
+      minRealm: 3,
+      money: 2200,
+      dust: 6,
+      keepExpRatio: 0.85,
+      lvupReward: 5,
+      daoWillAdd: 5,
+      lifespanAdd: 0,
+      desc: "元嬰期可煉：渡劫遭致死天雷時自動代劫保命，保留 85% 修為且免留暗傷，反饋破境率 +5%、道心 +5！"
+    },
+    {
+      id: "taixu_avatar_doll",
+      tier: 3,
+      name: "太虛無相替身",
+      color: "#F6DF87",
+      minRealm: 4,
+      money: 4800,
+      dust: 12,
+      keepExpRatio: 0.95,
+      lvupReward: 10,
+      daoWillAdd: 8,
+      lifespanAdd: 10,
+      desc: "化神期可煉：至高替死仙偶，渡劫致死時化劫保命、保留 95% 修為、破境率 +10%、道心 +8 且額外延壽 +10 年！"
+    }
+  ];
+
   // Format large numbers cleanly
   app.formatNum = function (n) {
     if (n === undefined || n === null || isNaN(n)) return "0";

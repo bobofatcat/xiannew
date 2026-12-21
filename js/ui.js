@@ -762,6 +762,66 @@ window.XianApp = window.XianApp || {};
       var pcObj = app.CONSTITUTIONS[p.constitution];
       pb.push('<span class="rel-pill rel-pill-const" title="' + escHtml(pcObj.desc) + '">' + escHtml(pcObj.name) + "</span>");
     }
+    if (E.getDaoTitleBonuses) {
+      var dtHud = E.getDaoTitleBonuses(p);
+      if (dtHud.tier > 0 && dtHud.title) {
+        var dtTipParts = [];
+        if (dtHud.atkPct) dtTipParts.push("武力 +" + dtHud.atkPct + "%");
+        if (dtHud.expPct) dtTipParts.push("修煉 +" + dtHud.expPct + "%");
+        if (dtHud.lvupAdd) dtTipParts.push("破境 +" + dtHud.lvupAdd + "%");
+        if (dtHud.lifespanAdd) dtTipParts.push("壽元 +" + dtHud.lifespanAdd + "年");
+        if (dtHud.heirExpPct) dtTipParts.push("族裔修煉 +" + dtHud.heirExpPct + "%");
+        if (dtHud.dualPct) dtTipParts.push("雙修 +" + dtHud.dualPct + "%");
+        if (dtHud.toxDecayAdd) dtTipParts.push("加速化毒");
+        pb.push('<span class="rel-pill rel-pill-spouse" style="border-color:' + dtHud.color + ';color:' + dtHud.color + ';" title="' + escHtml(dtHud.pathName) + '（' + (dtHud.tier >= 2 ? '二階九州敕封' : '一階本命立號') + '）：' + escHtml(dtTipParts.join(" · ")) + '">' + (dtHud.tier >= 2 ? "敕封尊號" : "道號") + " · " + escHtml(dtHud.title) + "</span>");
+      }
+    }
+    if (E.getDharmaAvatarBonuses) {
+      var daHud = E.getDharmaAvatarBonuses(p);
+      if (daHud.lv > 0 && daHud.name) {
+        var daParts = [];
+        if (daHud.atkPct) daParts.push("武力 +" + daHud.atkPct + "%");
+        if (daHud.expPct) daParts.push("修煉 +" + daHud.expPct + "%");
+        if (daHud.lvupAdd) daParts.push("破境 +" + daHud.lvupAdd + "%");
+        if (daHud.deathSub) daParts.push("護劫 -" + daHud.deathSub + "%");
+        if (daHud.lifespanAdd) daParts.push("壽元 +" + daHud.lifespanAdd + "年");
+        if (daHud.dualPct) daParts.push("雙修 +" + daHud.dualPct + "%");
+        if (daHud.heirExpPct) daParts.push("族裔修煉 +" + daHud.heirExpPct + "%");
+        if (daHud.duelBurst) daParts.push("鬥法絕招 +" + Math.round(daHud.duelBurst * 100) + "%");
+        pb.push('<span class="rel-pill rel-pill-const" style="border-color:' + daHud.color + ';color:' + daHud.color + ';" title="' + escHtml(daHud.name) + ' · ' + escHtml(daHud.title) + '（Lv.' + daHud.lv + '/3）：' + escHtml(daParts.join(" · ")) + '">法相 · ' + escHtml(daHud.name) + " Lv." + daHud.lv + "</span>");
+      }
+    }
+    if (E.getMeritHaloBonuses) {
+      var mhHud = E.getMeritHaloBonuses(w);
+      if (mhHud.tier >= 1) {
+        var mhParts = [];
+        if (mhHud.deathSub) mhParts.push("渡劫護道 -" + mhHud.deathSub + "%");
+        if (mhHud.lvupAdd) mhParts.push("破境 +" + mhHud.lvupAdd + "%");
+        if (mhHud.expPct) mhParts.push("修煉 +" + mhHud.expPct + "%");
+        if (mhHud.lifespanAdd) mhParts.push("壽元 +" + mhHud.lifespanAdd + "年");
+        if (mhHud.atkPct) mhParts.push("武力 +" + mhHud.atkPct + "%");
+        pb.push('<span class="rel-pill rel-pill-spouse" style="border-color:' + mhHud.color + ';color:' + mhHud.color + ';" title="天道功德累計 ' + mhHud.merit + '（' + escHtml(mhHud.name) + ' · 世代庇佑全族）：' + escHtml(mhParts.join(" · ")) + '">功德 · ' + escHtml(mhHud.name) + "</span>");
+      }
+    }
+    if (E.getClanStarArrayBonuses) {
+      var stHud = E.getClanStarArrayBonuses(w);
+      if (stHud.litCount >= 4) {
+        var stParts = [];
+        if (stHud.atkPct) stParts.push("武力 +" + stHud.atkPct + "%");
+        if (stHud.expPct) stParts.push("修煉 +" + stHud.expPct + "%");
+        if (stHud.lvupAdd) stParts.push("破境 +" + stHud.lvupAdd + "%");
+        if (stHud.deathSub) stParts.push("護劫 -" + stHud.deathSub + "%");
+        if (stHud.lifespanAdd) stParts.push("壽元 +" + stHud.lifespanAdd + "年");
+        if (stHud.dualPct) stParts.push("雙修 +" + stHud.dualPct + "%");
+        pb.push('<span class="rel-pill rel-pill-const" style="border-color:#FBD38D;color:#FBD38D;" title="周天命星閣（已點亮 ' + stHud.litCount + '/7 命星 · 世代長明）：' + escHtml(stParts.join(" · ")) + '">' + (stHud.complete ? "北斗七星圓滿" : ("命星 " + stHud.litCount + "/7")) + "</span>");
+      }
+    }
+    if (E.getAllianceConclaveBonuses) {
+      var acHud = E.getAllianceConclaveBonuses(w);
+      if (acHud.tier >= 3) {
+        pb.push('<span class="rel-pill rel-pill-spouse" style="border-color:' + acHud.color + ';color:' + acHud.color + ';" title="九霄仙盟會典最高冊封（盟譽 ' + acHud.glory + '）：全族武力 +' + acHud.atkPct + '% · 修煉 +' + acHud.expPct + '% · 破境 +' + acHud.lvupAdd + '% · 雙修 +' + acHud.dualPct + '%">' + escHtml(acHud.name) + "</span>");
+      }
+    }
     if (E.getDaoFoundationBonuses) {
       var daoFHud = E.getDaoFoundationBonuses(p);
       if (daoFHud.topTitle) {
@@ -777,8 +837,10 @@ window.XianApp = window.XianApp || {};
     if (p.meridianInjuryDays && p.meridianInjuryDays > 0) {
       pb.push('<span class="rel-pill rel-pill-injury" title="經脈受創期間每日修煉靈氣減半，可服用還春丹立刻治癒">經脈暗傷 餘' + p.meridianInjuryDays + "日</span>");
     }
-    if ((p.locFami || 0) !== 0 && app.SECTS[p.locFami]) {
-      pb.push('<span class="rel-pill rel-pill-near">遊歷中 · ' + escHtml(app.SECTS[p.locFami].name) + "</span>");
+    var homeLocHud = E.getHomeLocFami ? E.getHomeLocFami(w) : (p.fami || 0);
+    if (p.locFami !== homeLocHud && (p.locFami === 100 || app.SECTS[p.locFami])) {
+      var locHudName = p.locFami === 100 ? (w.customSectName || "本宗") : app.SECTS[p.locFami].name;
+      pb.push('<span class="rel-pill rel-pill-near">遊歷中 · ' + escHtml(locHudName) + "</span>");
     }
     if (p.rearVirgin) pb.push('<span class="rel-pill rel-pill-preg">後穴處男膜完好</span>');
     else pb.push('<span class="rel-pill">後穴已破</span>');
@@ -1545,7 +1607,7 @@ window.XianApp = window.XianApp || {};
 
     var statusBanner =
       '<div class="hub-status-strip">' +
-        '<div><strong class="accent-gold">修煉手札 · 仙族傳承 v1.12 · 第 ' + (w.generation || 1) + ' 代</strong> · ' + escHtml(E.getDateStr(w)) + '</div>' +
+        '<div><strong class="accent-gold">修煉手札 · 仙族傳承 v1.28 · 第 ' + (w.generation || 1) + ' 代</strong> · ' + escHtml(E.getDateStr(w)) + '</div>' +
         '<div class="muted" style="margin-top:4px;">天象：<strong>' + escHtml(era.name) + '</strong> ｜ 天命：<strong>' + escHtml(dCfg.name) + '</strong> ｜ 丹毒 <strong class="' + (toxNow >= 40 ? "accent-red" : "") + '">' + toxNow + '</strong> · 心魔 <strong class="' + (hdNow >= 55 ? "accent-red" : "") + '">' + hdNow + '</strong> · 通緝 <strong class="' + (wantNow >= 40 ? "accent-red" : "") + '">' + wantNow + '</strong></div>' +
       "</div>";
 
@@ -1627,7 +1689,7 @@ window.XianApp = window.XianApp || {};
             return '<div class="clan-ancestor-card is-ascended"' + clickAttr + '>' +
               '<img src="' + resolveAncestorPortrait(a) + '" alt="' + escHtml(a.name) + '" />' +
               '<div style="flex:1;min-width:0;">' +
-                '<div><strong class="accent-gold">' + escHtml(a.name) + '</strong> <span class="rel-pill rel-pill-spouse">飛升仙祖</span>' + (a.topDaoTitle ? (' <span class="rel-pill rel-pill-const">' + escHtml(a.topDaoTitle) + '</span>') : '') + '</div>' +
+                '<div><strong class="accent-gold">' + escHtml(a.name) + '</strong>' + (a.daoTitle ? (' <span class="rel-pill rel-pill-spouse" style="border-color:#F6DF87;color:#F6DF87;">' + escHtml(a.daoTitle) + '</span>') : '') + ' <span class="rel-pill rel-pill-spouse">飛升仙祖</span>' + (a.topDaoTitle ? (' <span class="rel-pill rel-pill-const">' + escHtml(a.topDaoTitle) + '</span>') : '') + '</div>' +
                 '<div class="muted" style="font-size:11.5px;margin-top:2px;">第 ' + (a.generation || 1) + ' 代開族大能 · 育嗣 ' + (a.childrenCount || 0) + ' 人</div>' +
                 '<div style="font-size:11.5px;color:#FBD38D;margin-top:3px;">永駐上界庇佑：全族修煉 +8% · 武力 +5% · 破境 +3%</div>' +
               '</div>' +
@@ -1703,6 +1765,248 @@ window.XianApp = window.XianApp || {};
               '</div>'
             : '') +
         '</div>' +
+
+        (function () {
+          var pur = E.getClanBloodlinePurity ? E.getClanBloodlinePurity(w) : null;
+          if (!pur) return "";
+          var nxtTxt = pur.nextLevel ? ('距下一血脈階「' + escHtml(pur.nextLevel.name) + '」需底蘊 ' + pur.nextLevel.minScore) : '已臻「混沌帝血」萬古極境！';
+          var canAwk = pur.canAwakenThisGen && !w.gameEnded && !w.inImmortalRealm && !protag.fly && w.money >= 500 && (w.spiritDust || 0) >= 3;
+          var btnLblP = (w.bloodlineAwakenedGen || 0) === (w.generation || 1)
+            ? ('第 ' + (w.generation || 1) + ' 代已完成血脈返祖洗禮')
+            : (pur.level < 2 ? '需達「靈血世家」(底蘊≥40) 解鎖洗禮' : '舉行第 ' + (w.generation || 1) + ' 代血脈返祖洗禮 (500石＋器魂石×3)');
+          return '<div class="stat-card" style="margin-bottom:12px;border-left:3px solid ' + pur.color + ';">' +
+            '<div class="stat-row"><strong style="color:' + pur.color + ';">仙族血脈純度 · ' + escHtml(pur.name) + '（Lv.' + pur.level + ' / 5 · 底蘊 ' + pur.score + '）</strong><span class="muted">' + nxtTxt + '</span></div>' +
+            '<div class="muted" style="font-size:12px;margin-top:4px;margin-bottom:8px;">' + escHtml(pur.desc) + '（每次返祖洗禮可令當代家主靈根純化躍升一階，若已達變異天靈根則永增壽元 +25 年與破境 +10%，並共振全體子孫）</div>' +
+            '<button type="button" id="btn-clan-bloodline-awaken" class="btn btn-gold btn-xs"' + (!canAwk ? " disabled" : "") + '>' + btnLblP + '</button>' +
+          '</div>';
+        })() +
+
+        (function () {
+          // v1.27: Unified Dynasty Legacy Rating & Generational Stele Forest panel (Clan Hall overview tab)
+          var lr = E.getClanLegacyRating ? E.getClanLegacyRating(w) : { score: 0, grade: 0, code: "C", name: "人階初興", color: "#A0AEC0", atkPct: 0, expPct: 0, lvupAdd: 0, deathSub: 0, nextGrade: null, pillars: [] };
+          var pctL = lr.nextGrade ? Math.max(0, Math.min(100, Math.round((lr.score / lr.nextGrade.minScore) * 100))) : 100;
+          var curGenL = w.generation || 1;
+          var steleDoneThisGen = (w.lastDynastySteleGen || 0) === curGenL;
+          var canInscribeSt = !w.gameEnded && !steleDoneThisGen && (protag.levelL || 0) >= 1 && w.money >= 200;
+          var recs = Array.isArray(w.dynastySteleRecords) ? w.dynastySteleRecords : [];
+          var auraL = lr.grade > 0
+            ? ('評級常駐光環：全族武力 +' + lr.atkPct + '% · 修煉 +' + lr.expPct + '% · 破境 +' + lr.lvupAdd + '% · 渡劫致死 -' + lr.deathSub + '%')
+            : '累積仙族千秋底蘊達 120 分晉升「B · 玄階望族」，解鎖全族常駐氣運光環！';
+          var pillarsHtml = (lr.pillars || []).map(function (pt) {
+            return '<span class="mini-pill">' + escHtml(pt) + '</span>';
+          }).join("");
+          var steleListHtml = recs.length > 0
+            ? '<div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--border-subtle);display:flex;flex-direction:column;gap:4px;">' +
+                recs.slice(-5).reverse().map(function (r) {
+                  return '<div style="font-size:11.5px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
+                    '<span><strong style="color:' + lr.color + ';">第 ' + r.gen + ' 代 · ' + escHtml(r.name) + '</strong>' + (r.daoTitle ? ('（' + escHtml(r.daoTitle) + '）') : '') + ' · ' + escHtml(r.realm) + '</span>' +
+                    '<span class="muted">第 ' + r.year + ' 年 · 【' + escHtml(r.gradeCode) + ' · ' + escHtml(r.gradeName) + '】' + r.score + '分</span>' +
+                  '</div>';
+                }).join("") +
+              '</div>'
+            : '';
+          return '<div class="stat-card" style="margin-bottom:12px;border-left:3px solid ' + lr.color + ';">' +
+            '<div class="stat-row"><strong style="color:' + lr.color + ';">仙族千秋氣運總評與世代碑林 · 【' + escHtml(lr.code) + ' · ' + escHtml(lr.name) + '】</strong><span class="abode-lv-badge" style="color:' + lr.color + ';">總分 ' + lr.score + (lr.nextGrade ? (' / ' + lr.nextGrade.minScore) : ' · 滿階') + '</span></div>' +
+            '<div style="height:6px;background:rgba(255,255,255,0.08);border-radius:4px;overflow:hidden;margin:6px 0;"><div style="height:100%;width:' + pctL + '%;background:' + lr.color + ';"></div></div>' +
+            '<div style="font-size:12px;color:' + lr.color + ';">' + auraL + '</div>' +
+            '<div style="display:flex;gap:5px;flex-wrap:wrap;margin:6px 0 8px;">' + pillarsHtml + '</div>' +
+            '<button type="button" id="btn-inscribe-dynasty-stele" class="btn btn-gold btn-xs"' + (!canInscribeSt ? " disabled" : "") + '>' +
+              (steleDoneThisGen ? ('第 ' + curGenL + ' 代家主已永刻碑林（下代再續）') : ((protag.levelL || 0) < 1 ? '須達築基期方可刻碑銘志' : ('舉行第 ' + curGenL + ' 代立碑銘志大典（200石 · 靈氣+12%/破境+5%/族運+60）'))) +
+            '</button>' +
+            steleListHtml +
+          '</div>';
+        })() +
+
+        (function () {
+          var shops = w.clanShops || { pillPavilion: 0, artifactHall: 0, intelTeahouse: 0 };
+          var shopList = app.CLAN_SHOPS || [];
+          var totalShopLv = (shops.pillPavilion || 0) + (shops.artifactHall || 0) + (shops.intelTeahouse || 0);
+          var curHalfSh = w.year * 2 + (w.month >= 7 ? 1 : 0);
+          var canDiv = totalShopLv > 0 && !w.gameEnded && w.lastClanShopDividendHalfYear !== curHalfSh && !w.inImmortalRealm && !protag.fly;
+          var adultShopCnt = E.getAllPersons().filter(function (x) {
+            return x && !x.isProtagonist && x.live && !x.fly && !x.isCauldron && !E.isNpcAbducted(x) &&
+              E.isDirectClanDescendant(x, w) && (x.age || 0) >= 15;
+          }).length;
+          var shopCardsHtml = shopList.map(function (sh) {
+            var lv = Math.max(0, Math.min(3, shops[sh.id] || 0));
+            var nextCost = lv < 3 ? sh.costs[lv] : null;
+            var canUp = !!nextCost && !w.gameEnded && !w.inImmortalRealm && !protag.fly && (protag.levelL || 0) >= nextCost.minRealm && w.money >= nextCost.money && (w.spiritDust || 0) >= nextCost.dust;
+            var costLbl = nextCost ? (nextCost.money + '石' + (nextCost.dust > 0 ? ('＋器魂石×' + nextCost.dust) : '') + ' · 需' + app.REALMS[nextCost.minRealm].name) : '已滿階';
+            return '<div class="abode-card" style="padding:9px 10px;border-left:3px solid ' + sh.color + ';">' +
+              '<div><div class="stat-row"><strong style="color:' + sh.color + ';">' + escHtml(sh.name) + '</strong><span class="abode-lv-badge">Lv.' + lv + ' / 3</span></div>' +
+              '<div class="muted" style="font-size:11.5px;margin-top:4px;line-height:1.45;">' + escHtml(sh.passiveDesc) + '<br/>' + escHtml(sh.dividendDesc) + '</div></div>' +
+              '<div class="item-card-actions" style="margin-top:6px;">' +
+                (lv < 3
+                  ? '<button type="button" class="btn btn-gold btn-xs" data-clan-shop-up="' + sh.id + '"' + (!canUp ? " disabled" : "") + '>' + (lv === 0 ? '開張設舖' : ('擴建 Lv.' + (lv + 1))) + ' (' + costLbl + ')</button>'
+                  : '<span class="mini-pill" style="color:var(--gold-bright);">九州金字招牌</span>') +
+              '</div></div>';
+          }).join("");
+          return '<div class="stat-card" style="margin-bottom:12px;border-left:3px solid #F6AD55;">' +
+            '<div class="stat-row"><strong style="color:#F6AD55;">九州家族字號靈舖產業（以族養修 · 世代傳承）</strong><span class="muted">總等階 ' + totalShopLv + ' / 9 · 成年族裔坐鎮分紅 +' + Math.min(60, adultShopCnt * 10) + '%</span></div>' +
+            '<div class="muted" style="font-size:12px;margin-top:4px;margin-bottom:8px;">在九州坊市開設本族字號商舖可永久傳承予歷代後人，每半年結算一次高額靈石與丹器資源分紅：</div>' +
+            '<div class="abode-grid" style="margin-bottom:8px;">' + shopCardsHtml + '</div>' +
+            '<button type="button" id="btn-clan-shop-dividend" class="btn btn-gold btn-xs"' + (!canDiv ? " disabled" : "") + '>' +
+              (totalShopLv === 0 ? '請先於上方開設至少一座家族靈舖' : (w.lastClanShopDividendHalfYear === curHalfSh ? '本半年商舖分紅已結算，下個半年再收' : '一鍵結算家族字號靈舖半年分紅')) +
+            '</button>' +
+          '</div>';
+        })() +
+
+        (function () {
+          var retInfo = E.getClanRetainerBonuses ? E.getClanRetainerBonuses(w) : { retainers: [], count: 0 };
+          var retList = retInfo.retainers || [];
+          var retAuraParts = [];
+          if (retInfo.atkPct) retAuraParts.push("全族武力 +" + retInfo.atkPct + "%");
+          if (retInfo.expPct) retAuraParts.push("家主修煉 +" + retInfo.expPct + "%");
+          if (retInfo.childExpPct) retAuraParts.push("子孫修煉 +" + retInfo.childExpPct + "%");
+          if (retInfo.lvupAdd) retAuraParts.push("全族破境 +" + retInfo.lvupAdd + "%");
+          if (retInfo.deathSub) retAuraParts.push("渡劫致死 -" + retInfo.deathSub + "%");
+          if (retInfo.alcDoublePct) retAuraParts.push("煉丹雙出 +" + retInfo.alcDoublePct + "%");
+          if (retInfo.siegeAdd) retAuraParts.push("護陣大捷 +" + retInfo.siegeAdd + "%");
+          if (retInfo.annualPrestige) retAuraParts.push("歲末族運 +" + retInfo.annualPrestige);
+          var retCards = retList.length > 0
+            ? '<div class="clan-ancestor-grid" style="margin:6px 0 8px;">' + retList.map(function (rt) {
+                var stN = (app.SECTS && app.SECTS[rt.fami] && app.SECTS[rt.fami].type) || "法修";
+                return '<div class="clan-ancestor-card">' +
+                  '<img src="' + app.getPortraitSrc(rt) + '" data-open-person="' + rt.id + '" alt="" />' +
+                  '<div style="flex:1;min-width:0;">' +
+                    '<div><strong class="p-link" data-open-person="' + rt.id + '">' + escHtml(rt.name) + '</strong> <span class="mini-pill">' + escHtml(stN) + '</span></div>' +
+                    '<div class="muted" style="font-size:11.5px;margin-top:2px;">' + escHtml(app.getRealmText(rt.levelL, rt.levelS)) + ' · 好感 ' + Math.floor(rt.love || 0) + '</div>' +
+                    '<div style="margin-top:4px;"><button type="button" class="btn btn-ghost btn-xs" data-clan-retainer-dismiss="' + rt.id + '">禮送卸任</button></div>' +
+                  '</div></div>';
+              }).join("") + '</div>'
+            : '<div class="muted" style="font-size:12px;margin:4px 0 8px;">供奉堂尚無客卿入座：可延攬築基期以上、好感 ≥ 65 之熟悉非直系男修掛名供奉，依其道統為全族提供常駐加成並世代留任！</div>';
+          var retCands = E.getAllPersons().filter(function (x) {
+            return x && !x.isProtagonist && x.live && !x.fly && x.known && !x.specialType && !x.isCauldron && !E.isNpcAbducted(x) &&
+              E.getSectRank(x) !== 11 && !E.isDirectClanDescendant(x, w) && (x.levelL || 0) >= 1 && (x.love || 0) >= 65 &&
+              (!x.enemyIds || x.enemyIds.indexOf(0) === -1) && (!protag.enemyIds || protag.enemyIds.indexOf(x.id) === -1) &&
+              (w.clanRetainerIds || []).indexOf(x.id) === -1;
+          }).sort(function (a, b) { return (b.levelL - a.levelL) || (b.love - a.love); });
+          var recBar = (retInfo.count < 3 && !w.inImmortalRealm && !protag.fly)
+            ? (retCands.length > 0
+                ? '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">' +
+                    '<select id="sel-clan-retainer-add" class="select-input" style="min-width:190px;">' +
+                      retCands.slice(0, 25).map(function (rc) {
+                        var rtType = (app.SECTS && app.SECTS[rc.fami] && app.SECTS[rc.fami].type) || "法修";
+                        return '<option value="' + rc.id + '">' + escHtml(rc.name) + '（' + escHtml(rtType) + ' · ' + escHtml(app.getRealmText(rc.levelL, rc.levelS)) + ' · 好感' + Math.floor(rc.love) + '）</option>';
+                      }).join("") +
+                    '</select>' +
+                    '<button type="button" id="btn-clan-retainer-add" class="btn btn-gold btn-xs"' + (w.money < 450 ? " disabled" : "") + '>奉茶延攬為供奉客卿 (450石)</button>' +
+                  '</div>'
+                : '<div class="muted" style="font-size:11.5px;">目前尚無符合條件（築基期以上 · 好感 ≥ 65 · 非直系）之熟悉候選修士。</div>')
+            : '';
+          return '<div class="stat-card" style="margin-bottom:12px;border-left:3px solid #B794F4;">' +
+            '<div class="stat-row"><strong style="color:#B794F4;">仙族供奉客卿堂（世代鎮族 · ' + retInfo.count + ' / 3 席）</strong><span class="muted">' + (retAuraParts.length ? retAuraParts.join(" · ") : "尚無常駐光環") + '</span></div>' +
+            retCards + recBar +
+          '</div>';
+        })() +
+
+        (function () {
+          var shipB = E.getClanShipBonuses ? E.getClanShipBonuses(w) : { lv: 0, name: "尚未造舟", color: "#A0AEC0", atkPct: 0, expPct: 0 };
+          var nextShip = (app.CLAN_SHIP_TIERS || []).find(function (t) { return t.lv === shipB.lv + 1; }) || null;
+          var curHalfShip = w.year * 2 + (w.month >= 7 ? 1 : 0);
+          var voyageReady = !w.inImmortalRealm && !protag.fly && w.lastOverseasVoyageHalfYear !== curHalfShip;
+          var adultCrew = E.getAllPersons().filter(function (x) {
+            return x && !x.isProtagonist && x.live && !x.fly && (x.age || 0) >= 15 && !x.isCauldron && !E.isNpcAbducted(x) && E.isDirectClanDescendant(x, w);
+          }).length;
+          var retCrew = E.getClanRetainerBonuses ? (E.getClanRetainerBonuses(w).count || 0) : 0;
+          var crewPct = Math.min(50, (adultCrew + retCrew) * 10);
+          var upBtnHtml = "";
+          if (nextShip && !w.inImmortalRealm && !protag.fly) {
+            var oreHaveS = (w.ores && w.ores[nextShip.oreId]) || 0;
+            var oreNmS = (app.ORES && app.ORES[nextShip.oreId] && app.ORES[nextShip.oreId].name) || "靈礦";
+            var canUpS = (protag.levelL || 0) >= nextShip.minRealm && w.money >= nextShip.costMoney && oreHaveS >= nextShip.oreQty && (w.spiritDust || 0) >= nextShip.costDust;
+            upBtnHtml = '<div style="margin:6px 0 8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">' +
+              '<button type="button" id="btn-clan-ship-upgrade" class="btn btn-gold btn-xs"' + (!canUpS ? " disabled" : "") + '>' +
+                (shipB.lv === 0 ? '督造「' : '進階「') + escHtml(nextShip.name) + ' Lv.' + nextShip.lv + '」（需' + escHtml(app.REALMS[nextShip.minRealm].name) + ' · ' + nextShip.costMoney + '石＋' + escHtml(oreNmS) + ' ' + oreHaveS + '/' + nextShip.oreQty + '＋魂石×' + nextShip.costDust + '）' +
+              '</button>' +
+            '</div>';
+          }
+          var routeCards = (app.OVERSEAS_VOYAGES || []).map(function (rt) {
+            var unlockedR = shipB.lv >= rt.minShipLv;
+            var canGoR = unlockedR && voyageReady && w.money >= rt.costMoney;
+            return '<div class="abode-card" style="padding:8px 10px;border-left:3px solid ' + rt.color + ';">' +
+              '<div><div class="stat-row"><strong style="color:' + rt.color + ';">' + escHtml(rt.name) + '</strong><span class="mini-pill">需靈舟 Lv.' + rt.minShipLv + '</span></div>' +
+              '<div class="muted" style="font-size:11.5px;margin-top:4px;line-height:1.45;">' + escHtml(rt.desc) + '</div></div>' +
+              '<div class="item-card-actions" style="margin-top:6px;">' +
+                '<button type="button" class="btn ' + (canGoR ? 'btn-gold' : 'btn-outline') + ' btn-xs" data-overseas-voyage="' + rt.id + '"' + (!canGoR ? " disabled" : "") + '>' +
+                  (!unlockedR ? ('須先建造 Lv.' + rt.minShipLv + ' 靈舟') : (!voyageReady ? '本半年星舟已出港，下個半年再啟' : ('揚帆遠航 (' + rt.costMoney + '石)'))) +
+                '</button>' +
+              '</div></div>';
+          }).join("");
+          return '<div class="stat-card" style="margin-bottom:12px;border-left:3px solid ' + shipB.color + ';">' +
+            '<div class="stat-row"><strong style="color:' + shipB.color + ';">海外星舟船塢 · 仙島探秘商隊（' + escHtml(shipB.name) + ' Lv.' + shipB.lv + '/3 · 世代傳承）</strong><span class="muted">全族武力 +' + shipB.atkPct + '% · 修煉 +' + shipB.expPct + '% · 隨船分紅 +' + crewPct + '%</span></div>' +
+            upBtnHtml +
+            '<div class="abode-grid">' + routeCards + '</div>' +
+          '</div>';
+        })() +
+
+        (function () {
+          // v1.23: Hereditary Kyushu Clan Mining & Herb Outposts panel (Clan Hall overview tab)
+          var outB = E.getClanOutpostBonuses ? E.getClanOutpostBonuses(w) : { count: 0, totalLv: 0, atkPct: 0, expPct: 0, lvupAdd: 0, levels: {} };
+          var outList = app.CLAN_MINING_OUTPOSTS || [];
+          var curHalfO = w.year * 2 + (w.month >= 7 ? 1 : 0);
+          var isImmO = !!(w.inImmortalRealm || (protag && protag.fly));
+          var colReadyO = !w.gameEnded && !isImmO && outB.count > 0 && w.lastOutpostCollectHalfYear !== curHalfO;
+          var outAuraParts = [];
+          if (outB.atkPct) outAuraParts.push("全族武力 +" + outB.atkPct + "%");
+          if (outB.expPct) outAuraParts.push("全族修煉 +" + outB.expPct + "%");
+          if (outB.lvupAdd) outAuraParts.push("全族破境 +" + outB.lvupAdd + "%");
+          var outCards = outList.map(function (o) {
+            var lv = (outB.levels && outB.levels[o.id]) || 0;
+            var curSt = lv > 0 ? o.levels[lv - 1] : null;
+            var nxtSt = lv < 3 ? o.levels[lv] : null;
+            var realmOkO = (protag.levelL || 0) >= (o.minRealm || 0);
+            var canUpO = !!(nxtSt && !w.gameEnded && !isImmO && realmOkO && w.money >= nxtSt.money && (w.spiritDust || 0) >= nxtSt.dust);
+            var btnHtmlO = nxtSt
+              ? ('<button type="button" class="btn ' + (canUpO ? 'btn-gold' : 'btn-outline') + ' btn-xs" data-outpost-upgrade="' + o.id + '"' + (!canUpO ? " disabled" : "") + '>' +
+                  (isImmO ? '已飛升仙域' : (!realmOkO ? ('須達' + escHtml(app.REALMS[o.minRealm].name) + '期') : ((lv === 0 ? '派駐佔領 Lv.1' : ('擴建至 Lv.' + (lv + 1))) + '（' + nxtSt.money + '石＋器魂×' + nxtSt.dust + '）'))) +
+                '</button>')
+              : '<span class="mini-pill" style="color:var(--gold-bright);">三階太古極境</span>';
+            return '<div class="abode-card" style="padding:8px 10px;border-left:3px solid ' + o.color + ';">' +
+              '<div><div class="stat-row"><strong style="color:' + o.color + ';">' + escHtml(o.name) + '</strong><span class="mini-pill">' + (curSt ? (escHtml(curSt.title) + ' Lv.' + lv + '/3') : '未佔領') + '</span></div>' +
+              '<div class="muted" style="font-size:11.5px;margin-top:4px;line-height:1.45;">' + escHtml(o.desc) + '</div></div>' +
+              '<div class="item-card-actions" style="margin-top:6px;">' + btnHtmlO + '</div></div>';
+          }).join("");
+          return '<div class="stat-card" style="margin-bottom:12px;border-left:3px solid #D6BCFA;">' +
+            '<div class="stat-row"><strong style="color:#D6BCFA;">九州靈礦分舵 · 仙族資源據點（已佔領 ' + outB.count + '/' + outList.length + ' · 世代傳承）</strong><span class="muted">' + (outAuraParts.length ? escHtml(outAuraParts.join(" · ")) : "尚未開闢資源分舵") + '</span></div>' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin:6px 0 8px;">' +
+              '<span class="muted" style="font-size:11.5px;">每半年統一清點押運礦藥歲貢，護礦陣威充足時更可自動擊退劫礦外敵獲額外戰利！</span>' +
+              '<button type="button" id="btn-outpost-collect" class="btn btn-gold btn-xs"' + (!colReadyO ? " disabled" : "") + '>' +
+                (isImmO ? '已飛升仙域（歲貢歸族人）' : (outB.count <= 0 ? '請先佔領至少一處靈礦分舵' : (w.lastOutpostCollectHalfYear === curHalfO ? '本半年歲貢已入庫' : '清點押運半年礦藥歲貢'))) +
+              '</button>' +
+            '</div>' +
+            '<div class="abode-grid">' + outCards + '</div>' +
+          '</div>';
+        })() +
+
+        (function () {
+          // v1.24: Nine-Heavens Alliance Conclave panel (Clan Hall overview tab)
+          var acB = E.getAllianceConclaveBonuses ? E.getAllianceConclaveBonuses(w) : { glory: 0, victories: 0, tier: 0, name: "初入仙盟", color: "#A0AEC0", atkPct: 0, expPct: 0, lvupAdd: 0, dualPct: 0, nextTier: null };
+          var tracks = app.ALLIANCE_CONCLAVE_TRACKS || [];
+          var isImmC = !!(w.inImmortalRealm || (protag && protag.fly));
+          var yrsWait = Math.max(0, 3 - (w.year - (w.lastConclaveYear === undefined ? -99 : w.lastConclaveYear)));
+          var realmOkC = (protag.levelL || 0) >= 1;
+          var pctC = acB.nextTier ? Math.max(0, Math.min(100, Math.round((acB.glory / acB.nextTier.minGlory) * 100))) : 100;
+          var auraTxtC = acB.tier > 0
+            ? ('全族武力 +' + acB.atkPct + '% · 修煉 +' + acB.expPct + '% · 破境 +' + acB.lvupAdd + '% · 雙修 +' + acB.dualPct + '%')
+            : '累積盟譽至 100 晉升「九州名門」，滿 500 榮膺「九州第一仙族」！';
+          var trackCards = tracks.map(function (t) {
+            var canGoT = !w.gameEnded && !isImmC && realmOkC && yrsWait === 0 && w.money >= t.costMoney;
+            var btnLabel = isImmC ? '已飛升仙域' : (!realmOkC ? '須達築基期以上' : (yrsWait > 0 ? ('尚需 ' + yrsWait + ' 年再開會典') : ('率族赴會（' + t.costMoney + '石）')));
+            return '<div class="abode-card" style="padding:8px 10px;border-left:3px solid ' + t.color + ';">' +
+              '<div><div class="stat-row"><strong style="color:' + t.color + ';">' + escHtml(t.name) + '</strong><span class="mini-pill">盟譽 +' + t.baseGlory + '起</span></div>' +
+              '<div class="muted" style="font-size:11.5px;margin-top:4px;line-height:1.45;">' + escHtml(t.desc) + '</div></div>' +
+              '<div class="item-card-actions" style="margin-top:6px;">' +
+                '<button type="button" class="btn ' + (canGoT ? 'btn-gold' : 'btn-outline') + ' btn-xs" data-conclave-track="' + t.id + '"' + (!canGoT ? " disabled" : "") + '>' + btnLabel + '</button>' +
+              '</div></div>';
+          }).join("");
+          return '<div class="stat-card" style="margin-bottom:12px;border-left:3px solid ' + acB.color + ';">' +
+            '<div class="stat-row"><strong style="color:' + acB.color + ';">九霄仙盟會典 · 跨宗盛會（' + escHtml(acB.name) + ' · 盟譽 ' + acB.glory + ' · 赴會 ' + acB.victories + ' 屆）</strong><span class="muted">' + (yrsWait === 0 ? '本屆會典開放赴會' : ('距下屆會典尚餘 ' + yrsWait + ' 年')) + '</span></div>' +
+            '<div style="height:6px;background:rgba(255,255,255,0.08);border-radius:4px;overflow:hidden;margin:6px 0;"><div style="height:100%;width:' + pctC + '%;background:' + acB.color + ';"></div></div>' +
+            '<div style="font-size:12px;color:' + acB.color + ';margin-bottom:8px;">' + auraTxtC + '</div>' +
+            '<div class="abode-grid">' + trackCards + '</div>' +
+          '</div>';
+        })() +
 
         (function () {
           var gb = E.getClanGuardianBeastInfo ? E.getClanGuardianBeastInfo(w) : null;
@@ -1793,7 +2097,28 @@ window.XianApp = window.XianApp || {};
           '<div class="bt-connector"></div>' +
           '<div class="section-title" style="margin-top:4px;">後世血脈枝葉（第 ' + (sum.generation + 1) + ' 代子嗣與第 ' + (sum.generation + 2) + ' 代孫輩）</div>' +
           chGrid +
-        '</div>';
+        '</div>' +
+        (function () {
+          var ilInfo = E.getClanInLawsSummary ? E.getClanInLawsSummary(w) : { pairs: [], sectIds: [], count: 0 };
+          var curHalfIl = w.year * 2 + (w.month >= 7 ? 1 : 0);
+          var canIl = ilInfo.count > 0 && w.lastInLawDiplomacyHalfYear !== curHalfIl && !w.inImmortalRealm && !protag.fly && w.money >= 200;
+          var sectTags = (ilInfo.sectIds || []).map(function (sid) {
+            return '<span class="mini-pill">' + escHtml((app.SECTS[sid] && app.SECTS[sid].name) || "仙門") + '</span>';
+          }).join(" ");
+          return '<div class="stat-card" style="margin-top:12px;border-left:3px solid #F687B3;">' +
+            '<div class="stat-row"><strong style="color:#F687B3;">仙族姻親盟約 · 親家宗門走動互助（每半年一次 · 200 靈石）</strong><span class="muted">在世姻親親家：' + ilInfo.count + ' 門</span></div>' +
+            '<div class="muted" style="font-size:12px;margin-top:4px;margin-bottom:6px;">' +
+              (ilInfo.count > 0
+                ? ('已結親家宗門：' + (sectTags || '九州散修望族') + ' · 透過備禮走動可維繫親家善緣、互換丹器資源或邀親家共研大道助子孫破境：')
+                : '尚無已婚在世血脈子孫：於子嗣詳情為其安排九州仙門聯姻後，即可開啟親家宗門走動與互助紅利！') +
+            '</div>' +
+            '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+              '<button type="button" class="btn btn-gold btn-xs" data-inlaw-dip="gift_visit"' + (!canIl ? " disabled" : "") + '>備禮走動聯誼（親家好感+宗門善緣+8/通緝-8/族運+50↑）</button>' +
+              '<button type="button" class="btn btn-outline btn-xs" data-inlaw-dip="resource_swap"' + (!canIl ? " disabled" : "") + '>姻親互通有無（適階靈草×2+破境丹×1+器魂石+族運+30）</button>' +
+              '<button type="button" class="btn btn-pink btn-xs" data-inlaw-dip="joint_cultivate"' + (!canIl ? " disabled" : "") + '>親家共研大道（全體子孫與兒婿修為+14%/破境+5%/族運+45）</button>' +
+            '</div>' +
+          '</div>';
+        })();
     } else if (clanTab === "heirs") {
       var curQ = w.year * 4 + Math.floor((w.month - 1) / 3);
       var canTrainQ = (w.lastHeirTrainQuarter !== curQ);
@@ -1822,6 +2147,11 @@ window.XianApp = window.XianApp || {};
                     (lowLifeC ? (' <span class="rel-pill rel-pill-injury">魂燈告急 · 壽餘 ' + Math.max(1, maxAgeC - c.age) + ' 年</span>') : '') +
                     (isDes && !isCaptiveC ? ' <span class="rel-pill rel-pill-spouse">家族少主 · 修煉+25%</span>' : '') +
                     (dfC && dfC.topTitle ? (' <span class="rel-pill rel-pill-const">' + escHtml(dfC.topTitle) + '</span>') : '') +
+                    (c.heirExchangeTrack && E.getHeirExchangeBonuses ? (' <span class="rel-pill rel-pill-const" style="border-color:' + E.getHeirExchangeBonuses(c).color + ';color:' + E.getHeirExchangeBonuses(c).color + ';">' + escHtml(E.getHeirExchangeBonuses(c).badge) + '</span>') : '') +
+                    (c.substituteDollId ? (function () {
+                      var dcP = (app.SUBSTITUTE_DOLLS || []).find(function (d) { return d.id === c.substituteDollId; });
+                      return dcP ? (' <span class="rel-pill rel-pill-const" style="border-color:' + dcP.color + ';color:' + dcP.color + ';">替身護命 · ' + escHtml(dcP.name) + '</span>') : '';
+                    })() : '') +
                     (hTalent ? (' <span class="rel-pill rel-pill-const">' + escHtml(hTalent) + '</span>') : '') + '</div>' +
                   '<div class="muted" style="font-size:12px;margin-top:2px;">' + c.age + '歲（' + app.getAgeStageLabel(c.age) + '）· ' + escHtml(app.getRealmText(c.levelL, c.levelS)) + (cPeakExp ? '（瓶頸待破）' : '') + ' · ' + escHtml(E.getLinggenText(c)) + '</div>' +
                   '<div class="muted" style="font-size:11.5px;">武力 ' + app.formatNum(c.atk) + ' · 好感 ' + Math.floor(c.love) + ' · 歸屬：' + escHtml(E.getSectJobText(c)) + '</div>' +
@@ -1834,7 +2164,7 @@ window.XianApp = window.XianApp || {};
               '<div style="display:flex;gap:5px;flex-wrap:wrap;padding-top:6px;border-top:1px dashed var(--border-subtle);">' +
                 (app.CLAN_HEIR_TRAINING_MODES || []).map(function (tm) {
                   var needHigherRealm = (tm.id === "dao_impart" && (w.protagonist.levelL || 0) <= (c.levelL || 0));
-                  var disT = isCaptiveC || !canTrainQ || w.money < tm.cost || needHigherRealm;
+                  var disT = isCaptiveC || !canTrainQ || w.inImmortalRealm || w.protagonist.fly || w.money < tm.cost || needHigherRealm;
                   var tipT = needHigherRealm ? "需家主大境界高於此後輩方可施展醍醐灌頂" : tm.desc;
                   return '<button type="button" class="btn btn-outline btn-xs" style="border-color:' + tm.color + ';color:' + tm.color + ';" data-clan-train="' + c.id + ':' + tm.id + '"' + (disT ? " disabled" : "") + ' title="' + escHtml(tipT) + '">' + escHtml(tm.name.split(" · ")[0]) + ' (' + tm.cost + '石)</button>';
                 }).join("") +
@@ -1845,12 +2175,139 @@ window.XianApp = window.XianApp || {};
 
       var curHalfBless = w.year * 2 + (w.month >= 7 ? 1 : 0);
       var canBlessClan = w.lastClanBlessHalfYear !== curHalfBless && !w.inImmortalRealm && !w.protagonist.fly;
+      var canHeirExpHalf = w.lastHeirExpeditionHalfYear !== curHalfBless && !w.inImmortalRealm && !w.protagonist.fly;
+      var freeAdultKinCount = E.getAllPersons().filter(function (x) {
+        return x && !x.isProtagonist && x.live && !x.fly && !x.isCauldron && !E.isNpcAbducted(x) &&
+          E.isDirectClanDescendant(x, w) && (x.age || 0) >= 15 && !E.isPostpartum(x);
+      }).length;
+      var canAssemblyY = w.lastClanAssemblyYear !== w.year && !w.inImmortalRealm && !w.protagonist.fly;
       var totalLivingKin = (sum.livingChildren.length || 0) + (sum.grandchildren.filter(function (g) { return g.live && !g.fly; }).length || 0);
       bodyHtml =
         '<div class="stat-card" style="margin-bottom:12px;border-left:3px solid #68D391;">' +
           '<div class="stat-row"><strong style="color:#68D391;">澤被族裔 · 全族賜丹護脈（每半年一次）</strong><span class="muted">在世凡塵族裔：' + totalLivingKin + ' 人</span></div>' +
           '<div class="muted" style="font-size:12px;margin-top:4px;margin-bottom:8px;">大開家族丹閣，一鍵療癒全體負傷血脈子孫（含孫輩）、全員靈氣 +12%、突破率 +5%、好感 +5，並當場助靈氣圓滿者破境（族運 +30）。</div>' +
-          '<button type="button" id="btn-clan-bless-all" class="btn btn-gold btn-xs"' + ((!canBlessClan || totalLivingKin === 0 || w.money < 300) ? " disabled" : "") + '>' + (canBlessClan ? '一鍵開啟家族丹閣澤被全族 (300石)' : '本半年已開啟家族丹閣，下個半年再續') + '</button>' +
+          '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+            '<button type="button" id="btn-clan-bless-all" class="btn btn-gold btn-xs"' + ((!canBlessClan || totalLivingKin === 0 || w.money < 300) ? " disabled" : "") + '>' + (canBlessClan ? '一鍵開啟家族丹閣澤被全族 (300石)' : '本半年已開啟家族丹閣，下個半年再續') + '</button>' +
+            '<button type="button" id="btn-clan-dist-pills" class="btn btn-outline btn-xs"' + ((totalLivingKin === 0 || w.inImmortalRealm || w.protagonist.fly) ? " disabled" : "") + '>一鍵配發適階破境丹（耗儲物袋破境丹 · 優先少主與瓶頸）</button>' +
+            '<button type="button" id="btn-clan-dist-equips" class="btn btn-outline btn-xs"' + ((w.inImmortalRealm || w.protagonist.fly || w.gameEnded) ? " disabled" : "") + '>一鍵配發閒置法寶（保護靈紋／器靈／套裝 · 優先少主與客卿）</button>' +
+          '</div>' +
+        '</div>' +
+        (function () {
+          // v1.25: Ancestral Bloodline Pool for Descendant Congenital Constitution Awakening / Tier-1 Tempering
+          var isImmBp = !!(w.inImmortalRealm || w.protagonist.fly);
+          var poolYearReady = w.lastBloodlinePoolYear !== w.year;
+          var poolCands = E.getAllPersons().filter(function (x) {
+            return x && !x.isProtagonist && x.live && !x.fly && !x.isCauldron && !E.isNpcAbducted(x) &&
+              E.isDirectClanDescendant(x, w) && (x.age || 0) >= 12 &&
+              (!x.constitution || (x.constitutionTier || 0) < 1);
+          }).sort(function (a, b) {
+            var ad = w.designatedHeirId === a.id ? 1 : 0;
+            var bd = w.designatedHeirId === b.id ? 1 : 0;
+            if (bd !== ad) return bd - ad;
+            return (b.levelL || 0) - (a.levelL || 0);
+          });
+          var canAwakenBp = !w.gameEnded && !isImmBp && poolYearReady && (w.protagonist.levelL || 0) >= 2 &&
+            poolCands.length > 0 && w.money >= 900 && (w.spiritDust || 0) >= 3 && (w.yang || 0) >= 1;
+          var bpOpts = poolCands.map(function (c) {
+            var cMeta = c.constitution && app.CONSTITUTIONS && app.CONSTITUTIONS[c.constitution];
+            var tagTxt = cMeta ? ('現有' + cMeta.name + ' → 淬升小成道體') : '凡胎未覺 → 覺醒先天道體';
+            return '<option value="' + c.id + '">' + escHtml(c.name) + '（' + c.age + '歲 · ' + escHtml(tagTxt) + '）</option>';
+          }).join("");
+          var bpBtnTxt = isImmBp ? '已飛升仙域' : (!poolYearReady ? '今年血脈池靈液已耗（明年再啟）' : ((w.protagonist.levelL || 0) < 2 ? '須達金丹期以上方可啟池' : (poolCands.length === 0 ? '暫無年滿 12 歲待覺醒／待淬體族裔' : '開啟祖地血脈池洗髓覺醒（900石＋器魂×3＋陽氣×1）')));
+          return '<div class="stat-card" style="margin-bottom:12px;border-left:3px solid #E07A9A;">' +
+            '<div class="stat-row"><strong style="color:#E07A9A;">仙族祖地血脈池 · 後輩先天道體覺醒（每年一次 · 需金丹期）</strong><span class="muted">可入池後輩：' + poolCands.length + ' 人</span></div>' +
+            '<div class="muted" style="font-size:12px;margin-top:4px;margin-bottom:8px;">消耗 900 靈石＋器魂石 ×3＋純粹陽氣 ×1，引動仙族祖脈為年滿 12 歲直系後輩覺醒稀世先天道體（有機會繼承家主同源道體），或將已有先天道體淬煉晉升「小成道體」（武力 +8%、修煉 +8%、壽元 +25 年）！</div>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">' +
+              (poolCands.length ? ('<select id="sel-bloodline-pool-heir" class="select-input" style="min-width:215px;">' + bpOpts + '</select>') : '') +
+              '<button type="button" id="btn-bloodline-pool-awaken" class="btn btn-pink btn-xs"' + (!canAwakenBp ? " disabled" : "") + '>' + bpBtnTxt + '</button>' +
+            '</div>' +
+          '</div>';
+        })() +
+        (function () {
+          // v1.26: Descendant Cross-Sect Exchange Academy panel (Clan Hall heirs tab)
+          var isImmEx = !!(w.inImmortalRealm || w.protagonist.fly);
+          var exYearReady = w.lastHeirExchangeYear !== w.year;
+          var exCands = E.getAllPersons().filter(function (x) {
+            return x && !x.isProtagonist && x.live && !x.fly && !x.isCauldron && !E.isNpcAbducted(x) &&
+              E.isDirectClanDescendant(x, w) && (x.age || 0) >= 12 && !x.heirExchangeTrack;
+          }).sort(function (a, b) {
+            var ad = w.designatedHeirId === a.id ? 1 : 0;
+            var bd = w.designatedHeirId === b.id ? 1 : 0;
+            if (bd !== ad) return bd - ad;
+            return (b.levelL || 0) - (a.levelL || 0);
+          });
+          var tracksEx = app.HEIR_ACADEMY_TRACKS || [];
+          var canSendEx = !w.gameEnded && !isImmEx && exYearReady && exCands.length > 0 && w.money >= 650;
+          var childOptsEx = exCands.map(function (c) {
+            return '<option value="' + c.id + '">' + escHtml(c.name) + '（' + c.age + '歲 · ' + escHtml(app.getRealmText(c.levelL, c.levelS)) + '）</option>';
+          }).join("");
+          var trackOptsEx = tracksEx.map(function (t) {
+            return '<option value="' + t.id + '">' + escHtml(t.name) + ' — ' + escHtml(t.desc) + '</option>';
+          }).join("");
+          var exBtnTxt = isImmEx ? '已飛升仙域' : (!exYearReady ? '今年已遣派遊學（明年再遣）' : (exCands.length === 0 ? '暫無年滿 12 歲未遊學直系後輩' : '遣赴名門跨宗遊學（650石 · 終身徽章可隨繼承保留）'));
+          return '<div class="stat-card" style="margin-bottom:12px;border-left:3px solid #90CDF4;">' +
+            '<div class="stat-row"><strong style="color:#90CDF4;">仙族子嗣跨宗遊學 · 名門交流研修（每年一次 · 650 靈石）</strong><span class="muted">可派遊學後輩：' + exCands.length + ' 人</span></div>' +
+            '<div class="muted" style="font-size:12px;margin-top:4px;margin-bottom:8px;">遣派年滿 12 歲直系後輩遠赴六大名門交流研修：當場修為 +25%、破境 +6%、結識名士並攜回特產，更終身銘刻該宗遊學造詣（日後繼承家主位亦完整生效）！</div>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">' +
+              (exCands.length ? ('<select id="sel-heir-exchange-child" class="select-input" style="min-width:165px;">' + childOptsEx + '</select>') : '') +
+              '<select id="sel-heir-exchange-track" class="select-input" style="min-width:215px;">' + trackOptsEx + '</select>' +
+              '<button type="button" id="btn-heir-exchange-send" class="btn btn-gold btn-xs"' + (!canSendEx ? " disabled" : "") + '>' + exBtnTxt + '</button>' +
+            '</div>' +
+          '</div>';
+        })() +
+        (function () {
+          // v1.28: Bestow Hereditary Substitute Doll onto living mortal direct clan descendants
+          var dollsD = app.SUBSTITUTE_DOLLS || [];
+          var invD = (w.substituteDolls && typeof w.substituteDolls === "object") ? w.substituteDolls : {};
+          var availDolls = dollsD.filter(function (d) { return (invD[d.id] || 0) >= 1; });
+          var totDolls = dollsD.reduce(function (acc, d) { return acc + Math.max(0, invD[d.id] || 0); }, 0);
+          var heirCandsD = E.getAllPersons().filter(function (x) {
+            return x && !x.isProtagonist && x.live && !x.fly && !x.isCauldron && !E.isNpcAbducted(x) && E.isDirectClanDescendant(x, w);
+          }).sort(function (a, b) {
+            var ad = w.designatedHeirId === a.id ? 1 : 0;
+            var bd = w.designatedHeirId === b.id ? 1 : 0;
+            if (bd !== ad) return bd - ad;
+            return (b.levelL || 0) - (a.levelL || 0);
+          });
+          var isImmD = !!(w.inImmortalRealm || protag.fly);
+          var canGrantD = !w.gameEnded && !isImmD && availDolls.length > 0 && heirCandsD.length > 0;
+          var hOptsD = heirCandsD.map(function (c) {
+            var curDCfg = c.substituteDollId ? dollsD.find(function (d) { return d.id === c.substituteDollId; }) : null;
+            return '<option value="' + c.id + '">' + escHtml(c.name) + '（' + escHtml(app.getRealmText(c.levelL, c.levelS)) + (curDCfg ? (' · 已佩' + escHtml(curDCfg.name)) : ' · 無替身') + '）</option>';
+          }).join("");
+          var dOptsD = dollsD.map(function (d) {
+            var cnt = Math.max(0, invD[d.id] || 0);
+            return '<option value="' + d.id + '"' + (cnt < 1 ? " disabled" : "") + '>' + escHtml(d.name) + '（庫存 ' + cnt + ' 具 · 留修為' + Math.round(d.keepExpRatio * 100) + '%）</option>';
+          }).join("");
+          return '<div class="stat-card" style="margin-bottom:12px;border-left:3px solid #68D391;">' +
+            '<div class="stat-row"><strong style="color:#68D391;">賜予血脈後輩替劫仙偶 · 渡劫保命護身</strong><span class="muted">家族庫存替身：' + totDolls + ' 具</span></div>' +
+            '<div class="muted" style="font-size:12px;margin-top:4px;margin-bottom:8px;">可於洞府「鑄器工坊」煉製替劫木偶並賜予心愛子嗣貼身佩帶；該後輩破境渡劫遭致死天雷時將自動碎偶保命並保留修為（更換更高階仙偶時自動退回舊偶）！</div>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">' +
+              (heirCandsD.length ? ('<select id="sel-doll-heir" class="select-input" style="min-width:190px;">' + hOptsD + '</select>') : '') +
+              '<select id="sel-doll-id" class="select-input" style="min-width:190px;">' + dOptsD + '</select>' +
+              '<button type="button" id="btn-grant-heir-doll" class="btn btn-gold btn-xs"' + (!canGrantD ? " disabled" : "") + '>' +
+                (isImmD ? '已飛升仙域' : (availDolls.length === 0 ? '尚無庫存替身（至洞府鑄器煉製）' : (heirCandsD.length === 0 ? '暫無在世凡塵血脈後輩' : '賜予替劫仙偶貼身護命（好感 +8）'))) +
+              '</button>' +
+            '</div>' +
+          '</div>';
+        })() +
+        '<div class="stat-card" style="margin-bottom:12px;border-left:3px solid #F6AD55;">' +
+          '<div class="stat-row"><strong style="color:#F6AD55;">仙族歷練小隊 · 外派成年族裔出征（每半年一次 · 180 靈石）</strong><span class="muted">可調遣成年血脈子孫（≥15歲）：' + freeAdultKinCount + ' 人</span></div>' +
+          '<div class="muted" style="font-size:12px;margin-top:4px;margin-bottom:8px;">' + (canHeirExpHalf ? '結陣外派全體自由成年血脈子孫歷練九州：全員實戰修為 +16%、破境 +6%~8%、好感 +8（靈氣圓滿者臨陣破境）並帶回豐厚家族物資：' : '本半年仙族歷練小隊已凱旋休整，下個半年可再行出征！') + '</div>' +
+          '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+            '<button type="button" class="btn btn-gold btn-xs" data-clan-expedition="ruin_hunt"' + ((!canHeirExpHalf || freeAdultKinCount === 0 || w.money < 180) ? " disabled" : "") + '>荒古遺址尋寶（靈石/器魂石/靈草/機率秘鑰/族運+35）</button>' +
+            '<button type="button" class="btn btn-outline btn-xs" data-clan-expedition="merchant_escort"' + ((!canHeirExpHalf || freeAdultKinCount === 0 || w.money < 180) ? " disabled" : "") + '>九州商路護鏢（高額靈石/鑄劍靈材/族運+45）</button>' +
+            '<button type="button" class="btn btn-pink btn-xs" data-clan-expedition="demon_sweep"' + ((!canHeirExpHalf || freeAdultKinCount === 0 || w.money < 180) ? " disabled" : "") + '>除魔衛道揚名（族運+65/道心+4/心魔-5/破境+8%）</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="stat-card" style="margin-bottom:12px;border-left:3px solid #63B3ED;">' +
+          '<div class="stat-row"><strong style="color:#63B3ED;">仙族族會 · 論道悟道茶會（每年一次 · 450 靈石）</strong><span class="muted">' + (canAssemblyY ? '今年可召開全族論道' : '今年已召開過族會') + '</span></div>' +
+          '<div class="muted" style="font-size:12px;margin-top:4px;margin-bottom:8px;">召集全族道侶、側君與在世血脈子孫齊聚祖樹之下共議大道（藏經閣 Lv.3 以上額外 +4% 靈氣加成）：</div>' +
+          '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+            '<button type="button" class="btn btn-gold btn-xs" data-clan-assembly="sword_dao"' + ((!canAssemblyY || w.money < 450) ? " disabled" : "") + '>劍意論道會（全員靈氣+10%/破境+4%/道心+4/心魔-6/族運+50）</button>' +
+            '<button type="button" class="btn btn-outline btn-xs" data-clan-assembly="tea_banquet"' + ((!canAssemblyY || w.money < 450) ? " disabled" : "") + '>丹心悟道茶宴（清丹毒-25/全族癒傷/和諧+6/好感+10/族運+45）</button>' +
+            '<button type="button" class="btn btn-pink btn-xs" data-clan-assembly="heir_precept"' + ((!canAssemblyY || w.money < 450) ? " disabled" : "") + '>仙脈家訓大典（族運+75/器魂石+3/少主額外修為+18%/破境+6%）</button>' +
+          '</div>' +
         '</div>' +
         '<div class="stat-card" style="margin-bottom:12px;border-left:3px solid var(--gold-bright);">' +
           '<div class="stat-row"><strong class="accent-gold">少主冊立與每季親傳培養</strong><span class="muted">' + (canTrainQ ? '本季可對一位愛子親傳培養' : '本季已完成親傳培養，下季再續') + '</span></div>' +
@@ -1900,12 +2357,37 @@ window.XianApp = window.XianApp || {};
       var curHA = w.year * 2 + (w.month >= 7 ? 1 : 0);
       var canWors = w.lastAncestorWorshipHalfYear !== curHA;
 
+      var scr = sum.scripture;
+      var scrTier = scr ? (scr.tier || 1) : 0;
+      var nextScrTier = scrTier + 1;
+      var scrCostG = nextScrTier === 1 ? 600 : (nextScrTier * 700);
+      var scrCostD = nextScrTier * 2;
+      var scrReqName = (app.REALMS && app.REALMS[nextScrTier]) ? app.REALMS[nextScrTier].name : ("第 " + nextScrTier + " 境");
+      var canScrAct = !w.inImmortalRealm && !protag.fly && nextScrTier <= 5 && (protag.levelL || 0) >= nextScrTier && w.money >= scrCostG && (w.spiritDust || 0) >= scrCostD;
+      var scrCardHtml =
+        '<div class="stat-card" style="margin-bottom:12px;border-left:3px solid #68D391;">' +
+          '<div class="stat-row"><strong style="color:#68D391;">家族傳承功法碑 · 鎮族絕學（世代永繼 · ' + scrTier + ' / 5 重）</strong><span class="abode-lv-badge">' + (scr ? escHtml(scr.name) : '尚未刻碑立訣') + '</span></div>' +
+          (scr
+            ? '<div class="muted" style="font-size:12px;margin-top:4px;">由第 ' + (scr.creatorGen || 1) + ' 代家主「' + escHtml(scr.creatorName || "先祖") + '」刻立於第 ' + (scr.inscribedYear || 1) + ' 年' + (scr.lastRefinedBy && scr.lastRefinedBy !== scr.creatorName ? (' · 由「' + escHtml(scr.lastRefinedBy) + '」續寫補完') : '') + '</div>' +
+              '<div style="font-size:12px;color:#9AE6B4;margin-top:4px;">世代鎮族功法光環：全族與直系子孫修煉 <strong>+' + (scrTier * 4) + '%</strong> · 武力 <strong>+' + (scrTier * 3) + '%</strong> · 破境機率 <strong>+' + Math.round(scrTier * 1.5) + '%</strong></div>'
+            : '<div class="muted" style="font-size:12px;margin-top:4px;">達築基期後可於家族祖祠刻立鎮族傳承功法碑，歷代家主隨大境界躍升續寫補完（最高 5 重），世代永久庇佑所有後裔修煉、武力與破境機率！</div>') +
+          (nextScrTier <= 5
+            ? '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px;">' +
+                (!scr ? '<input id="inp-clan-scripture-name" type="text" maxlength="14" placeholder="功法名（留空自動命名）" style="width:180px;padding:4px 8px;font-size:12px;" />' : '') +
+                '<button type="button" id="btn-clan-scripture-upgrade" class="btn btn-gold btn-xs"' + (!canScrAct ? " disabled" : "") + '>' +
+                  (scr ? ('續寫推演至第 ' + nextScrTier + ' 重') : '初刻鎮族功法碑') + '（需' + escHtml(scrReqName) + ' · ' + scrCostG + '石＋器魂石×' + scrCostD + '）' +
+                '</button>' +
+              '</div>'
+            : '<div style="margin-top:6px;"><span class="pill-muted" style="font-size:11.5px;color:#9AE6B4;">鎮族功法碑已圓滿臻至第 5 重萬古極境！</span></div>') +
+        '</div>';
+
       bodyHtml =
         '<div class="stat-card" style="margin-bottom:12px;border-left:3px solid #F6DF87;">' +
           '<div class="stat-row"><strong class="accent-gold">鎮族傳家至寶庫（' + sum.heirlooms.length + ' / 8 件 · 世代傳承永久光環）</strong><span class="muted">持有器魂石 ×' + (w.spiritDust || 0) + ' · 飛升時自動再凝鍊一件</span></div>' +
           hlListHtml +
           inscribeHtml +
         '</div>' +
+        scrCardHtml +
 
         '<div class="stat-card" style="margin-bottom:12px;border-left:3px solid #90CDF4;">' +
           '<div class="stat-row"><strong style="color:#90CDF4;">開山傳世家訓（6 大仙族傳承道統 · 世代永生效）</strong><span class="abode-lv-badge">' + (curDoc ? ("現立：" + escHtml(curDoc.name)) : "尚未立訓（首立免費）") + '</span></div>' +
@@ -1927,7 +2409,235 @@ window.XianApp = window.XianApp || {};
             '<button type="button" class="btn btn-pink btn-xs" data-worship-anc="enlightenment"' + (!canWors ? " disabled" : "") + '>參先祖道韻 (220石 · 靈氣+道心+魂石)</button>' +
             '<button type="button" id="btn-ancestral-tomb" class="btn btn-gold btn-xs"' + ((w.year - (w.lastAncestralTombYear || -99)) < 2 ? " disabled" : "") + '>' + ((w.year - (w.lastAncestralTombYear || -99)) < 2 ? "先祖遺塚冷卻中(每2年)" : "踏入先祖遺塚試煉") + '</button>' +
           '</div>' +
-        '</div>';
+        '</div>' +
+        (function () {
+          var litIds = (w.clanSoulLampIds || []).filter(function (id) { var x = E.getPerson(id); return x && x.live && !x.fly; });
+          var litHtml = litIds.length > 0
+            ? '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 8px;">' + litIds.map(function (lid) {
+                var lp = E.getPerson(lid);
+                return '<span class="rel-pill rel-pill-const" data-open-person="' + lp.id + '" style="cursor:pointer;">長明魂燈 · ' + escHtml(lp.name) + '（' + escHtml(app.getRealmText(lp.levelL, lp.levelS)) + '）</span>';
+              }).join("") + '</div>'
+            : '<div class="muted" style="font-size:12px;margin:4px 0 8px;">尚未點燃護命魂燈：點燈後被護佑者享每日修煉 +10%、渡劫致死 -6%，並在遭遇渡劫必死天雷或強敵擄掠時自動碎燈替劫一次！</div>';
+          var lampCands = E.getAllPersons().filter(function (x) {
+            if (!x || x.isProtagonist || !x.live || x.fly || x.isCauldron || E.isNpcAbducted(x)) return false;
+            if (litIds.indexOf(x.id) !== -1) return false;
+            return E.isDirectClanDescendant(x, w) || x.partnerId === 0 || !!x.isConsortOfProtag ||
+              (Array.isArray(w.clanRetainerIds) && w.clanRetainerIds.indexOf(x.id) !== -1);
+          }).sort(function (a, b) {
+            var aDes = w.designatedHeirId === a.id ? 1 : 0;
+            var bDes = w.designatedHeirId === b.id ? 1 : 0;
+            return (bDes - aDes) || (b.levelL - a.levelL);
+          });
+          var canLit = litIds.length < 5 && lampCands.length > 0 && !w.inImmortalRealm && !protag.fly && w.money >= 600 && (w.spiritDust || 0) >= 2;
+          return '<div class="stat-card" style="margin-top:12px;border-left:3px solid #F6E05E;">' +
+            '<div class="stat-row"><strong style="color:#F6E05E;">祖祠魂燈殿 · 護命長明魂燈（' + litIds.length + ' / 5 盞 · 跨代守護）</strong><span class="muted">常駐修煉 +10% · 致死 -6% · 自動替死／拒擄</span></div>' +
+            litHtml +
+            (litIds.length < 5 && !w.inImmortalRealm && !protag.fly
+              ? (lampCands.length > 0
+                  ? '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">' +
+                      '<select id="sel-clan-soul-lamp" class="select-input" style="min-width:190px;">' +
+                        lampCands.slice(0, 25).map(function (lc) {
+                          return '<option value="' + lc.id + '">' + escHtml(lc.name) + '（' + escHtml(app.getRealmText(lc.levelL, lc.levelS)) + '）</option>';
+                        }).join("") +
+                      '</select>' +
+                      '<button type="button" id="btn-clan-soul-lamp" class="btn btn-gold btn-xs"' + (!canLit ? " disabled" : "") + '>點燃護命魂燈 (600石＋器魂石×2)</button>' +
+                    '</div>'
+                  : '<div class="muted" style="font-size:11.5px;">所有在世至親、伴侶與客卿均已點燈或暫無可點燈成員。</div>')
+              : '') +
+          '</div>';
+        })() +
+        (function () {
+          var vols = Array.isArray(w.clanChronicleVolumes) ? w.clanChronicleVolumes : [];
+          var bonCh = E.getClanChronicleBonuses ? E.getClanChronicleBonuses(w) : { count: 0, cappedCount: 0, expPct: 0, atkPct: 0, lvupAdd: 0 };
+          var curGenCh = w.generation || 1;
+          var doneGenCh = vols.some(function (v) { return v && v.generation === curGenCh; });
+          var canCompCh = !doneGenCh && (protag.levelL || 0) >= 2 && w.money >= 500 && (w.spiritDust || 0) >= 2;
+          var volListHtml = vols.length > 0
+            ? '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin:6px 0 8px;">' + vols.slice().reverse().map(function (v) {
+                return '<div class="abode-card" style="padding:8px 10px;border-left:3px solid #90CDF4;">' +
+                  '<div class="stat-row"><strong style="color:#90CDF4;">第 ' + v.volumeNo + ' 卷 · 第 ' + v.generation + ' 代</strong><span class="muted">第 ' + v.yearCompiled + ' 年纂</span></div>' +
+                  '<div class="muted" style="font-size:11.5px;margin-top:3px;">家主「' + escHtml(v.patriarchName) + '」' + (v.daoTitle ? ('【' + escHtml(v.daoTitle) + '】') : '') + '· ' + escHtml(v.realmName) + (v.topDaoTitle ? (' · ' + escHtml(v.topDaoTitle)) : '') + (v.customArtName ? (' · 《' + escHtml(v.customArtName) + '》') : '') + '</div>' +
+                '</div>';
+              }).join("") + '</div>'
+            : '<div class="muted" style="font-size:12px;margin:4px 0 8px;">藏書閣尚無通史玉簡：每代家主達金丹期以上皆可編纂一卷傳世家史，永久為全族疊加跨代修煉／武力／破境光環（最多疊加 6 卷）！</div>';
+          return '<div class="stat-card" style="margin-top:12px;border-left:3px solid #90CDF4;">' +
+            '<div class="stat-row"><strong style="color:#90CDF4;">仙族通史玉簡 · 萬世家史藏書閣（已纂 ' + bonCh.count + ' 卷 · 光環 ' + bonCh.cappedCount + '/6）</strong><span class="muted">全族永久修煉 +' + bonCh.expPct + '% · 武力 +' + bonCh.atkPct + '% · 破境 +' + bonCh.lvupAdd + '%</span></div>' +
+            volListHtml +
+            '<button type="button" id="btn-clan-compile-chronicle" class="btn btn-gold btn-xs"' + (!canCompCh ? " disabled" : "") + '>' +
+              (doneGenCh ? ('第 ' + curGenCh + ' 代通史玉簡已封存，待下代續章') : ((protag.levelL || 0) < 2 ? '須達金丹期以上方可立言著史' : '編纂封存第 ' + curGenCh + ' 代《' + escHtml(sum.clanName) + '通史卷》(500石＋器魂石×2)')) +
+            '</button>' +
+          '</div>';
+        })() +
+        (function () {
+          var dtB = E.getDaoTitleBonuses ? E.getDaoTitleBonuses(protag) : { tier: 0, title: "", pathId: "", pathName: "", color: "#F6DF87" };
+          var paths = app.DAO_TITLE_PATHS || [];
+          var statusBadge = dtB.tier >= 2
+            ? ('二階九州敕封 · 「' + escHtml(dtB.title) + '」')
+            : (dtB.tier === 1 ? ('一階本命立號 · 「' + escHtml(dtB.title) + '」') : '尚未立下本命道號');
+          var activeSummary = [];
+          if (dtB.atkPct) activeSummary.push("武力 +" + dtB.atkPct + "%");
+          if (dtB.expPct) activeSummary.push("修煉 +" + dtB.expPct + "%");
+          if (dtB.lvupAdd) activeSummary.push("破境 +" + dtB.lvupAdd + "%");
+          if (dtB.lifespanAdd) activeSummary.push("壽元 +" + dtB.lifespanAdd + "年");
+          if (dtB.heirExpPct) activeSummary.push("族裔修煉 +" + dtB.heirExpPct + "%");
+          if (dtB.dualPct) activeSummary.push("雙修 +" + dtB.dualPct + "%");
+          if (dtB.toxDecayAdd) activeSummary.push("加速化毒");
+          var bodyInner = "";
+          if (dtB.tier >= 2) {
+            bodyInner = '<div style="font-size:12.5px;color:' + dtB.color + ';margin-top:6px;">當代家主尊號「<strong>' + escHtml(dtB.title) + '</strong>」（' + escHtml(dtB.pathName) + '）已獲九州群修共奉敕封，永久銘刻仙牌與家族史冊！當前光環：' + escHtml(activeSummary.join(" · ")) + '</div>';
+          } else if (dtB.tier === 1) {
+            var canUp2 = (protag.levelL || 0) >= 4 && (w.inImmortalRealm ? ((w.immortalMerit || 0) >= 150) : (w.money >= 3200 && (w.spiritDust || 0) >= 6));
+            bodyInner =
+              '<div style="font-size:12px;color:' + dtB.color + ';margin-top:6px;">現任本命道號「<strong>' + escHtml(dtB.title) + '</strong>」（' + escHtml(dtB.pathName) + '）｜ 生效光環：' + escHtml(activeSummary.join(" · ")) + '</div>' +
+              '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px;">' +
+                '<input id="inp-dao-title-name" type="text" maxlength="6" value="' + escHtml(dtB.title) + '" placeholder="可沿用或微調2~6字尊號" style="width:165px;padding:4px 8px;font-size:12.5px;" />' +
+                '<button type="button" id="btn-bestow-dao-title" class="btn btn-gold btn-xs"' + (!canUp2 ? " disabled" : "") + '>' +
+                  ((protag.levelL || 0) < 4 ? '須達化神期以上方可晉位九州敕封' : (w.inImmortalRealm ? '晉位二階九州敕封 (150仙功 · 光環翻倍)' : '舉行二階九州敕封 (3200石＋器魂石×6 · 光環翻倍)')) +
+                '</button>' +
+              '</div>';
+          } else {
+            var canT1 = (protag.levelL || 0) >= 2 && w.money >= 1200 && (w.spiritDust || 0) >= 3;
+            var presetChips = paths.map(function (pt) {
+              return '<div style="margin-top:5px;font-size:11.5px;">' +
+                '<strong style="color:' + pt.color + ';">' + escHtml(pt.name) + '：</strong>' +
+                '<span class="muted">' + escHtml(pt.desc) + '</span>' +
+                '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:4px;">' +
+                  pt.presets.map(function (pr) {
+                    return '<button type="button" class="btn btn-outline btn-xs" data-preset-dao-title="' + pt.id + ':' + escHtml(pr) + '">' + escHtml(pr) + '</button>';
+                  }).join("") +
+                '</div>' +
+              '</div>';
+            }).join("");
+            bodyInner =
+              '<div class="muted" style="font-size:12px;margin-top:4px;">金丹初成便可開壇立下專屬「本命道號」，選擇四大道途之一並自訂 2–6 字道號（或點選下方雅號），飛升後更會永刻先祖殿與家族通史！</div>' +
+              presetChips +
+              '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px;">' +
+                '<select id="sel-dao-title-path" class="select-input" style="min-width:165px;">' +
+                  paths.map(function (pt) { return '<option value="' + pt.id + '">' + escHtml(pt.name) + '</option>'; }).join("") +
+                '</select>' +
+                '<input id="inp-dao-title-name" type="text" maxlength="6" value="青蓮劍君" placeholder="自訂2~6字道號" style="width:130px;padding:4px 8px;font-size:12.5px;" />' +
+                '<button type="button" id="btn-bestow-dao-title" class="btn btn-gold btn-xs"' + (!canT1 ? " disabled" : "") + '>' +
+                  ((protag.levelL || 0) < 2 ? '須達金丹期以上方可立號揚名' : '開壇立下本命道號 (1200石＋器魂石×3)') +
+                '</button>' +
+              '</div>';
+          }
+          return '<div class="stat-card" style="margin-top:12px;border-left:3px solid ' + dtB.color + ';">' +
+            '<div class="stat-row"><strong style="color:' + dtB.color + ';">本命道號敕封台 · 九州尊名光環</strong><span class="abode-lv-badge">' + statusBadge + '</span></div>' +
+            bodyInner +
+          '</div>';
+        })() +
+        (function () {
+          // v1.22: Hereditary Heavenly Merit Halo & Semi-Annual Deeds panel
+          var mh = E.getMeritHaloBonuses ? E.getMeritHaloBonuses(w) : { merit: 0, tier: 0, name: "凡塵初善", color: "#A0AEC0", deathSub: 0, lvupAdd: 0, expPct: 0, lifespanAdd: 0, atkPct: 0, nextTier: null };
+          var deeds = app.MERIT_DEEDS || [];
+          var curHalfM = w.year * 2 + (w.month >= 7 ? 1 : 0);
+          var usedHalfM = w.lastMeritDeedHalfYear === curHalfM;
+          var totalHerbsM = (w.herbs || []).reduce(function (a, b) { return a + (b || 0); }, 0);
+          var pctM = mh.nextTier ? Math.max(0, Math.min(100, Math.round((mh.merit / mh.nextTier.minMerit) * 100))) : 100;
+          var mhBonParts = [];
+          if (mh.deathSub) mhBonParts.push("全族渡劫致死 -" + mh.deathSub + "%");
+          if (mh.lvupAdd) mhBonParts.push("全族破境 +" + mh.lvupAdd + "%");
+          if (mh.expPct) mhBonParts.push("全族修煉 +" + mh.expPct + "%");
+          if (mh.lifespanAdd) mhBonParts.push("全族壽元 +" + mh.lifespanAdd + "年");
+          if (mh.atkPct) mhBonParts.push("全族武力 +" + mh.atkPct + "%");
+          var mhStatusLine = mhBonParts.length
+            ? ('生效光環：' + escHtml(mhBonParts.join(" · ")))
+            : '尚未凝成金輪，累積至 100 家族功德即可顯化「功德微光」世代護佑子孫！';
+          var nextLine = mh.nextTier
+            ? ('距下一階「' + escHtml(mh.nextTier.name) + '」尚需 ' + Math.max(0, mh.nextTier.minMerit - mh.merit) + ' 功德（門檻 ' + mh.nextTier.minMerit + '）')
+            : '已臻最高五階「天道垂青 · 萬劫不侵」圓滿極境，千秋萬代長受天道庇護！';
+          var deedCards = deeds.map(function (d) {
+            var realmOk = (protag.levelL || 0) >= (d.minRealm || 0);
+            var resOk = w.money >= d.costMoney && totalHerbsM >= (d.costHerbs || 0) && (w.spiritDust || 0) >= (d.costDust || 0);
+            var canAct = !w.gameEnded && !w.inImmortalRealm && !protag.fly && !usedHalfM && realmOk && resOk;
+            var costParts = [d.costMoney + "靈石"];
+            if (d.costHerbs > 0) costParts.push("任意靈草×" + d.costHerbs);
+            if (d.costDust > 0) costParts.push("器魂石×" + d.costDust);
+            var btnTxt = (w.inImmortalRealm || protag.fly)
+              ? '已飛升仙域（交由後輩延續）'
+              : (usedHalfM
+                ? '本半年已行善（下個半年再行）'
+                : (!realmOk ? ('須達' + escHtml(app.REALMS[d.minRealm].name) + '期以上') : ('施行善舉（' + costParts.join("＋") + '）')));
+            return '<div style="padding:8px 10px;border:1px solid rgba(255,255,255,0.08);border-left:3px solid ' + d.color + ';border-radius:6px;background:rgba(255,255,255,0.02);margin-top:6px;">' +
+              '<div class="stat-row"><strong style="color:' + d.color + ';font-size:12.5px;">' + escHtml(d.name) + '</strong><span class="mini-pill" style="color:' + d.color + ';">功德 +' + d.meritGain + '</span></div>' +
+              '<div class="muted" style="font-size:11.5px;margin:4px 0 6px;">' + escHtml(d.desc) + '</div>' +
+              '<button type="button" class="btn btn-gold btn-xs" data-merit-deed="' + d.id + '"' + (!canAct ? " disabled" : "") + '>' + btnTxt + '</button>' +
+            '</div>';
+          }).join("");
+          return '<div class="stat-card" style="margin-top:12px;border-left:3px solid ' + mh.color + ';">' +
+            '<div class="stat-row"><strong style="color:' + mh.color + ';">天道功德金輪 · 積善餘慶（世代傳承）</strong><span class="abode-lv-badge" style="color:' + mh.color + ';">' + escHtml(mh.name) + '（' + mh.merit + ' 功德）</span></div>' +
+            '<div style="height:6px;background:rgba(255,255,255,0.08);border-radius:4px;overflow:hidden;margin:6px 0;">' +
+              '<div style="height:100%;width:' + pctM + '%;background:' + mh.color + ';transition:width .25s;"></div>' +
+            '</div>' +
+            '<div style="font-size:12px;color:' + mh.color + ';">' + mhStatusLine + '</div>' +
+            '<div class="muted" style="font-size:11.5px;margin-top:3px;">' + nextLine + '（每半年可率族行善一次，功德世代累計不隨換代歸零）</div>' +
+            deedCards +
+          '</div>';
+        })() +
+        (function () {
+          // v1.28: Nine-Heavens Clan Deity Investiture Scroll & Incense Faith panel (九霄封神榜)
+          var db = E.getClanDeityBonuses ? E.getClanDeityBonuses(w) : { seatedCount: 0, seats: {}, monthlyFaith: 0 };
+          var seatList = app.CLAN_DEITY_SEATS || [];
+          var candsD = E.getDeityCandidates ? E.getDeityCandidates(w) : [];
+          var faithNow = Math.max(0, Math.floor(w.incenseFaith || 0));
+          var unlockedD = ((protag.levelL || 0) >= 2 || (w.generation || 1) >= 2 || (w.ascendedAncestors || []).length >= 1 || (w.clanPrestige || 0) >= 350);
+          var curHYD = w.year * 2 + (w.month >= 7 ? 1 : 0);
+          var mirUsedD = w.lastDeityMiracleHalfYear === curHYD;
+          var dustNowD = w.spiritDust || 0;
+          var candOptsD = candsD.map(function (c) {
+            return '<option value="' + escHtml(c.key) + '">' + escHtml(c.label) + '</option>';
+          }).join("");
+          var deityBonParts = [];
+          if (db.atkPct) deityBonParts.push("全族武力 +" + db.atkPct + "%");
+          if (db.expPct) deityBonParts.push("全族修煉 +" + db.expPct + "%");
+          if (db.lvupAdd) deityBonParts.push("全族破境 +" + db.lvupAdd + "%");
+          if (db.deathSub) deityBonParts.push("全族護劫 -" + db.deathSub + "%");
+          if (db.lifespanAdd) deityBonParts.push("全族壽元 +" + db.lifespanAdd + "年");
+          if (db.alcDouble) deityBonParts.push("煉丹雙成 +" + db.alcDouble + "%");
+          if (db.dualPct) deityBonParts.push("雙修 +" + db.dualPct + "%");
+          if (db.twinAdd) deityBonParts.push("雙胎 +" + Math.round(db.twinAdd * 100) + "%");
+          var seatCards = seatList.map(function (sc) {
+            var curS = db.seats[sc.id] || null;
+            var canConf = !w.gameEnded && unlockedD && candsD.length > 0 && w.money >= 1200 && dustNowD >= 4;
+            var canMir = !w.gameEnded && !!curS && !mirUsedD && faithNow >= 120;
+            return '<div style="padding:8px 10px;border:1px solid rgba(255,255,255,0.08);border-left:3px solid ' + sc.color + ';border-radius:6px;background:rgba(255,255,255,0.02);margin-top:6px;">' +
+              '<div class="stat-row"><strong style="color:' + sc.color + ';font-size:12.5px;">' + escHtml(sc.name) + '</strong><span class="mini-pill" style="color:' + (curS ? sc.color : 'var(--muted)') + ';">' + (curS ? ('在位：' + escHtml(curS.name) + ' · +' + (curS.faithPerMonth || 10) + '香火/月') : '虛位待封') + '</span></div>' +
+              '<div class="muted" style="font-size:11.5px;margin:4px 0 6px;">' + escHtml(sc.desc) + '<br><span style="color:' + sc.color + ';">神通「' + escHtml(sc.miracleName) + '」：</span>' + escHtml(sc.miracleDesc) + '</div>' +
+              '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+                '<button type="button" class="btn ' + (curS ? 'btn-outline' : 'btn-gold') + ' btn-xs" data-confer-deity="' + sc.id + '"' + (!canConf ? " disabled" : "") + '>' +
+                  (!unlockedD ? '須金丹期／二代／族運350解鎖' : ((curS ? '改封神位' : '敕封神位') + '（1200石＋器魂×4）')) +
+                '</button>' +
+                (curS ? ('<button type="button" class="btn btn-gold btn-xs" data-invoke-deity="' + sc.id + '"' + (!canMir ? " disabled" : "") + '>' +
+                  (mirUsedD ? '本半年已請神顯靈' : (faithNow < 120 ? ('香火不足 (' + faithNow + '/120)') : ('焚香請神 · ' + escHtml(sc.miracleName) + ' (120香火)'))) +
+                '</button>') : '') +
+              '</div>' +
+            '</div>';
+          }).join("");
+          return '<div class="stat-card" style="margin-top:12px;border-left:3px solid #F6DF87;">' +
+            '<div class="stat-row"><strong style="color:#F6DF87;">九霄封神榜 · 仙族神位冊封與香火願力（世代傳承）</strong><span class="abode-lv-badge" style="color:#F6DF87;">已封 ' + db.seatedCount + ' / ' + seatList.length + ' · 香火 ' + faithNow + ' (+' + db.monthlyFaith + '/月)</span></div>' +
+            '<div style="font-size:12px;color:#F6DF87;margin-top:4px;">' + (deityBonParts.length ? ('常駐神道光環：' + escHtml(deityBonParts.join(" · "))) : '將飛升仙祖、已逝血脈功臣、化神以上尊長或祖祠英靈敕封上榜，即可月月匯聚香火並降下神道神通！') + '</div>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px;">' +
+              '<span class="muted" style="font-size:12px;">選擇敕封英靈：</span>' +
+              '<select id="sel-deity-cand" class="select-input" style="min-width:230px;">' + candOptsD + '</select>' +
+            '</div>' +
+            seatCards +
+          '</div>';
+        })() +
+        (function () {
+          // v1.24: Ancestral Immortal Star Palace cross-realm aura banner on Clan Hall heritage tab
+          var palH = E.getImmortalPalaceBonuses ? E.getImmortalPalaceBonuses(w) : { totalLv: 0 };
+          if (palH.totalLv <= 0) return "";
+          var pParts = [];
+          if (palH.heirExpPct) pParts.push("全族修煉 +" + palH.heirExpPct + "%");
+          if (palH.heirLvupAdd) pParts.push("全族破境 +" + palH.heirLvupAdd + "%");
+          if (palH.heirLifeAdd) pParts.push("全族壽元 +" + palH.heirLifeAdd + "年");
+          if (palH.heirDeathSub) pParts.push("全族護劫 -" + palH.heirDeathSub + "%");
+          if (palH.heirAtkPct) pParts.push("全族武力 +" + palH.heirAtkPct + "%");
+          return '<div class="stat-card" style="margin-top:12px;border-left:3px solid #D6BCFA;">' +
+            '<div class="stat-row"><strong style="color:#D6BCFA;">先祖太虛星宮 · 跨界常駐垂佑</strong><span class="abode-lv-badge">星宮建設 ' + palH.totalLv + ' / ' + palH.maxLv + '</span></div>' +
+            '<div style="font-size:12px;color:#D6BCFA;margin-top:5px;">上界先祖於太虛星海所建仙府長存不滅，跨界永庇下界歷代子孫：' + escHtml(pParts.join(" · ")) + '</div>' +
+          '</div>';
+        })();
     }
 
     openSheet(sum.clanName + " · 家族傳承殿堂（第 " + sum.generation + " 代）", tabsHtml + bodyHtml, "clan", null);
@@ -2980,7 +3690,17 @@ window.XianApp = window.XianApp || {};
             '<div class="item-card-desc">' + o.desc + "</div></div>";
         }).join("") + "</div>";
     } else if (itemsTab === "equip") {
-      body = '<div class="bulk-qol-bar">' +
+      var curQResBag = w.year * 4 + Math.floor((w.month - 1) / 3);
+      var eqCountBag = (w.protagonist && w.protagonist.equipped) ? w.protagonist.equipped.filter(Boolean).length : 0;
+      var canResBag = w.lastArtifactResonateQuarter !== curQResBag && eqCountBag > 0 && w.money >= 150;
+      body = '<div class="stat-card" style="margin-bottom:10px;border-left:3px solid #B794F4;">' +
+        '<div class="stat-row"><strong style="color:#B794F4;">本命法寶心神溫養共鳴（每季一次 · 150 靈石）</strong><span class="muted">已穿戴法寶：' + eqCountBag + ' / 5 件</span></div>' +
+        '<div class="muted" style="font-size:12px;margin-top:3px;margin-bottom:6px;">以真元反哺隨身法寶：依通靈／器靈／套裝數量獲靈氣 +6%~22%、突破 +3%~7%、道心 +3~6、器魂石 +1~2，順勢癒輕微暗傷，成套或化靈更添族運 +25！</div>' +
+        '<button type="button" class="btn btn-gold btn-sm" data-resonate-artifacts="1"' + (!canResBag ? " disabled" : "") + '>' +
+          (w.lastArtifactResonateQuarter === curQResBag ? '本季已行法寶溫養共鳴，下季再續' : (eqCountBag === 0 ? '尚未穿戴法寶，無法溫養共鳴' : '開啟本命法寶心神溫養共鳴 (150靈石)')) +
+        '</button>' +
+      '</div>' +
+      '<div class="bulk-qol-bar">' +
         '<span class="muted">批次熔解閒置低階法寶為器魂石（當前器魂石：<strong class="accent-pink">' + (w.spiritDust || 0) + '</strong> 顆）</span>' +
         '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
           '<button type="button" class="btn btn-outline btn-sm" data-bulk-salvage="3">一鍵熔解黃階以下</button>' +
@@ -3084,7 +3804,25 @@ window.XianApp = window.XianApp || {};
           '<button type="button" class="btn btn-outline btn-xs" data-barter="herbs_to_dust"' + (!barterReadyM ? " disabled" : "") + '>任意 3 靈草 → 器魂石 ×2</button>' +
           '<button type="button" class="btn btn-outline btn-xs" data-barter="ores_to_key"' + (!barterReadyM ? " disabled" : "") + '>任意 4 靈材 → 上古秘鑰 ×1 ＋ 200 靈石</button>' +
           '<button type="button" class="btn btn-gold btn-xs" data-barter="dans_to_highdan"' + (!barterReadyM ? " disabled" : "") + '>任意 2 中低階丹 → 高階破境丹 ×1</button>' +
-        "</div></div>";
+        "</div></div>" +
+        (function () {
+          var curQSt = w.year * 4 + Math.floor((w.month - 1) / 3);
+          var usedSt = (w.originStoneQuarter === curQSt) ? (w.originStoneCountThisQ || 0) : 0;
+          var leftSt = Math.max(0, 3 - usedSt);
+          var isImmSt = !!(w.inImmortalRealm || (w.protagonist && w.protagonist.fly));
+          return '<div class="stat-card" style="margin-bottom:12px;border-left:3px solid #F6E05E;">' +
+            '<div class="stat-row" style="flex-wrap:wrap;gap:6px;"><strong style="color:#F6E05E;">九州神源賭石坊 · 觀氣切石（本季剩餘 ' + leftSt + ' / 3 枚）</strong><span class="muted">《天眼秘技》／星機閣出身／神識預警／高道心可顯著提升漲石率</span></div>' +
+            '<div class="item-grid" style="margin-top:8px;">' + (app.ORIGIN_STONES || []).map(function (os) {
+              var lvOkO = (w.protagonist && (w.protagonist.levelL || 0) >= os.minRealm);
+              var canCutO = !isImmSt && leftSt > 0 && lvOkO && w.money >= os.costMoney;
+              return '<div class="item-card" style="border-left:3px solid ' + os.color + ';">' +
+                '<div class="item-card-top"><strong style="color:' + os.color + ';">' + escHtml(os.name) + '</strong><span class="accent-gold">' + os.costMoney + ' 靈石</span></div>' +
+                '<div class="item-card-desc">' + escHtml(os.desc) + '</div>' +
+                '<div class="item-card-actions"><button type="button" class="btn btn-gold btn-xs" data-cut-stone="' + os.id + '"' + (!canCutO ? " disabled" : "") + '>' +
+                  (leftSt <= 0 ? '本季已切盡' : (!lvOkO ? ('需' + app.REALMS[os.minRealm].name) : '運氣切石開源')) +
+                '</button></div></div>';
+            }).join("") + '</div></div>';
+        })();
       body = mktBannerHtml + '<div class="stat-card" style="margin-bottom:12px;">' +
           '<div class="stat-row"><strong class="accent-gold">本月九州行市 · ' + escHtml(tObj.name) + '</strong>' +
             '<span>持有靈石 <strong class="accent-gold">' + app.formatNum(w.money) + "</strong></span></div>" +
@@ -4578,7 +5316,7 @@ window.XianApp = window.XianApp || {};
     var w = E.world;
     var protag = w.protagonist;
     if (!w.sectTasks || w.sectTasks.length === 0) E.refreshMonthlySectTasks(false);
-    var sectName = protag.fami === 9 ? "九州江湖" : ((app.SECTS[protag.fami] && app.SECTS[protag.fami].name) || "本宗");
+    var sectName = protag.fami === 100 ? (w.customSectName || "本宗") : (protag.fami === 9 ? "九州江湖" : ((app.SECTS[protag.fami] && app.SECTS[protag.fami].name) || "本宗"));
     var modalTitleST = protag.fami === 9 ? "散修 · 九州江湖委託榜" : (sectName + " · 宗門堂殿與職階總署");
     var rankTitle = E.getSectJobText(protag);
     var curRank = E.getSectRank ? E.getSectRank(protag) : 0;
@@ -5133,10 +5871,211 @@ window.XianApp = window.XianApp || {};
               '<button type="button" id="btn-detox-spring" class="btn btn-gold btn-sm"' + (!canSpr ? " disabled" : "") + '>' + (curToxA <= 0 ? "經脈無毒無需洗髓" : (w.lastDetoxQuarter === curQA ? "本季靈泉已洗髓" : "洞府靈泉洗髓排毒 (-35毒 / 120石)")) + '</button>' +
               '<button type="button" id="btn-detox-yaowang" class="btn btn-pink btn-sm"' + (!canYw ? " disabled" : "") + '>' + (curToxA <= 0 ? "經脈無毒" : "藥王清毒秘法 (-60毒＋修為6% / 1陽氣)") + '</button>' +
             '</div></div>' +
+            (function () {
+              var pBody = w.protagonist;
+              var curC = pBody && pBody.constitution ? (app.CONSTITUTIONS && app.CONSTITUTIONS[pBody.constitution]) : null;
+              var cInfo = E.getConstitutionTierBonuses ? E.getConstitutionTierBonuses(pBody) : { tier: 0, label: "凡胎未覺" };
+              var yearUsedB = w.lastBodyTemperYear === w.year;
+              if (!curC) {
+                var canAwkBody = !yearUsedB && (pBody.levelL || 0) >= 2 && w.money >= 1200 && (w.spiritDust || 0) >= 3 && (w.dans[10] || 0) >= 1 && (w.yang || 0) >= 1;
+                var optsHtml = Object.keys(app.CONSTITUTIONS || {}).map(function (cid) {
+                  var co = app.CONSTITUTIONS[cid];
+                  return '<option value="' + cid + '">' + escHtml(co.name) + '（' + escHtml(co.desc.slice(0, 26)) + '…）</option>';
+                }).join("");
+                return '<div class="profile-section" style="margin-top:12px;">' +
+                  '<h4>九轉仙肌淬體 · 後天道體覺醒（當前：凡胎未覺 · 需金丹期以上）</h4>' +
+                  '<div class="muted" style="font-size:12px;margin-top:3px;margin-bottom:6px;">耗 1200 靈石＋器魂石 ×3＋洗髓丹 ×1＋陽氣 ×1，逆天伐骨覺醒自選後天道體並直達「小成道體」（武力 +8%、修煉 +8%、突破 +3%、壽元 +25 年），且可血脈遺傳予子嗣！</div>' +
+                  '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">' +
+                    '<select id="sel-temper-constitution" class="select-input" style="min-width:210px;">' + optsHtml + '</select>' +
+                    '<button type="button" id="btn-temper-constitution" class="btn btn-gold btn-sm"' + (!canAwkBody ? " disabled" : "") + '>' + (yearUsedB ? '今年已完成淬體，明年再續' : '逆天伐骨覺醒道體') + '</button>' +
+                  '</div></div>';
+              }
+              var curT = cInfo.tier || 0;
+              var nextT = curT + 1;
+              var needRealmT = nextT === 1 ? 2 : 4;
+              var needGoldT = nextT === 1 ? 1000 : 2600;
+              var needDustT = nextT === 1 ? 3 : 6;
+              var needYangT = nextT === 1 ? 1 : 2;
+              var canUpBody = curT < 2 && !yearUsedB && (pBody.levelL || 0) >= needRealmT && w.money >= needGoldT && (w.spiritDust || 0) >= needDustT && (w.yang || 0) >= needYangT;
+              var activeDesc = curT === 2 ? '武力 +18% · 修煉 +16% · 突破 +6% · 壽元 +60 年 · 渡劫致死 -4% · 後代遺傳率 +12%' : (curT === 1 ? '武力 +8% · 修煉 +8% · 突破 +3% · 壽元 +25 年' : '尚未施行後天淬體，可先晉升「小成道體」');
+              return '<div class="profile-section" style="margin-top:12px;">' +
+                '<h4>九轉仙肌淬體 · <span style="color:' + curC.color + ';">' + escHtml(curC.name) + '</span>（' + escHtml(cInfo.label) + ' · Lv.' + curT + '/2）</h4>' +
+                '<div class="muted" style="font-size:12px;margin-top:3px;margin-bottom:6px;">當前道體光環：' + activeDesc + '</div>' +
+                (curT < 2
+                  ? '<button type="button" id="btn-temper-constitution" class="btn btn-gold btn-sm"' + (!canUpBody ? " disabled" : "") + '>' +
+                      (yearUsedB ? '今年已完成淬體，明年再續' : ('淬煉晉升「' + (nextT === 1 ? '小成道體' : '大成仙體') + '」（需' + app.REALMS[needRealmT].name + ' · ' + needGoldT + '石＋器魂×' + needDustT + '＋陽氣×' + needYangT + '）')) +
+                    '</button>'
+                  : '<span class="mini-pill" style="color:var(--gold-bright);">萬古大成仙體 · 圓滿極境</span>') +
+              '</div>';
+            })() +
+            (function () {
+              var pDh = w.protagonist;
+              var dhB = E.getDharmaAvatarBonuses ? E.getDharmaAvatarBonuses(pDh) : { lv: 0, name: "", title: "", color: "#90CDF4" };
+              var dhList = app.DHARMA_AVATARS || [];
+              if (dhB.lv <= 0) {
+                var canDh1 = (pDh.levelL || 0) >= 3 && w.money >= 1600 && (w.spiritDust || 0) >= 4 && (w.yang || 0) >= 2;
+                var dhOpts = dhList.map(function (a) {
+                  return '<option value="' + a.id + '">' + escHtml(a.name) + '（' + escHtml(a.desc.slice(0, 26)) + '…）</option>';
+                }).join("");
+                return '<div class="profile-section" style="margin-top:12px;border-left:3px solid #90CDF4;padding-left:10px;">' +
+                  '<h4 style="color:#90CDF4;">元嬰法相祭壇 · 凝聚天地法相（當前：尚未凝相 · 需元嬰期以上）</h4>' +
+                  '<div class="muted" style="font-size:12px;margin-top:3px;margin-bottom:6px;">耗 1600 靈石＋器魂石 ×4＋陽氣 ×2，自選一尊元嬰法相顯化虛空（Lv.1→Lv.3 隨元嬰／化神／合體進階），常駐強化屬性並於三回合策略鬥法「秘技絕招」觸發法相顯威爆發！</div>' +
+                  '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">' +
+                    '<select id="sel-dharma-avatar" class="select-input" style="min-width:210px;">' + dhOpts + '</select>' +
+                    '<button type="button" id="btn-condense-dharma" class="btn btn-gold btn-sm"' + (!canDh1 ? " disabled" : "") + '>' + ((pDh.levelL || 0) < 3 ? '須達元嬰期以上方可凝相' : '閉關凝聚本命元嬰法相 Lv.1') + '</button>' +
+                  '</div></div>';
+              }
+              var dhParts2 = [];
+              if (dhB.atkPct) dhParts2.push("武力 +" + dhB.atkPct + "%");
+              if (dhB.expPct) dhParts2.push("修煉 +" + dhB.expPct + "%");
+              if (dhB.lvupAdd) dhParts2.push("破境 +" + dhB.lvupAdd + "%");
+              if (dhB.deathSub) dhParts2.push("渡劫護道 -" + dhB.deathSub + "%");
+              if (dhB.lifespanAdd) dhParts2.push("壽元 +" + dhB.lifespanAdd + "年");
+              if (dhB.dualPct) dhParts2.push("雙修 +" + dhB.dualPct + "%");
+              if (dhB.heirExpPct) dhParts2.push("族裔修煉 +" + dhB.heirExpPct + "%");
+              if (dhB.duelBurst) dhParts2.push("鬥法絕招 +" + Math.round(dhB.duelBurst * 100) + "%");
+              var nextDhLv = dhB.lv + 1;
+              var reqDh = nextDhLv === 2 ? { r: 5, m: 3600, d: 7, y: 3 } : { r: 7, m: 6800, d: 12, y: 5 };
+              var canUpDh = dhB.lv < 3 && (pDh.levelL || 0) >= reqDh.r && w.money >= reqDh.m && (w.spiritDust || 0) >= reqDh.d && (w.yang || 0) >= reqDh.y;
+              return '<div class="profile-section" style="margin-top:12px;border-left:3px solid ' + dhB.color + ';padding-left:10px;">' +
+                '<h4 style="color:' + dhB.color + ';">元嬰法相祭壇 · ' + escHtml(dhB.name) + '（' + escHtml(dhB.title) + ' · Lv.' + dhB.lv + '/3）</h4>' +
+                '<div class="muted" style="font-size:12px;margin-top:3px;margin-bottom:6px;">當前法相威能：' + escHtml(dhParts2.join(" · ")) + '</div>' +
+                (dhB.lv < 3
+                  ? '<button type="button" id="btn-condense-dharma" class="btn btn-gold btn-sm"' + (!canUpDh ? " disabled" : "") + '>' +
+                      '淬煉進階法相 Lv.' + nextDhLv + '（需' + escHtml(app.REALMS[reqDh.r].name) + '期 · ' + reqDh.m + '石＋器魂×' + reqDh.d + '＋陽氣×' + reqDh.y + '）' +
+                    '</button>'
+                  : '<span class="mini-pill" style="color:var(--gold-bright);">不朽天相 · 法天象地圓滿極境</span>') +
+              '</div>';
+            })() +
             '<div class="profile-section" style="margin-top:12px;">' +
               '<h4>靈藥仙田 · 自主栽種珍稀靈種與催熟（當前仙田 Lv.' + gLv + '）</h4>' +
               gardenSeedHtml +
-            '</div>';
+            '</div>' +
+            (function () {
+              // v1.22: Hereditary Clan Sacred Spirit Tree panel (Abode facility tab)
+              var pTr = w.protagonist;
+              var trB = E.getSpiritTreeBonuses ? E.getSpiritTreeBonuses(w) : { lv: 0, id: "", name: "尚未栽植", title: "", color: "#68D391" };
+              var trees = app.CLAN_SPIRIT_TREES || [];
+              var totalHerbsTr = (w.herbs || []).reduce(function (a, b) { return a + (b || 0); }, 0);
+              var isImmTr = !!(w.inImmortalRealm || (pTr && pTr.fly));
+              if (trB.lv <= 0) {
+                var canPlant1 = !w.gameEnded && !isImmTr && (pTr.levelL || 0) >= 1 && w.money >= 600 && (w.spiritDust || 0) >= 1 && totalHerbsTr >= 2;
+                var trOpts = trees.map(function (t) {
+                  return '<option value="' + t.id + '">' + escHtml(t.name) + '（' + escHtml(t.desc.slice(0, 26)) + '…）</option>';
+                }).join("");
+                var trBriefs = trees.map(function (t) {
+                  return '<div style="font-size:11.5px;margin-top:3px;"><strong style="color:' + t.color + ';">' + escHtml(t.name) + '：</strong><span class="muted">' + escHtml(t.desc) + '</span></div>';
+                }).join("");
+                return '<div class="profile-section" style="margin-top:12px;border-left:3px solid #68D391;padding-left:10px;">' +
+                  '<h4 style="color:#68D391;">本命靈植 · 鎮族神木栽養（世代傳承 · 尚未栽植）</h4>' +
+                  '<div class="muted" style="font-size:12px;margin-top:3px;">擇定一株太古神木栽於家族主峰靈泉，隨世代澆灌進階（Lv.1→Lv.4），永久惠及歷代家主與全族血脈，每年更可摘採仙果靈葉！</div>' +
+                  trBriefs +
+                  '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px;">' +
+                    '<select id="sel-clan-spirit-tree" class="select-input" style="min-width:210px;">' + trOpts + '</select>' +
+                    '<button type="button" id="btn-spirit-tree-nurture" class="btn btn-gold btn-sm"' + (!canPlant1 ? " disabled" : "") + '>' +
+                      (isImmTr ? '已飛升仙域（交由後輩栽養）' : ((pTr.levelL || 0) < 1 ? '須達築基期以上方可移栽神木' : '移栽鎮族神木 Lv.1（600石＋靈草×2＋器魂×1）')) +
+                    '</button>' +
+                  '</div></div>';
+              }
+              var trBonParts = [];
+              if (trB.expPct) trBonParts.push("全族修煉 +" + trB.expPct + "%");
+              if (trB.lvupAdd) trBonParts.push("全族破境 +" + trB.lvupAdd + "%");
+              if (trB.atkPct) trBonParts.push("全族武力 +" + trB.atkPct + "%");
+              if (trB.deathSub) trBonParts.push("全族護劫 -" + trB.deathSub + "%");
+              if (trB.lifespanAdd) trBonParts.push("全族壽元 +" + trB.lifespanAdd + "年");
+              if (trB.dualPct) trBonParts.push("雙修效率 +" + trB.dualPct + "%");
+              if (trB.twinAdd) trBonParts.push("雙胞胎率 +" + Math.round(trB.twinAdd * 100) + "%");
+              var harvestedThisYr = !!(w.clanSpiritTree && w.clanSpiritTree.lastHarvestYear === w.year);
+              var canHarv = !w.gameEnded && !isImmTr && !harvestedThisYr;
+              var nextTrLv = trB.lv + 1;
+              var reqTrMap = { 2: { r: 2, m: 1400, d: 3, y: 1 }, 3: { r: 4, m: 3200, d: 6, y: 2 }, 4: { r: 6, m: 6500, d: 10, y: 3 } };
+              var reqTr = reqTrMap[nextTrLv] || null;
+              var canUpTr = !!(reqTr && !w.gameEnded && !isImmTr && (pTr.levelL || 0) >= reqTr.r && w.money >= reqTr.m && (w.spiritDust || 0) >= reqTr.d && (w.yang || 0) >= reqTr.y);
+              return '<div class="profile-section" style="margin-top:12px;border-left:3px solid ' + trB.color + ';padding-left:10px;">' +
+                '<h4 style="color:' + trB.color + ';">本命靈植 · ' + escHtml(trB.name) + '（' + escHtml(trB.title) + ' · Lv.' + trB.lv + '/4 · 世代垂蔭）</h4>' +
+                '<div class="muted" style="font-size:12px;margin-top:3px;margin-bottom:8px;">常駐全族光環：' + escHtml(trBonParts.join(" · ")) + '</div>' +
+                '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">' +
+                  '<button type="button" id="btn-spirit-tree-harvest" class="btn btn-outline btn-sm"' + (!canHarv ? " disabled" : "") + '>' +
+                    (isImmTr ? '已飛升仙域（年穫歸族人）' : (harvestedThisYr ? '今年仙果靈葉已摘採（明年再採）' : '摘採本年仙果靈葉（每年一次）')) +
+                  '</button>' +
+                  (reqTr
+                    ? '<button type="button" id="btn-spirit-tree-nurture" class="btn btn-gold btn-sm"' + (!canUpTr ? " disabled" : "") + '>' +
+                        (isImmTr ? '已飛升仙域' : ((pTr.levelL || 0) < reqTr.r ? ('進階 Lv.' + nextTrLv + ' 須達' + escHtml(app.REALMS[reqTr.r].name) + '期') : ('澆灌進階 Lv.' + nextTrLv + '（' + reqTr.m + '石＋器魂×' + reqTr.d + '＋陽氣×' + reqTr.y + '）'))) +
+                      '</button>'
+                    : '<span class="mini-pill" style="color:var(--gold-bright);">四階太古神木 · 萬古長青極境</span>') +
+                '</div></div>';
+            })() +
+            (function () {
+              // v1.23: Hereditary Seven-Star Big Dipper Observatory Array panel (Abode facility tab)
+              var pSt = w.protagonist;
+              var stB = E.getClanStarArrayBonuses ? E.getClanStarArrayBonuses(w) : { litIds: [], litCount: 0, complete: false, nextStar: null };
+              var stars = app.CLAN_STAR_ARRAY || [];
+              var isImmSt = !!(w.inImmortalRealm || (pSt && pSt.fly));
+              var gazedThisYr = w.lastStarGazeYear === w.year;
+              var canGaze = !w.gameEnded && !isImmSt && stB.litCount > 0 && !gazedThisYr;
+              var stAuraParts = [];
+              if (stB.atkPct) stAuraParts.push("全族武力 +" + stB.atkPct + "%");
+              if (stB.expPct) stAuraParts.push("全族修煉 +" + stB.expPct + "%");
+              if (stB.lvupAdd) stAuraParts.push("全族破境 +" + stB.lvupAdd + "%");
+              if (stB.deathSub) stAuraParts.push("全族護劫 -" + stB.deathSub + "%");
+              if (stB.lifespanAdd) stAuraParts.push("全族壽元 +" + stB.lifespanAdd + "年");
+              if (stB.dualPct) stAuraParts.push("雙修 +" + stB.dualPct + "%");
+              var starChips = stars.map(function (s) {
+                var isLit = stB.litIds.indexOf(s.id) !== -1;
+                return '<span class="mini-pill" style="border:1px solid ' + (isLit ? s.color : 'rgba(255,255,255,0.12)') + ';color:' + (isLit ? s.color : 'var(--text-muted)') + ';opacity:' + (isLit ? '1' : '0.62') + ';" title="' + escHtml(s.name) + '（' + escHtml(s.desc) + '）">' + (isLit ? '亮 · ' : '暗 · ') + escHtml(s.name.split(" · ")[0]) + '</span>';
+              }).join("");
+              var nxtS = stB.nextStar;
+              var canLightNxt = !!(nxtS && !w.gameEnded && !isImmSt && (pSt.levelL || 0) >= (nxtS.minRealm || 0) && w.money >= nxtS.money && (w.spiritDust || 0) >= nxtS.dust && (w.yang || 0) >= (nxtS.yang || 0));
+              var lightBtnHtml = nxtS
+                ? ('<button type="button" id="btn-light-next-star" class="btn btn-gold btn-sm"' + (!canLightNxt ? " disabled" : "") + '>' +
+                    (isImmSt ? '已飛升仙域（交後輩續燈）' : ((pSt.levelL || 0) < (nxtS.minRealm || 0) ? ('點亮「' + escHtml(nxtS.name.split(" · ")[0]) + '」須達' + escHtml(app.REALMS[nxtS.minRealm].name) + '期') : ('點亮「' + escHtml(nxtS.name) + '」（' + nxtS.money + '石＋器魂×' + nxtS.dust + (nxtS.yang ? ('＋陽氣×' + nxtS.yang) : '') + '）'))) +
+                  '</button>')
+                : '<span class="mini-pill" style="color:var(--gold-bright);">北斗七星連珠 · 周天星輝大圓滿</span>';
+              return '<div class="profile-section" style="margin-top:12px;border-left:3px solid #FBD38D;padding-left:10px;">' +
+                '<h4 style="color:#FBD38D;">周天命星閣 · 仙族北斗七星點燈陣（已點亮 ' + stB.litCount + '/7 · 世代長明）</h4>' +
+                '<div class="muted" style="font-size:12px;margin-top:3px;margin-bottom:6px;">' +
+                  (stAuraParts.length ? ('常駐全族星輝：' + escHtml(stAuraParts.join(" · "))) : '依序點亮天樞至搖光七星命燈，世代永照全族血脈，七星連珠更啟周天共鳴！') +
+                '</div>' +
+                '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;">' + starChips + '</div>' +
+                '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">' +
+                  lightBtnHtml +
+                  (stB.litCount > 0
+                    ? '<button type="button" id="btn-star-array-gaze" class="btn btn-outline btn-sm"' + (!canGaze ? " disabled" : "") + '>' +
+                        (isImmSt ? '已飛升仙域' : (gazedThisYr ? '今年已觀星引輝（明年再觀）' : '登台觀星引輝賜福（每年一次）')) +
+                      '</button>'
+                    : '') +
+                '</div></div>';
+            })() +
+            (function () {
+              // v1.27: Hereditary Abode Specialized Wing Pavilions panel (Abode facility tab · max 2 of 4)
+              var wB = E.getAbodeWingBonuses ? E.getAbodeWingBonuses(w) : { count: 0, levels: {} };
+              var wList = app.ABODE_WING_PAVILIONS || [];
+              var isImmW = !!(w.inImmortalRealm || (w.protagonist && w.protagonist.fly));
+              var wingCards = wList.map(function (wg) {
+                var lv = (wB.levels && wB.levels[wg.id]) || 0;
+                var curS = lv > 0 ? wg.levels[lv - 1] : null;
+                var nxtS = lv < 3 ? wg.levels[lv] : null;
+                var slotFull = lv === 0 && wB.count >= 2;
+                var canUpW = !!(nxtS && !slotFull && !w.gameEnded && !isImmW && w.money >= nxtS.money && (w.spiritDust || 0) >= nxtS.dust);
+                var canResetW = lv > 0 && !w.gameEnded && !isImmW;
+                return '<div class="abode-card" style="padding:8px 10px;border-left:3px solid ' + wg.color + ';">' +
+                  '<div><div class="stat-row"><strong style="color:' + wg.color + ';">' + escHtml(wg.name) + '</strong><span class="mini-pill">' + (curS ? (escHtml(curS.title) + ' Lv.' + lv + '/3') : (slotFull ? '偏殿名額已滿' : '未營建')) + '</span></div>' +
+                  '<div class="muted" style="font-size:11.5px;margin-top:4px;line-height:1.45;">' + escHtml(wg.desc) + '</div></div>' +
+                  '<div class="item-card-actions" style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;">' +
+                    (nxtS
+                      ? '<button type="button" class="btn ' + (canUpW ? 'btn-gold' : 'btn-outline') + ' btn-xs" data-abode-wing-up="' + wg.id + '"' + (!canUpW ? " disabled" : "") + '>' +
+                          (isImmW ? '已飛升仙域' : (slotFull ? '名額已滿 (2/2)' : ((lv === 0 ? '擇建 Lv.1' : ('擴建 Lv.' + (lv + 1))) + '（' + nxtS.money + '石＋器魂×' + nxtS.dust + '）'))) +
+                        '</button>'
+                      : '<span class="mini-pill" style="color:var(--gold-bright);">三階極境</span>') +
+                    (canResetW ? '<button type="button" class="btn btn-ghost btn-xs" data-abode-wing-reset="' + wg.id + '">拆改換系(退半石)</button>' : '') +
+                  '</div></div>';
+              }).join("");
+              return '<div class="profile-section" style="margin-top:12px;border-left:3px solid #90CDF4;padding-left:10px;">' +
+                '<h4 style="color:#90CDF4;">洞府專精偏殿 · 雙脈定制仙府（已擇建 ' + wB.count + ' / 2 座 · 世代傳承）</h4>' +
+                '<div class="muted" style="font-size:12px;margin-top:3px;margin-bottom:8px;">自四大流派偏殿中任擇 2 座營建升級，定調家族專屬路線（劍道、丹器、紅塵或長生），日後亦可隨時拆改換系！</div>' +
+                '<div class="abode-grid">' + wingCards + '</div>' +
+              '</div>';
+            })();
         })() +
         (function () {
           var arrSt = w.abodeArrays || { unlocked: [], active: [] };
@@ -5391,7 +6330,45 @@ window.XianApp = window.XianApp || {};
                 : '<button type="button" class="btn btn-pink btn-sm" data-craft-elixir="' + el.id + ':1"' + (!okE ? " disabled" : "") + '>煉製 1 份</button>' +
                   '<button type="button" class="btn btn-outline btn-sm" data-craft-elixir="' + el.id + ':3"' + (!okE ? " disabled" : "") + '>連煉 3 份</button>') +
             "</div></div>";
-        }).join("") + "</div></div>";
+        }).join("") + "</div></div>" +
+        (function () {
+          var winesBag = w.wines || {};
+          var curMW = w.year * 12 + w.month;
+          var drankThisM = w.lastWineDrinkMonth === curMW;
+          var giftTargetsW = E.getAllPersons().filter(function (x) {
+            return x && !x.isProtagonist && x.live && x.known && (x.age || 0) >= 16 &&
+              (Boolean(x.fly) === Boolean(w.inImmortalRealm)) && !x.isCauldron && !E.isNpcAbducted(x) &&
+              (!x.enemyIds || x.enemyIds.indexOf(0) === -1) && (!w.protagonist.enemyIds || w.protagonist.enemyIds.indexOf(x.id) === -1);
+          }).sort(function (a, b) { return (b.love || 0) - (a.love || 0); });
+          var ownedWineIds = (app.IMMORTAL_WINES || []).filter(function (wn) { return (winesBag[wn.id] || 0) > 0; });
+          var giftBarW = (ownedWineIds.length > 0 && giftTargetsW.length > 0)
+            ? '<div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--border-subtle);display:flex;gap:6px;flex-wrap:wrap;align-items:center;">' +
+                '<span class="muted" style="font-size:12px;">月下對酌贈酒：</span>' +
+                '<select id="sel-gift-wine-id" class="select-input">' +
+                  ownedWineIds.map(function (wn) { return '<option value="' + wn.id + '">' + escHtml(wn.name) + '（持 ' + (winesBag[wn.id] || 0) + '）</option>'; }).join("") +
+                '</select>' +
+                '<select id="sel-gift-wine-npc" class="select-input" style="min-width:160px;">' +
+                  giftTargetsW.slice(0, 30).map(function (gt) { return '<option value="' + gt.id + '">' + escHtml(gt.name) + '（好感 ' + Math.floor(gt.love || 0) + '）</option>'; }).join("") +
+                '</select>' +
+                '<button type="button" id="btn-gift-wine" class="btn btn-pink btn-sm">舉杯對酌贈仙釀</button>' +
+              '</div>'
+            : '';
+          return '<div class="profile-section" style="margin-top:16px;"><h4 style="color:#F6AD55;">洞府仙釀酒窖（零丹毒修仙靈酒 · 每月可獨酌 1 壇，對酌贈友無冷卻）</h4>' +
+            '<div class="item-grid">' + (app.IMMORTAL_WINES || []).map(function (wn) {
+              var holdW = winesBag[wn.id] || 0;
+              var herbHaveW = w.herbs[wn.herbId] || 0;
+              var realmOkW = (w.protagonist.levelL || 0) >= wn.minRealm;
+              var canBrewW = realmOkW && herbHaveW >= wn.herbQty && w.money >= wn.costMoney;
+              return '<div class="item-card" style="border-left:3px solid ' + wn.color + ';">' +
+                '<div class="item-card-top"><strong style="color:' + wn.color + ';">' + escHtml(wn.name) + '</strong><span class="muted">窖藏 ' + holdW + ' 壇</span></div>' +
+                '<div class="item-card-desc">' + escHtml(wn.desc) + '</div>' +
+                '<div style="font-size:11.5px;">材料：<span style="color:' + (herbHaveW >= wn.herbQty ? "#68d391" : "#fc8181") + ';">' + app.HERBS[wn.herbId].name + ' ' + herbHaveW + '/' + wn.herbQty + '</span> + <span style="color:' + (w.money >= wn.costMoney ? "#f6df87" : "#fc8181") + ';">' + wn.costMoney + '靈石</span>' + (wn.minRealm > 0 ? (' · 需' + app.REALMS[wn.minRealm].name) : '') + '</div>' +
+                '<div class="item-card-actions">' +
+                  '<button type="button" class="btn btn-gold btn-sm" data-brew-wine="' + wn.id + '"' + (!canBrewW ? " disabled" : "") + '>開壇釀製</button>' +
+                  '<button type="button" class="btn btn-outline btn-sm" data-drink-wine="' + wn.id + '"' + ((holdW <= 0 || drankThisM) ? " disabled" : "") + '>' + (drankThisM ? '本月已品飲' : '獨酌品飲') + '</button>' +
+                '</div></div>';
+            }).join("") + '</div>' + giftBarW + '</div>';
+        })();
     } else if (abodeTab === "forge") {
       var dustHave = w.spiritDust || 0;
       var protagF = w.protagonist;
@@ -5446,7 +6423,10 @@ window.XianApp = window.XianApp || {};
           : '<div class="muted">儲物戒中暫無閒置法寶可供熔煉。</div>');
 
       var resF = E.getEquipResonance ? E.getEquipResonance(protagF) : null;
-      var resCardHtml = resF
+      var curQResF = w.year * 4 + Math.floor((w.month - 1) / 3);
+      var eqCountF = (protagF && protagF.equipped) ? protagF.equipped.filter(Boolean).length : 0;
+      var canResF = w.lastArtifactResonateQuarter !== curQResF && eqCountF > 0 && w.money >= 150;
+      var resCardHtml = (resF
         ? ('<div class="stat-card" style="margin-bottom:10px;">' +
             '<div class="stat-row"><strong class="' + (resF.tier > 0 ? "accent-gold" : "") + '">裝備品階套裝共鳴 · ' + escHtml(resF.name) + '</strong>' +
               '<span class="abode-lv-badge">Tier ' + resF.tier + ' / 4</span></div>' +
@@ -5455,7 +6435,14 @@ window.XianApp = window.XianApp || {};
                 ? ("當前加成：武力 +" + resF.atkPct + "% · 修煉 +" + resF.expPct + "% · 突破 +" + resF.lvupAdd + "%" + (resF.dualPct ? (" · 雙修 +" + resF.dualPct + "%") : "") + " ｜ " + escHtml(resF.nextHint))
                 : escHtml(resF.nextHint)) +
             "</div></div>")
-        : "";
+        : "") +
+        '<div class="stat-card" style="margin-bottom:10px;border-left:3px solid #B794F4;">' +
+          '<div class="stat-row"><strong style="color:#B794F4;">本命法寶心神溫養共鳴（每季一次 · 150 靈石）</strong><span class="muted">已穿戴：' + eqCountF + ' / 5 件</span></div>' +
+          '<div class="muted" style="font-size:12px;margin-top:4px;margin-bottom:6px;">以丹田真元溫養隨身法寶引動人器共鳴：依通靈／器靈／套裝數量反哺靈氣 +6%~22%、突破 +3%~7%、道心 +3~6、器魂石 +1~2，並撫平輕微暗傷！</div>' +
+          '<button type="button" class="btn btn-gold btn-sm" data-resonate-artifacts="1"' + (!canResF ? " disabled" : "") + '>' +
+            (w.lastArtifactResonateQuarter === curQResF ? '本季已完成法寶心神溫養，下季再續' : (eqCountF === 0 ? '尚未穿戴法寶' : '溫養隨身法寶引動共鳴 (150靈石)')) +
+          '</button>' +
+        '</div>';
 
       var setBF = E.getEquipSetBonuses ? E.getEquipSetBonuses(protagF) : { activeSets: [] };
       var setCardHtml = '<div class="stat-card" style="margin-bottom:10px;border-left:3px solid #90CDF4;">' +
@@ -5562,6 +6549,64 @@ window.XianApp = window.XianApp || {};
                   '<button type="button" class="btn btn-outline btn-sm" data-craft-talisman="' + tf.id + ':3"' + (!can3 ? " disabled" : "") + '>連繪 3 張</button>' +
                 "</div></div>";
             }).join("") + "</div></div>";
+        })() +
+        (function () {
+          // v1.28: Hereditary Tribulation Substitute Dolls Crafting Bench (先天替劫替身工坊)
+          var dInv = (w.substituteDolls && typeof w.substituteDolls === "object") ? w.substituteDolls : {};
+          var isImmD = !!(w.inImmortalRealm || protagF.fly);
+          return '<div class="profile-section"><h4>先天替劫替身工坊（渡劫致死自動保命 · 可賜予血脈子嗣 · 世代庫存）</h4>' +
+            '<div class="item-grid">' + (app.SUBSTITUTE_DOLLS || []).map(function (dl) {
+              var holdD = Math.max(0, Math.floor(dInv[dl.id] || 0));
+              var realmOkD = (protagF.levelL || 0) >= (dl.minRealm || 1);
+              var canCraftD = !w.gameEnded && !isImmD && holdD < 3 && realmOkD && w.money >= dl.money && dustHave >= dl.dust;
+              return '<div class="item-card" style="border-left:3px solid ' + dl.color + ';">' +
+                '<div class="item-card-top"><strong style="color:' + dl.color + ';">' + escHtml(dl.name) + '</strong><span class="abode-lv-badge">庫存 ' + holdD + ' / 3</span></div>' +
+                '<div class="item-card-desc">' + escHtml(dl.desc) + '</div>' +
+                '<div style="font-size:11.5px;" class="muted">門檻：' + escHtml(app.REALMS[dl.minRealm].name) + '期 ｜ 耗材：' + dl.money + '靈石 + 器魂石×' + dl.dust + '</div>' +
+                '<div class="item-card-actions">' +
+                  '<button type="button" class="btn ' + (canCraftD ? 'btn-gold' : 'btn-outline') + ' btn-sm" data-craft-doll="' + dl.id + '"' + (!canCraftD ? " disabled" : "") + '>' +
+                    (isImmD ? '已飛升仙域' : (holdD >= 3 ? '庫存已滿 (3/3)' : (!realmOkD ? ('須' + escHtml(app.REALMS[dl.minRealm].name) + '期') : '煉製 1 具'))) +
+                  '</button>' +
+                '</div></div>';
+            }).join("") + '</div></div>';
+        })() +
+        (function () {
+          var pBon = E.getPuppetBonuses ? E.getPuppetBonuses(w) : { count: 0, totalLevels: 0, atkPct: 0, expPct: 0, deathSub: 0, patrolGold: 0 };
+          var pInv = (w.puppets && typeof w.puppets === "object") ? w.puppets : {};
+          var curQPup = w.year * 4 + Math.floor((w.month - 1) / 3);
+          var canPatrolP = !w.inImmortalRealm && !protagF.fly && pBon.count > 0 && w.lastPuppetPatrolQuarter !== curQPup;
+          var forgeLvP = (w.abode && w.abode.forgeFurnaceLv) || 1;
+          var bpCards = (app.PUPPET_BLUEPRINTS || []).map(function (bp) {
+            var curLv = Math.max(0, Math.min(3, pInv[bp.id] || 0));
+            var isMax = curLv >= 3;
+            var costM = Math.round(bp.costMoney * (curLv === 0 ? 1 : (curLv === 1 ? 1.35 : 1.8)));
+            var costD = Math.round(bp.costDust * (curLv === 0 ? 1 : (curLv === 1 ? 1.3 : 1.6)));
+            var oreHave = (w.ores && w.ores[bp.oreId]) || 0;
+            var oreNm = (app.ORES && app.ORES[bp.oreId] && app.ORES[bp.oreId].name) || "靈礦";
+            var reqOk = (protagF.levelL || 0) >= bp.minRealm && forgeLvP >= bp.minForgeLv;
+            var resOk = w.money >= costM && oreHave >= bp.oreQty && dustHave >= costD;
+            var canCraftP = !isMax && !w.inImmortalRealm && !protagF.fly && reqOk && resOk;
+            return '<div class="item-card" style="border-left:3px solid ' + bp.color + ';">' +
+              '<div class="item-card-top"><strong style="color:' + bp.color + ';">' + escHtml(bp.name) + '</strong><span class="abode-lv-badge">' + (curLv > 0 ? ('Lv.' + curLv + ' / 3') : '未煉製') + '</span></div>' +
+              '<div class="item-card-desc">' + escHtml(bp.desc) + '</div>' +
+              '<div style="font-size:11.5px;" class="muted">門檻：' + escHtml(app.REALMS[bp.minRealm].name) + '期 · 鑄器爐 Lv.' + bp.minForgeLv + (isMax ? '' : (' ｜ 耗材：<span style="color:' + (w.money >= costM ? '#f6df87' : '#fc8181') + '">' + costM + '石</span> + <span style="color:' + (oreHave >= bp.oreQty ? '#68d391' : '#fc8181') + '">' + escHtml(oreNm) + ' ' + oreHave + '/' + bp.oreQty + '</span> + <span style="color:' + (dustHave >= costD ? '#90cdf4' : '#fc8181') + '">魂石×' + costD + '</span>')) + '</div>' +
+              '<div class="item-card-actions">' +
+                '<button type="button" class="btn ' + (curLv > 0 ? 'btn-outline' : 'btn-gold') + ' btn-sm" data-craft-puppet="' + bp.id + '"' + (!canCraftP ? " disabled" : "") + '>' +
+                  (isMax ? '已臻大圓滿 Lv.3' : (curLv === 0 ? '開爐煉製 Lv.1' : ('淬煉進階 Lv.' + (curLv + 1)))) +
+                '</button>' +
+              '</div>' +
+            '</div>';
+          }).join("");
+          return '<div class="profile-section" style="border-left:3px solid #F6E05E;padding-left:10px;">' +
+            '<div class="stat-row" style="flex-wrap:wrap;gap:6px;margin-bottom:6px;">' +
+              '<h4 style="margin:0;color:#F6E05E;">洞府機關靈傀坊 · 傀儡之道（已煉 ' + pBon.count + '/4 具 · 世代傳承鎮府）</h4>' +
+              '<button type="button" id="btn-puppet-patrol" class="btn btn-gold btn-xs"' + (!canPatrolP ? " disabled" : "") + '>' +
+                (pBon.count <= 0 ? '尚無靈傀可遣' : (w.lastPuppetPatrolQuarter === curQPup ? '本季靈傀巡礦已完成' : ('每季派傀九州巡礦 (估獲 ~' + pBon.patrolGold + '石＋靈礦＋魂石)'))) +
+              '</button>' +
+            '</div>' +
+            '<div class="muted" style="font-size:12px;margin-bottom:8px;">累計鎮府靈傀加成：家主戰力 <strong>+' + pBon.atkPct + '%</strong> · 每日修煉 <strong>+' + pBon.expPct + '%</strong> · 渡劫護道 <strong>-' + pBon.deathSub + '%</strong>（直系血脈後輩亦同步享半額戰力與護劫庇佑！）</div>' +
+            '<div class="item-grid">' + bpCards + '</div>' +
+          '</div>';
         })() +
         '<div class="profile-section"><h4>消耗靈材鍛造全新法寶</h4><div class="item-grid">' + app.FORGE_RECIPES.map(function (rec) {
           var canForge = w.money >= rec.money;
@@ -5716,7 +6761,37 @@ window.XianApp = window.XianApp || {};
                 : '<span class="accent-jade" style="font-size:12px;">圓滿加冕</span>') +
             "</div></div>";
         }).join("") + "</div></div>";
-      body = customArtBox + artConflictBox + daoCertBox + '<div style="margin-bottom:10px;">洞府秘技書閣收錄八門上古修仙奇功，可消耗靈石與陽氣研習精進（亦可於地下拍賣行與正魔大戰免費習得）。持有：<strong class="accent-gold">' + app.formatNum(w.money) + ' 靈石</strong> · <strong class="accent-pink">' + w.yang + ' 陽氣</strong> · <strong class="accent-jade">' + (w.spiritDust || 0) + " 器魂石</strong></div>" +
+      var ancientScrollsBox = (function () {
+        // v1.26: Hereditary Clan Ancient Secret Scrolls panel (Abode manuals tab)
+        var scB = E.getAncientScrollBonuses ? E.getAncientScrollBonuses(w) : { owned: [], count: 0, total: 4 };
+        var scList = app.CLAN_ANCIENT_SCROLLS || [];
+        var stLvSc = (w.abode && w.abode.studyPavilionLv) || 1;
+        var curHalfSc = w.year * 2 + (w.month >= 7 ? 1 : 0);
+        var isImmSc = !!(w.inImmortalRealm || (w.protagonist && w.protagonist.fly));
+        var canResSc = !w.gameEnded && !isImmSc && stLvSc >= 2 && w.lastScrollResearchHalfYear !== curHalfSc && w.money >= 350 && (w.spiritDust || 0) >= 1;
+        var resBtnTxt = isImmSc ? '已飛升仙域' : (stLvSc < 2 ? '須藏書樓 Lv.2 以上' : (w.lastScrollResearchHalfYear === curHalfSc ? '本半年已考據殘卷' : ('考據修復上古殘卷（350石＋器魂×1 · 得 ' + (stLvSc >= 5 ? 2 : 1) + ' 卷）')));
+        var scCards = scList.map(function (s) {
+          var hasS = scB.owned.indexOf(s.id) !== -1;
+          var canDec = !hasS && !w.gameEnded && !isImmSc && (w.scrollFragments || 0) >= s.needFrag && w.money >= s.costMoney;
+          return '<div class="abode-card" style="padding:8px 10px;border-left:3px solid ' + s.color + ';">' +
+            '<div><div class="stat-row"><strong style="color:' + s.color + ';">' + escHtml(s.name) + '</strong><span class="mini-pill">' + (hasS ? '已鎮藏族庫' : ('需殘卷 ×' + s.needFrag)) + '</span></div>' +
+            '<div class="muted" style="font-size:11.5px;margin-top:4px;line-height:1.45;">' + escHtml(s.desc) + '</div></div>' +
+            '<div class="item-card-actions" style="margin-top:6px;">' +
+              (hasS
+                ? '<span class="mini-pill" style="color:var(--gold-bright);">世代生效中</span>'
+                : '<button type="button" class="btn ' + (canDec ? 'btn-gold' : 'btn-outline') + ' btn-xs" data-decipher-scroll="' + s.id + '"' + (!canDec ? " disabled" : "") + '>推演補全（殘卷×' + s.needFrag + '＋' + s.costMoney + '石）</button>') +
+            '</div></div>';
+        }).join("");
+        return '<div class="stat-card" style="margin-bottom:14px;border-left:3px solid #D6BCFA;">' +
+          '<div class="stat-row"><strong style="color:#D6BCFA;">上古秘卷殘頁閣 · 家族秘典拼合推演（' + scB.count + '/' + scB.total + ' · 世代傳承）</strong><span class="abode-lv-badge">持有上古殘卷：' + (w.scrollFragments || 0) + ' 卷</span></div>' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin:6px 0 8px;">' +
+            '<span class="muted" style="font-size:11.5px;">每半年於藏書樓考據修復殘卷，集齊推演四大上古秘典後永鎮族庫、歷代共享！</span>' +
+            '<button type="button" id="btn-research-scroll-frag" class="btn btn-gold btn-xs"' + (!canResSc ? " disabled" : "") + '>' + resBtnTxt + '</button>' +
+          '</div>' +
+          '<div class="abode-grid">' + scCards + '</div>' +
+        '</div>';
+      })();
+      body = customArtBox + ancientScrollsBox + artConflictBox + daoCertBox + '<div style="margin-bottom:10px;">洞府秘技書閣收錄八門上古修仙奇功，可消耗靈石與陽氣研習精進（亦可於地下拍賣行與正魔大戰免費習得）。持有：<strong class="accent-gold">' + app.formatNum(w.money) + ' 靈石</strong> · <strong class="accent-pink">' + w.yang + ' 陽氣</strong> · <strong class="accent-jade">' + (w.spiritDust || 0) + " 器魂石</strong></div>" +
         '<div class="item-grid">' + (app.SECRET_MANUALS || []).map(function (m) {
           var lv = mans[m.id] || 0;
           var gCost = m.costMoney * (lv + 1);
@@ -7340,11 +8415,13 @@ window.XianApp = window.XianApp || {};
         : '<div class="item-grid" style="margin-bottom:14px;">' + ascendedLovers.map(function (p) {
             var isKinImm = E.isBloodKin && E.isBloodKin(protag, p);
             var isFoeImm = (p.enemyIds && p.enemyIds.indexOf(0) !== -1) || (protag.enemyIds && protag.enemyIds.indexOf(p.id) !== -1);
-            var canImmDual = !isKinImm && !isFoeImm && !E.isMarriedToOther(p) && !p.blessedMarriage && !E.isPostpartum(protag) && !E.isPostpartum(p);
+            var isResentImm = E.getTotalDays(w) < (p.resentmentUntilDay || 0);
+            var isPureLoveImmUI = !!(E.getDestinyConfig && E.getDestinyConfig(w).pureLoveOnly);
+            var pureBlockDualImm = isPureLoveImmUI && protag.partnerId !== null && p.id !== protag.partnerId;
+            var canImmDual = !isKinImm && !isFoeImm && !isResentImm && !pureBlockDualImm && !E.isMarriedToOther(p) && !p.blessedMarriage && !E.isPostpartum(protag) && !E.isPostpartum(p);
             var isEmpImm = w.immortalEmpressId === p.id;
             var isConsImm = (w.immortalConsortIds || []).indexOf(p.id) !== -1;
-            var isPureLoveImmUI = !!(E.getDestinyConfig && E.getDestinyConfig(w).pureLoveOnly);
-            var canCanon = !isKinImm && !isFoeImm && !E.isMarriedToOther(p) && !p.blessedMarriage && p.age >= 16 && ((p.love || 0) >= 75 || p.partnerId === 0 || p.isConsortOfProtag);
+            var canCanon = !isKinImm && !isFoeImm && !isResentImm && !E.isMarriedToOther(p) && !p.blessedMarriage && p.age >= 16 && ((p.love || 0) >= 75 || p.partnerId === 0 || p.isConsortOfProtag);
             var canCanonEmp = canCanon && !isEmpImm && (!isPureLoveImmUI || protag.partnerId === null || protag.partnerId === p.id);
             var canCanonCons = canCanon && !isEmpImm && !isConsImm && !isPureLoveImmUI;
             return '<div class="item-card">' +
@@ -7411,6 +8488,30 @@ window.XianApp = window.XianApp || {};
         "</div>";
       }).join("") + "</div>";
 
+    var immPalB = E.getImmortalPalaceBonuses ? E.getImmortalPalaceBonuses(w) : { totalLv: 0, maxLv: 9, levels: {}, starGateLv: 0, monthlyMerit: 0 };
+    var canStarGate = !w.gameEnded && immPalB.starGateLv > 0 && w.lastImmStarGateYear !== w.year && (w.immortalMerit || 0) >= 100;
+    var immPalaceHtml = '<div class="section-title">太虛星宮仙府建設（總階 ' + immPalB.totalLv + '/' + immPalB.maxLv + ' · 世代長存永庇下界子孫 · 月貢 +' + immPalB.monthlyMerit + ' 仙功）</div>' +
+      '<div class="immortal-grid" style="margin-bottom:10px;">' + (app.IMMORTAL_PALACE_BUILDINGS || []).map(function (hb) {
+        var hLv = (immPalB.levels && immPalB.levels[hb.id]) || 0;
+        var curH = hLv > 0 ? hb.levels[hLv - 1] : null;
+        var nxtH = hLv < 3 ? hb.levels[hLv] : null;
+        var canUpH = !!(nxtH && !w.gameEnded && (w.immortalMerit || 0) >= nxtH.merit && (w.spiritDust || 0) >= nxtH.dust);
+        return '<div class="abode-card" style="border-left:3px solid ' + hb.color + ';">' +
+          '<div><div class="stat-row"><strong style="color:' + hb.color + ';">' + escHtml(hb.name) + '</strong><span class="abode-lv-badge">' + (curH ? (escHtml(curH.title) + ' Lv.' + hLv + '/3') : '尚未興建') + "</span></div>" +
+          '<div class="item-card-desc" style="margin-top:6px;">' + escHtml(hb.desc) + "</div></div>" +
+          '<div class="item-card-actions">' +
+            (nxtH
+              ? '<button type="button" class="btn ' + (canUpH ? "btn-gold" : "btn-outline") + ' btn-sm" data-imm-palace-up="' + hb.id + '"' + (!canUpH ? " disabled" : "") + '>' + (hLv === 0 ? '興建 Lv.1' : ('擴建 Lv.' + (hLv + 1))) + '（' + nxtH.merit + '仙功＋器魂×' + nxtH.dust + '）</button>'
+              : '<span class="mini-pill" style="color:var(--gold-bright);">三階太虛極境</span>') +
+          "</div></div>";
+      }).join("") + "</div>" +
+      '<div class="stat-card" style="margin-bottom:14px;border-left:3px solid #D6BCFA;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">' +
+        '<div style="font-size:12px;"><strong style="color:#D6BCFA;">下界賜福星門 · 跨界大賜福（每年一次 · 耗 100 仙功）</strong><div class="muted" style="margin-top:3px;">降下星門光柱普照下界全體在世直系子孫修為、破境、壽元與癒傷，並賜靈石與器魂石入家族寶庫！</div></div>' +
+        '<button type="button" id="btn-imm-star-gate" class="btn btn-gold btn-sm"' + (!canStarGate ? " disabled" : "") + '>' +
+          (immPalB.starGateLv <= 0 ? '須先興建下界賜福星門 Lv.1' : (w.lastImmStarGateYear === w.year ? '今年已開啟賜福星門' : ((w.immortalMerit || 0) < 100 ? '需 100 仙功' : ('開啟 Lv.' + immPalB.starGateLv + ' 賜福星門 (100仙功)')))) +
+        '</button>' +
+      '</div>';
+
     var mortalSpirits = [];
     if (w.sword && w.sword.spiritId !== null) {
       var mSw = E.getPerson(w.sword.spiritId);
@@ -7456,7 +8557,7 @@ window.XianApp = window.XianApp || {};
             "</div>";
           }).join("") + "</div>");
 
-    openSheet("太虛仙域 · 上界行宮", banner + factionsHtml + actsHtml + immVeinsHtml + immMountsHtml + immRealmsHtml + ascHtml + spSummonHtml + sumHtml, "immortal", null);
+    openSheet("太虛仙域 · 上界行宮", banner + factionsHtml + actsHtml + immPalaceHtml + immVeinsHtml + immMountsHtml + immRealmsHtml + ascHtml + spSummonHtml + sumHtml, "immortal", null);
   }
 
   function openGazetteModal(issueIdx) {
@@ -7694,7 +8795,7 @@ window.XianApp = window.XianApp || {};
     }).join(" ");
 
     var next12 = lot && lot.highestBidderId === null ? lot.basePrice : (lot ? Math.round(lot.currentBid * 1.12) : 0);
-    var next25 = lot && lot.highestBidderId === null ? Math.round(lot.basePrice * 1.15) : (lot ? Math.round(lot.currentBid * 1.25) : 0);
+    var next25 = lot && lot.highestBidderId === null ? Math.round(lot.basePrice * 1.19) : (lot ? Math.round(lot.currentBid * 1.25) : 0);
     var hasWarnAuc = (w.divineWarnUntilDay || 0) > E.getTotalDays(w);
     var peekCostAuc = hasWarnAuc ? 0 : 60;
     var canPeekAuc = !!(lot && !lot.sold && !lot.peeked && w.money >= peekCostAuc);
@@ -7897,7 +8998,7 @@ window.XianApp = window.XianApp || {};
       "</div>" +
 
       '<div class="profile-section" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">' +
-        '<span class="muted">當前第 ' + w.reincarnation + ' 世 · 第 ' + (w.generation || 1) + ' 代 · 全離線單機版 <strong class="accent-gold">v1.12</strong></span>' +
+        '<span class="muted">當前第 ' + w.reincarnation + ' 世 · 第 ' + (w.generation || 1) + ' 代 · 全離線單機版 <strong class="accent-gold">v1.28</strong></span>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
           '<button type="button" class="btn btn-outline btn-sm" id="cfg-force-update" title="清除瀏覽器舊離線快取並重載最新版（完整保留全部存檔）">強制更新版本（清快取·留存檔）</button>' +
           '<button type="button" class="btn btn-outline" id="cfg-back-title">返回標題</button>' +
@@ -8221,7 +9322,8 @@ window.XianApp = window.XianApp || {};
       sectBtns[si].addEventListener("click", function () {
         var fid = parseInt(this.getAttribute("data-pick-sect"), 10);
         safeResolve("pickSect", fid);
-        showToast("已將愛子送入「" + app.SECTS[fid].name + "」拜師學藝！");
+        var sNamePick = fid === 100 ? ((E.world && E.world.customSectName) || "本宗") : ((app.SECTS[fid] && app.SECTS[fid].name) || "仙門");
+        showToast("已將愛子送入「" + sNamePick + "」拜師學藝！");
       });
     }
     var pickBtns = $("modal-event-body").querySelectorAll("[data-pick-name]");
@@ -9661,6 +10763,14 @@ window.XianApp = window.XianApp || {};
         openItemsModal();
         return;
       }
+      var resArtBtn = ev.target.closest("[data-resonate-artifacts]");
+      if (resArtBtn) {
+        if (E.resonateEquippedArtifacts && E.resonateEquippedArtifacts()) {
+          if (currentSheetMode === "abode") openAbodeModal();
+          else if (currentSheetMode === "items") openItemsModal();
+        }
+        return;
+      }
 
       // 13. v14 Delegated Controls: Bond Timeline, Sect Transfer, Found Own Sect, Appoint Elder, Tribute
       var bondBtn = ev.target.closest("[data-open-bond]");
@@ -9904,6 +11014,154 @@ window.XianApp = window.XianApp || {};
         if (E.blessClanDescendants && E.blessClanDescendants()) openClanModal();
         return;
       }
+      if (ev.target.id === "btn-clan-dist-pills") {
+        if (E.distributeClanBreakthroughPills && E.distributeClanBreakthroughPills()) openClanModal();
+        return;
+      }
+      if (ev.target.id === "btn-clan-dist-equips") {
+        if (E.distributeClanSurplusEquips && E.distributeClanSurplusEquips()) openClanModal();
+        return;
+      }
+      if (ev.target.id === "btn-bloodline-pool-awaken") {
+        var bpSel = $("sel-bloodline-pool-heir");
+        if (bpSel && E.awakenDescendantConstitution && E.awakenDescendantConstitution(parseInt(bpSel.value, 10))) openClanModal();
+        return;
+      }
+      if (ev.target.id === "btn-heir-exchange-send") {
+        var exChSel = $("sel-heir-exchange-child");
+        var exTrSel = $("sel-heir-exchange-track");
+        if (exChSel && exTrSel && E.dispatchHeirExchange && E.dispatchHeirExchange(parseInt(exChSel.value, 10), exTrSel.value)) openClanModal();
+        return;
+      }
+      if (ev.target.id === "btn-research-scroll-frag") {
+        if (E.researchAncientFragment && E.researchAncientFragment() && currentSheetMode === "abode") openAbodeModal();
+        return;
+      }
+      var decScrBtn = ev.target.closest("[data-decipher-scroll]");
+      if (decScrBtn) {
+        if (E.decipherAncientScroll && E.decipherAncientScroll(decScrBtn.getAttribute("data-decipher-scroll")) && currentSheetMode === "abode") openAbodeModal();
+        return;
+      }
+      var wingUpBtn = ev.target.closest("[data-abode-wing-up]");
+      if (wingUpBtn) {
+        if (E.buildOrUpgradeAbodeWing && E.buildOrUpgradeAbodeWing(wingUpBtn.getAttribute("data-abode-wing-up")) && currentSheetMode === "abode") openAbodeModal();
+        return;
+      }
+      var wingResetBtn = ev.target.closest("[data-abode-wing-reset]");
+      if (wingResetBtn) {
+        if (E.demolishAbodeWing && E.demolishAbodeWing(wingResetBtn.getAttribute("data-abode-wing-reset")) && currentSheetMode === "abode") openAbodeModal();
+        return;
+      }
+      if (ev.target.id === "btn-inscribe-dynasty-stele") {
+        if (E.inscribeDynastyStele && E.inscribeDynastyStele() && currentSheetMode === "clan") openClanModal();
+        return;
+      }
+      var craftDollBtn = ev.target.closest("[data-craft-doll]");
+      if (craftDollBtn) {
+        if (E.craftSubstituteDoll && E.craftSubstituteDoll(craftDollBtn.getAttribute("data-craft-doll")) && currentSheetMode === "abode") openAbodeModal();
+        return;
+      }
+      if (ev.target.id === "btn-grant-heir-doll") {
+        var dHeirSel = $("sel-doll-heir");
+        var dIdSel = $("sel-doll-id");
+        if (dHeirSel && dIdSel && E.grantSubstituteDollToHeir && E.grantSubstituteDollToHeir(parseInt(dHeirSel.value, 10), dIdSel.value) && currentSheetMode === "clan") openClanModal();
+        return;
+      }
+      var confDeityBtn = ev.target.closest("[data-confer-deity]");
+      if (confDeityBtn) {
+        var dCandSel = $("sel-deity-cand");
+        var candK = dCandSel ? dCandSel.value : "clan_spirit";
+        if (E.conferClanDeity && E.conferClanDeity(confDeityBtn.getAttribute("data-confer-deity"), candK) && currentSheetMode === "clan") openClanModal();
+        return;
+      }
+      var invDeityBtn = ev.target.closest("[data-invoke-deity]");
+      if (invDeityBtn) {
+        if (E.invokeDeityMiracle && E.invokeDeityMiracle(invDeityBtn.getAttribute("data-invoke-deity")) && currentSheetMode === "clan") openClanModal();
+        return;
+      }
+      var clanExpBtn = ev.target.closest("[data-clan-expedition]");
+      if (clanExpBtn) {
+        var mIdExp = clanExpBtn.getAttribute("data-clan-expedition") || "ruin_hunt";
+        if (E.dispatchClanHeirsExpedition && E.dispatchClanHeirsExpedition(mIdExp)) openClanModal();
+        return;
+      }
+      if (ev.target.id === "btn-clan-bloodline-awaken") {
+        if (E.awakenClanBloodlineAtavism && E.awakenClanBloodlineAtavism()) openClanModal();
+        return;
+      }
+      var clanShopUp = ev.target.closest("[data-clan-shop-up]");
+      if (clanShopUp) {
+        if (E.upgradeClanShop && E.upgradeClanShop(clanShopUp.getAttribute("data-clan-shop-up"))) openClanModal();
+        return;
+      }
+      if (ev.target.id === "btn-clan-shop-dividend") {
+        if (E.collectClanShopDividend && E.collectClanShopDividend()) openClanModal();
+        return;
+      }
+      if (ev.target.id === "btn-clan-retainer-add") {
+        var retSel = $("sel-clan-retainer-add");
+        if (retSel && E.recruitClanRetainer && E.recruitClanRetainer(parseInt(retSel.value, 10))) openClanModal();
+        return;
+      }
+      var retDisBtn = ev.target.closest("[data-clan-retainer-dismiss]");
+      if (retDisBtn) {
+        if (E.dismissClanRetainer && E.dismissClanRetainer(parseInt(retDisBtn.getAttribute("data-clan-retainer-dismiss"), 10))) openClanModal();
+        return;
+      }
+      if (ev.target.id === "btn-clan-soul-lamp") {
+        var slSel = $("sel-clan-soul-lamp");
+        if (slSel && E.igniteClanSoulLamp && E.igniteClanSoulLamp(parseInt(slSel.value, 10))) openClanModal();
+        return;
+      }
+      var inLawBtn = ev.target.closest("[data-inlaw-dip]");
+      if (inLawBtn) {
+        if (E.conductInLawDiplomacy && E.conductInLawDiplomacy(inLawBtn.getAttribute("data-inlaw-dip"))) openClanModal();
+        return;
+      }
+      if (ev.target.id === "btn-clan-compile-chronicle") {
+        if (E.compileClanChronicleVolume && E.compileClanChronicleVolume()) openClanModal();
+        return;
+      }
+      var presetDtBtn = ev.target.closest("[data-preset-dao-title]");
+      if (presetDtBtn) {
+        var dtParts = presetDtBtn.getAttribute("data-preset-dao-title").split(":");
+        var selDtP = $("sel-dao-title-path");
+        var inpDtN = $("inp-dao-title-name");
+        if (selDtP && dtParts[0]) selDtP.value = dtParts[0];
+        if (inpDtN && dtParts[1]) inpDtN.value = dtParts[1];
+        return;
+      }
+      if (ev.target.id === "btn-bestow-dao-title") {
+        var selDt2 = $("sel-dao-title-path");
+        var inpDt2 = $("inp-dao-title-name");
+        if (E.bestowDaoTitle && E.bestowDaoTitle(selDt2 ? selDt2.value : "", inpDt2 ? inpDt2.value : "")) openClanModal();
+        return;
+      }
+      var craftPupBtn = ev.target.closest("[data-craft-puppet]");
+      if (craftPupBtn) {
+        if (E.craftSpiritPuppet && E.craftSpiritPuppet(craftPupBtn.getAttribute("data-craft-puppet")) && currentSheetMode === "abode") openAbodeModal();
+        return;
+      }
+      if (ev.target.id === "btn-puppet-patrol") {
+        if (E.dispatchPuppetPatrol && E.dispatchPuppetPatrol() && currentSheetMode === "abode") openAbodeModal();
+        return;
+      }
+      var cutStoneBtn = ev.target.closest("[data-cut-stone]");
+      if (cutStoneBtn) {
+        if (E.cutOriginStone && E.cutOriginStone(cutStoneBtn.getAttribute("data-cut-stone")) && currentSheetMode === "items") openItemsModal();
+        return;
+      }
+      var clanAssBtn = ev.target.closest("[data-clan-assembly]");
+      if (clanAssBtn) {
+        var assTheme = clanAssBtn.getAttribute("data-clan-assembly") || "sword_dao";
+        if (E.holdClanDaoAssembly && E.holdClanDaoAssembly(assTheme)) openClanModal();
+        return;
+      }
+      if (ev.target.id === "btn-clan-scripture-upgrade") {
+        var scrInp = $("inp-clan-scripture-name");
+        if (E.inscribeOrUpgradeClanScripture && E.inscribeOrUpgradeClanScripture(scrInp ? scrInp.value : "")) openClanModal();
+        return;
+      }
       if (ev.target.id === "btn-clan-inscribe") {
         var eqSelC = $("sel-clan-inscribe-eq");
         if (E.inscribeClanHeirloom && E.inscribeClanHeirloom(eqSelC ? eqSelC.value : 0)) openClanModal();
@@ -10006,6 +11264,86 @@ window.XianApp = window.XianApp || {};
       }
       if (ev.target.id === "btn-detox-yaowang") {
         if (E.detoxPillToxicity && E.detoxPillToxicity("yaowang") && currentSheetMode === "abode") openAbodeModal();
+        return;
+      }
+      if (ev.target.id === "btn-temper-constitution") {
+        var cSelT = $("sel-temper-constitution");
+        if (E.temperConstitutionBody && E.temperConstitutionBody(cSelT ? cSelT.value : "") && currentSheetMode === "abode") openAbodeModal();
+        return;
+      }
+      if (ev.target.id === "btn-condense-dharma") {
+        var dhSel = $("sel-dharma-avatar");
+        if (E.condenseDharmaAvatar && E.condenseDharmaAvatar(dhSel ? dhSel.value : "") && currentSheetMode === "abode") openAbodeModal();
+        return;
+      }
+      if (ev.target.id === "btn-spirit-tree-nurture") {
+        var stSel = $("sel-clan-spirit-tree");
+        if (E.plantOrNurtureSpiritTree && E.plantOrNurtureSpiritTree(stSel ? stSel.value : "") && currentSheetMode === "abode") openAbodeModal();
+        return;
+      }
+      if (ev.target.id === "btn-spirit-tree-harvest") {
+        if (E.harvestSpiritTreeFruit && E.harvestSpiritTreeFruit() && currentSheetMode === "abode") openAbodeModal();
+        return;
+      }
+      var meritDeedBtn = ev.target.closest("[data-merit-deed]");
+      if (meritDeedBtn) {
+        if (E.performMeritDeed && E.performMeritDeed(meritDeedBtn.getAttribute("data-merit-deed")) && currentSheetMode === "clan") openClanModal();
+        return;
+      }
+      var outpostUpBtn = ev.target.closest("[data-outpost-upgrade]");
+      if (outpostUpBtn) {
+        if (E.claimOrUpgradeClanOutpost && E.claimOrUpgradeClanOutpost(outpostUpBtn.getAttribute("data-outpost-upgrade")) && currentSheetMode === "clan") openClanModal();
+        return;
+      }
+      if (ev.target.id === "btn-outpost-collect") {
+        if (E.collectOutpostYield && E.collectOutpostYield() && currentSheetMode === "clan") openClanModal();
+        return;
+      }
+      if (ev.target.id === "btn-light-next-star") {
+        if (E.lightClanStar && E.lightClanStar() && currentSheetMode === "abode") openAbodeModal();
+        return;
+      }
+      if (ev.target.id === "btn-star-array-gaze") {
+        if (E.performStarArrayGaze && E.performStarArrayGaze() && currentSheetMode === "abode") openAbodeModal();
+        return;
+      }
+      var conclaveBtn = ev.target.closest("[data-conclave-track]");
+      if (conclaveBtn) {
+        if (E.attendAllianceConclave && E.attendAllianceConclave(conclaveBtn.getAttribute("data-conclave-track")) && currentSheetMode === "clan") openClanModal();
+        return;
+      }
+      var immPalBtn = ev.target.closest("[data-imm-palace-up]");
+      if (immPalBtn) {
+        if (E.upgradeImmortalPalaceBuilding && E.upgradeImmortalPalaceBuilding(immPalBtn.getAttribute("data-imm-palace-up")) && currentSheetMode === "immortal") openImmortalModal();
+        return;
+      }
+      if (ev.target.id === "btn-imm-star-gate") {
+        if (E.invokeImmortalStarGate && E.invokeImmortalStarGate() && currentSheetMode === "immortal") openImmortalModal();
+        return;
+      }
+      if (ev.target.id === "btn-clan-ship-upgrade") {
+        if (E.upgradeClanSpiritShip && E.upgradeClanSpiritShip() && currentSheetMode === "clan") openClanModal();
+        return;
+      }
+      var voyBtn = ev.target.closest("[data-overseas-voyage]");
+      if (voyBtn) {
+        if (E.launchOverseasVoyage && E.launchOverseasVoyage(voyBtn.getAttribute("data-overseas-voyage")) && currentSheetMode === "clan") openClanModal();
+        return;
+      }
+      var brewWineBtn = ev.target.closest("[data-brew-wine]");
+      if (brewWineBtn) {
+        if (E.brewImmortalWine && E.brewImmortalWine(brewWineBtn.getAttribute("data-brew-wine")) && currentSheetMode === "abode") openAbodeModal();
+        return;
+      }
+      var drinkWineBtn = ev.target.closest("[data-drink-wine]");
+      if (drinkWineBtn) {
+        if (E.drinkImmortalWine && E.drinkImmortalWine(drinkWineBtn.getAttribute("data-drink-wine")) && currentSheetMode === "abode") openAbodeModal();
+        return;
+      }
+      if (ev.target.id === "btn-gift-wine") {
+        var wIdSel = $("sel-gift-wine-id");
+        var wNpcSel = $("sel-gift-wine-npc");
+        if (wIdSel && wNpcSel && E.giftImmortalWine && E.giftImmortalWine(wIdSel.value, parseInt(wNpcSel.value, 10)) && currentSheetMode === "abode") openAbodeModal();
         return;
       }
       var plantSeedBtn = ev.target.closest("[data-plant-seed]");
